@@ -2,10 +2,11 @@
 import { Trash2, Clock3 } from "lucide-react";
 
 import { useActivityStore } from "../activity.store";
+import { useLedgerEntries } from "../../ledger/ledger";
 import { formatDuration } from "../activity.utils";
 
 export function ActivityHistory() {
-  const sessions = useActivityStore((state) => state.sessions);
+  const sessions = useLedgerEntries();
   const removeSession = useActivityStore(
     (state) => state.removeSession
   );
@@ -42,12 +43,12 @@ export function ActivityHistory() {
                 </p>
               </div>
 
-              <button
+              {session.source !== "sense" && <button
                 aria-label="Eliminar sesión"
                 onClick={() => removeSession(session.id)}
               >
                 <Trash2 size={16} />
-              </button>
+              </button>}
             </div>
           ))}
         </div>

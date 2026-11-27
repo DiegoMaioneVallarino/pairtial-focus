@@ -15,7 +15,7 @@ import { StatisticsOverview } from "../features/statistics/components/Statistics
 import { FocusChart } from "../features/statistics/components/FocusChart";
 import { ProductivityBreakdown } from "../features/statistics/components/ProductivityBreakdown";
 
-import { useActivityStore } from "../features/activity/activity.store";
+import { useLedgerEntries } from "../features/ledger/ledger";
 import { useTasksStore } from "../features/tasks/tasks.store";
 import { useHabitsStore } from "../features/habits/habits.store";
 import { useProjectsStore } from "../features/projects/projects.store";
@@ -27,9 +27,7 @@ export function StatisticsPage() {
   const [period, setPeriod] =
     useState<StatisticsPeriod>("week");
 
-  const sessions = useActivityStore(
-    (state) => state.sessions
-  );
+  const sessions = useLedgerEntries();
 
   const tasks = useTasksStore(
     (state) => state.tasks

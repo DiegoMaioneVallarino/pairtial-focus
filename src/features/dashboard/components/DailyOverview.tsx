@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 
 import { dashboardStats } from "../data/dashboard.data";
-import { useActivityStore } from "../../activity/activity.store";
+import { useLedgerEntries } from "../../ledger/ledger";
 import { useTasksStore } from "../../tasks/tasks.store";
 
 import { useProjectsStore } from "../../projects/projects.store";
@@ -29,9 +29,7 @@ const icons = {
 
 export function DailyOverview() {
 
-    const sessions = useActivityStore(
-  (state) => state.sessions
-);
+    const sessions = useLedgerEntries();
 
 const todaySessions = getTodaySessions(sessions);
 

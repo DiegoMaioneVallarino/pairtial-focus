@@ -24,7 +24,7 @@ import type {
 
 import "./SenseBubble.css";
 
-import type { ChangeEvent } from "react";
+
 
 export function SenseBubble() {
   const {

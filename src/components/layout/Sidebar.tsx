@@ -3,6 +3,7 @@ import { NavLink } from "react-router-dom";
 import { CalendarClock } from "lucide-react";
 import {
   House,
+  Network,
   CalendarDays,
   Target,
   FolderKanban,
@@ -19,6 +20,7 @@ import {
 import "./Sidebar.css";
 
 const navigation = [
+  { label: "Acciones", path: "/activity-explorer", icon: Network },
   { label: "Hoy", path: "/", icon: House },
   { label: "Agenda", path: "/calendar", icon: CalendarDays },
     {label: "Planificador",path: "/planner",icon: CalendarClock,},

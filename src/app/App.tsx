@@ -5,6 +5,7 @@ import {
   Route,
 } from "react-router-dom";
 
+import { ActivityExplorerPage } from "../pages/ActivityExplorerPage";
 import { AppShell } from "../components/layout/AppShell";
 
 import { DashboardPage } from "../pages/DashboardPage";
@@ -33,6 +34,7 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<AppShell />}>
+          <Route path="activity-explorer" element={<ActivityExplorerPage />} />
           {/* Dashboard */}
           <Route
             path="/"

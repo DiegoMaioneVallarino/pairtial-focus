@@ -14,7 +14,7 @@ export interface ActivitySession {
   startedAt: string;
   endedAt: string;
   durationSeconds: number;
-  source: "timer" | "manual";
+  source: "timer" | "manual" | "sense";
 }
 
 export interface ActiveTimer {

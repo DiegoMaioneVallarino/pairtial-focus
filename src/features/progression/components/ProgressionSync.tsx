@@ -11,6 +11,8 @@ import { useActivityStore } from "../../activity/activity.store";
 import { useAcademyStore } from "../../academy/academy.store";
 
 
+import { useSenseStore } from "../../sense/sense.store";
+
 export function ProgressionSync() {
   useEffect(() => {
     const sync = () => {
@@ -25,6 +27,7 @@ export function ProgressionSync() {
   useProjectsStore.subscribe(sync),
   useGoalsStore.subscribe(sync),
   useActivityStore.subscribe(sync),
+  useSenseStore.subscribe((state, previous) => { if (state.sessions !== previous.sessions || state.reports !== previous.reports) sync(); }),
   useAcademyStore.subscribe(sync),
 ];
 

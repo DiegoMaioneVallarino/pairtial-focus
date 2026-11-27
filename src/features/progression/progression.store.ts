@@ -19,7 +19,7 @@ import { useTasksStore } from "../tasks/tasks.store";
 import { useHabitsStore } from "../habits/habits.store";
 import { useProjectsStore } from "../projects/projects.store";
 import { useGoalsStore } from "../goals/goals.store";
-import { useActivityStore } from "../activity/activity.store";
+import { getLedgerEntries } from "../ledger/ledger";
 import { useAcademyStore } from "../academy/academy.store";
 
 
@@ -58,7 +58,7 @@ function collectRewards(): RewardCandidate[] {
   const habits = useHabitsStore.getState().habits;
   const projects = useProjectsStore.getState().projects;
   const goals = useGoalsStore.getState().goals;
-  const sessions = useActivityStore.getState().sessions;
+  const sessions = getLedgerEntries();
 
   for (const task of tasks) {
     if (
@@ -160,7 +160,7 @@ function collectUnlockedAchievements(): AchievementId[] {
   const habits = useHabitsStore.getState().habits;
   const projects = useProjectsStore.getState().projects;
   const goals = useGoalsStore.getState().goals;
-  const sessions = useActivityStore.getState().sessions;
+  const sessions = getLedgerEntries();
 
   if (tasks.some((task) => task.status === "completed")) {
     unlocked.push("first_task");
