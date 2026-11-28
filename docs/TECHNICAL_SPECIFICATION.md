@@ -1,12 +1,12 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.25.2 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.25.3 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.25.2 |
+| ID | Requisito | Estado al cierre de v0.25.3 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Preparar tres documentos obligatorios: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
@@ -125,3 +125,9 @@ El usuario puede preparar identidad, documentos y resumen, guardar un borrador o
 - Mostrar hashes y contenido de los tres estados cuando existe; identificar explícitamente una base no almacenada. Resolver conflictos por archivo mediante conservar local, aceptar entrante o editar manualmente UTF-8 (hasta 512 KiB; ambos archivos existentes y visualizables). No hay fusión automática por fragmentos; archivos binarios admiten conservación o reemplazo.
 - No aplicar con conflictos sin resolver, decisiones obsoletas, exclusiones o colisiones del inventario resultante. Volver a capturar y comparar inventario antes de confirmar; conservar respaldo completo y original físico afectado, límites y precondiciones del agente previo. No se eliminan archivos ni se ejecuta código. Si no se necesita escribir, no declarar una nueva aplicación automática.
 - Registrar decisiones y hashes del resultado separado del snapshot entrante, guardar copia del workspace resultante y verificar inventario antes de marcar aplicación. No declarar pruebas funcionales. La persistencia conjunta disco/navegador no es atómica; ante errores posteriores a escribir, revisar respaldo y disco antes de reintentar. Recuperación automática y concurrencia externa pendientes.
+
+
+## Criterios de aceptación v0.25.3 — Implementation Recovery
+- Inspeccionar journals y respaldos de la raíz autorizada, distinguir archivos originales, aplicados, divergentes e inaccesibles por hashes reales. No deducir escritura por progreso del journal. Rechazar rutas inseguras, respaldo inválido, propietario activo, lock no atribuible o guard de recuperación existente.
+- Recuperación física solo de transacciones interrumpidas con lock verificable, mediante confirmación explícita de plan ligado a huella de inspección. Preservar los bytes aplicados, restaurar originales verificados y retirar únicamente archivos nuevos cuyo hash coincida exactamente con la entrega; conservar otros archivos y directorios. No revertir transacciones completadas sin lock ni restaurar snapshots arbitrarios. No ejecutar comandos. Verificar resultado, guardar journal terminal, liberar lock solo tras verificación. Revalidar precondiciones por archivo; no garantizar atomicidad frente a procesos externos.
+- Mantener los registros de entrega y pruebas sin declararlos aplicados/validados por recuperación. Solicitar revisión del inventario. Conservar copias físicas y registrar resultado en el diario. No desbloquear automáticamente locks antiguos, incompletos o recuperación interrumpida; instrucciones offline en agent/README.md. Pruebas HTTP reales en Linux, Windows y pérdida de energía pendientes.

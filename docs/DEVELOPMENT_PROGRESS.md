@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.25.2 — Conflict Resolver
-Base de esta entrega: `pairtial-focus-v0.25.1-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.25.3 — Implementation Recovery
+Base de esta entrega: `pairtial-focus-v0.25.2-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -39,7 +39,7 @@ Base de esta entrega: `pairtial-focus-v0.25.1-src.zip`. Se conservan los documen
 | IV | 0.25.0 | Local Workspace Agent | Entregada en modo lectura; navegador/Windows pendientes |
 | IV | 0.25.1 | Safe Apply Engine | Entregada en alcance create/replace; recuperación y Windows pendientes |
 | IV | 0.25.2 | Conflict Resolver | Entregada; validación de navegador pendiente |
-| IV | 0.25.3 | Implementation Recovery | Pendiente |
+| IV | 0.25.3 | Implementation Recovery | Entregada; rollback de transacciones interrumpidas con propietario verificable, revisión manual de locks antiguos o recuperación interrumpida |
 | V | 0.26.0 | Test Center | Pendiente |
 | V | 0.26.1 | Command Runner | Pendiente |
 | V | 0.26.2 | Evidence Manager | Pendiente |
@@ -177,3 +177,11 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Guarda snapshot previo completo, respaldos físicos del agente y snapshot completo del resultado resuelto tras comprobar hashes; registra `Delivery.resolution` opcional con decisiones, hashes y referencia al snapshot resultante; la entrega y sus bytes originales no se modifican. Exporta resolución en contexto. No valida pruebas automáticamente. Límite de 256 KiB de metadatos de decisiones por operación, 32 MiB entrantes, cuotas del navegador y límites de inventario vigentes.
 - Pruebas ejecutadas: 158 anteriores + 11 nuevas de dominio + 1 nueva HTTP de integración = 170. Se probó plan de fusión manual y conservación local contra el agente real Node 22/Linux, incluyendo bytes en disco y respaldo. Sintaxis de 184 TS/TSX, 51 CSS, 667 importaciones locales comprobadas. Sin compilación completa, tipado integral, React real, Chrome/Windows, IndexedDB real ni prueba de interrupción a mitad de aplicación. El ZIP base no trae configuración/dependencias completas. RAR directo, ramas reales y restauración física automática pendientes.
 - Siguiente: v0.25.3 — Implementation Recovery: inspección y recuperación de transacciones interrumpidas; no reintentar una aplicación incierta antes de revisar el journal y el disco.
+
+
+## v0.25.3 — Implementation Recovery
+- Archivos → Centro de recuperación: lista de journals físicos por raíz autorizada, inspección de hashes original/entrante/actual, integridad del respaldo, búsqueda y estado de bloqueo. No infiere estado por la lista completed. Acceso HTTP autenticado solo con --backup-dir. Los journals históricos completos se pueden inspeccionar, no revertir desde este panel.
+- Safe Apply escribe owner.json en el lock antes de preparar el journal (ID de transacción, raíz y PID). Se rechaza recuperación si la aplicación está activa, el propietario externo vive, no se puede atribuir el lock o existe recovery.lock. Plan revisado ligado a huella de estados/hashes, revalidación antes de mutar y por archivo. Respalda bytes aplicados en recovery-N.bin; restaura originales desde original-N.bin, retira exclusivamente archivos creados por esa transacción que todavía coinciden con su hash. Conserva directorios y archivos no afectados. Si hay divergencia, respaldo inválido o ruta insegura bloquea la operación. Verifica el resultado y registra rolled-back antes de liberar el lock; si el journal ya es terminal, solo permite liberar tras comprobar todos los hashes esperados. No ejecuta código ni reanuda una entrega.
+- La recuperación no marca una entrega aplicada ni altera su snapshot. Exige revisión del inventario después de una acción (también si la respuesta fue incierta); descartar la entrega pendiente o comprobar su aplicación en Versiones y confirmar referencia según proceda. Los temporales reservados se excluyen del inventario. Las copias físicas y journals permanecen en disco.
+- Pruebas ejecutadas: 170 anteriores + 12 nuevas HTTP = 182. Incluye archivos físicos, rollback, verificación de respaldo, modificaciones posteriores, obsolescencia, autorización, guard concurrente, liberación terminal y muerte real SIGKILL de un proceso ejecutando applyDelivery tras sustituir el primer archivo antes de registrar su progreso, seguido de recuperación vía HTTP. Node.js 22/Linux. Sintaxis 185 TS/TSX, 52 CSS y 670 importaciones locales, tipado estricto del cliente local-agent.ts. No se ha ejecutado build Vite, tipado integral, React real, Chrome/Windows, IndexedDB real ni caída durante el propio rollback. Lock antiguo sin owner.json, lock creado sin journal válido o caída durante recuperación requiere intervención manual offline; sin garantía de atomicidad global ni durabilidad ante pérdida de energía. RAR directo, ramas reales y restauración física de snapshots arbitrarios siguen pendientes.
+- Siguiente: v0.26.0 — Test Center. Catálogo de pruebas, instrucciones, expectativas y resultados verificables; no ejecutar comandos automáticamente todavía.

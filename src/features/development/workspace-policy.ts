@@ -10,7 +10,7 @@ export function parseExclusions(input:string):string[]{
 }
 export function excludedPath(path:string,rules:readonly string[]=defaultExclusions):boolean{
  const parts=path.toLowerCase().split('/');
- if(parts.some(p=>protectedNames.includes(p)||p==='.env'||(p.startsWith('.env.')&&!['.env.example','.env.sample','.env.template'].includes(p))||['.npmrc','.pypirc','.netrc','id_rsa','id_ed25519'].includes(p)||/\.(pem|key|p12|pfx)$/.test(p)))return true;
+ if(parts.some(p=>protectedNames.includes(p)||p.startsWith('.pairtial-apply-')||p==='.env'||(p.startsWith('.env.')&&!['.env.example','.env.sample','.env.template'].includes(p))||['.npmrc','.pypirc','.netrc','id_rsa','id_ed25519'].includes(p)||/\.(pem|key|p12|pfx)$/.test(p)))return true;
  return rules.some(rule=>{
   const pattern=rule.toLowerCase().split('').map(c=>c==='*'?'[^/]*':c==='?'?'[^/]':c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('');
   const re=new RegExp(`^${pattern}$`);

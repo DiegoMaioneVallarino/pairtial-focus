@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.25.2. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.25.3. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -109,10 +109,16 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `snapshot-storage.ts`: consulta de contenido histórico verificado por hash limitado al proyecto. `DevelopmentPanel.tsx`: relectura del workspace, comprobación del plan revisado, reutilización de respaldo y agente, captura de resultado resuelto. `Delivery.resolution`: decisiones, hashes y snapshot resultante; se exporta en contexto sin alterar el snapshot entrante. Protocolo HTTP y permisos del agente sin cambios. Escritura no atómica a nivel global; la recuperación de interrupciones queda pendiente.
 - `tests/conflict-resolver.cjs`: dominio; `tests/safe-apply.mjs`: integración HTTP adicional del plan resuelto con archivos reales.
 
+## Implementation Recovery (v0.25.3)
+- `agent/implementation-recovery.mjs`: inspección de journal/lock, validación de respaldo y rutas, huella de plan, recuperación con guard por raíz, copia de bytes aplicados, restauración de originales o retiro condicionado de archivos creados, verificación terminal y liberación de lock. `safe-apply.mjs` escribe owner.json antes de preparar la operación y registra actividad en memoria. `local-agent.mjs` añade GET/POST `/v1/recovery` autenticados en modo safe-apply y reserva temporales `.pairtial-apply-*`.
+- `local-agent.ts`: tipos y cliente de recuperación; `ImplementationRecovery.tsx` / `implementation-recovery.css`: centro de recuperación y revisión por hash. `WorkspaceBindingPanel.tsx` lo integra para raíces de agente y marca referencia pendiente de revisión tras acción o respuesta incierta; `DevelopmentPanel.tsx` enlaza el flujo mediante instrucciones. Sin nuevas claves de persistencia, no modifica automáticamente estado de entrega. Los resultados físicos quedan en journals externos.
+- `tests/implementation-recovery.mjs`: HTTP y archivos reales, casos de divergencia, corrupción, obsolescencia, locks antiguos, guard, concurrencia y proceso de aplicación detenido con SIGKILL. No cubre caída durante rollback ni Windows. Recuperación manual offline para bloqueos sin owner/journal verificable o guard residual. No restaura snapshots arbitrarios automáticamente.
+
 ## Inventario de archivos entregados
 
 ```text
 agent/README.md
+agent/implementation-recovery.mjs
 agent/local-agent.mjs
 agent/safe-apply.mjs
 docs/ARCHITECTURE.md
@@ -183,6 +189,7 @@ src/features/development/ContextStudio.tsx
 src/features/development/DeliveryImporter.tsx
 src/features/development/DevelopmentPanel.tsx
 src/features/development/FileDiffStudio.tsx
+src/features/development/ImplementationRecovery.tsx
 src/features/development/LocalAgentPanel.tsx
 src/features/development/RestorePanel.tsx
 src/features/development/SnapshotPanel.tsx
@@ -205,6 +212,7 @@ src/features/development/development.css
 src/features/development/development.store.ts
 src/features/development/file-diff.css
 src/features/development/file-diff.ts
+src/features/development/implementation-recovery.css
 src/features/development/local-agent.css
 src/features/development/local-agent.ts
 src/features/development/path-mapping.ts
@@ -360,6 +368,7 @@ src/styles/tokens.css
 tests/conflict-resolver.cjs
 tests/delivery-import.cjs
 tests/file-diff.cjs
+tests/implementation-recovery.mjs
 tests/local-agent.mjs
 tests/path-mapping.cjs
 tests/pearl-smoke.cjs
