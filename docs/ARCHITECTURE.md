@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.27.0. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.27.1. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -140,6 +140,10 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `requirements-registry.ts`: tipos de requisito y revisión, IDs, extracción de candidatos explícitos del documento guardado, importación selectiva, estados declarados, guardas de revisión, archivado y vínculos a entregas/archivos/pruebas. Preserva revisiones, sin deducir cobertura. Límite de 500 requisitos y 768 KiB por proyecto.
 - `RequirementsRegistry.tsx` / `requirements-registry.css`: sección Requisitos del workspace (`tab=requirements`), lista, filtros, editor, inspector de revisiones, sugerencias desde especificaciones y selección de referencias existentes. `development.store.ts`: campo opcional requirements, misma clave de persistencia. `context-export.ts`: archivo `requirements/registry.json` cuando hay registros; no cambia los documentos. `tests/requirements-registry.cjs`: once pruebas de dominio.
 
+## Capability Map (v0.27.1)
+- `capability-map.ts`: modelo de capacidades versionadas, validación de pertenencia y ciclos por relación, archivado/reactivación, presupuestos, agregación de requisitos activos únicos por subárbol, layout determinista y reporte sin inferencia de cobertura. La jerarquía organiza capacidades; las dependencias son aristas distintas, declaradas por el usuario.
+- `CapabilityMap.tsx` / `capability-map.css`: canvas con botones nativos, SVG de aristas, desplazamiento, zoom, búsqueda, plegado, edición y consulta de revisiones. `ProjectDetailPage.tsx` y `workspace-view.ts`: pestaña Capacidades y navegación URL. `development.store.ts`: campo opcional capabilities, clave existente; `context-export.ts`: mapa JSON opcional. `tests/capability-map.cjs`: doce pruebas de dominio. No se añaden dependencias ni se modifica el agente.
+
 ## Inventario de archivos entregados
 
 ```text
@@ -212,6 +216,7 @@ src/features/dashboard/components/ProjectsOverview.tsx
 src/features/dashboard/components/TodaySchedule.tsx
 src/features/dashboard/components/UpcomingReminders.tsx
 src/features/dashboard/data/dashboard.data.ts
+src/features/development/CapabilityMap.tsx
 src/features/development/CommandRunner.tsx
 src/features/development/ConflictResolver.tsx
 src/features/development/ContextStudio.tsx
@@ -232,6 +237,8 @@ src/features/development/WorkspaceBindingPanel.tsx
 src/features/development/WorkspaceExplorer.tsx
 src/features/development/WorkspaceOverview.tsx
 src/features/development/archive.ts
+src/features/development/capability-map.css
+src/features/development/capability-map.ts
 src/features/development/command-runner.css
 src/features/development/command-runner.ts
 src/features/development/conflict-resolver.css
@@ -408,6 +415,7 @@ src/styles/pearl-compact.css
 src/styles/pearl-focus.css
 src/styles/pearl-materials.css
 src/styles/tokens.css
+tests/capability-map.cjs
 tests/command-result.cjs
 tests/command-runner.mjs
 tests/conflict-resolver.cjs

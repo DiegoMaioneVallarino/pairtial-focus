@@ -1,12 +1,12 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.27.0 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.27.1 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.27.0 |
+| ID | Requisito | Estado al cierre de v0.27.1 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Preparar tres documentos obligatorios: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
@@ -15,7 +15,7 @@ Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto,
 | REQ-005 | Versionar y restaurar contenidos de archivos y documentos sin perder historia | Revisiones de documentos y almacenamiento de snapshots implementados; exportación verificable y restauración manual planificada con respaldo, historial y comprobación; grafo de relaciones registradas implementado; persistencia real de navegador y restauración automática pendientes |
 | REQ-006 | Aplicar cambios autorizados con respaldo, verificación y recuperación | Aplicación asistida de creación/reemplazo implementada con respaldo previo y hashes; resolución selectiva de conflictos con conservación local, aceptación entrante o edición manual; recuperación de aplicaciones interrumpidas con journal y propietario verificables implementada; restauración histórica automática y recuperación interrumpida pendientes |
 | REQ-007 | Registrar pruebas, resultados y evidencias asociadas a versiones | Catálogo por proyecto, definiciones fijadas por entrega, historial de intentos manuales y comandos autorizados, captura acotada de resultados y validación explícita implementados; evidencias adjuntas por entrega e intento implementadas, regresiones históricas implementadas; persistencia real en navegador pendiente |
-| REQ-008 | Relacionar requisitos, capacidades, archivos y pruebas | Registro versionado con IDs, criterios y vínculos explícitos a entregas, archivos y pruebas implementado; mapa de capacidades y matriz de cobertura pendientes |
+| REQ-008 | Relacionar requisitos, capacidades, archivos y pruebas | Registro versionado con IDs, criterios y vínculos explícitos a entregas, archivos y pruebas implementado; mapa jerárquico de capacidades y dependencias declaradas implementado; matriz de cobertura pendiente |
 | REQ-009 | Integrar Git, exportar contexto y definir protocolo de entregas | Importación Git manual previa; paquete de contexto de documentos implementado; contexto selectivo con código y protocolo pendientes |
 | REQ-010 | Analizar eventos y sesiones sin confundir commits con tiempo efectivo | Registro y visualizaciones previas; integración causal pendiente |
 
@@ -169,3 +169,10 @@ El usuario puede preparar identidad, documentos y resumen, guardar un borrador o
 - Vincular entregas existentes del mismo workspace, archivos con ruta y hash de inventario confirmado, y casos de prueba con ID de entrega y revisión histórica. Conservar vínculos históricos a archivos ausentes; no interpretar un vínculo como prueba de cobertura.
 - Buscar, filtrar, editar y consultar revisiones en una sección Requisitos; acceso a las entregas vinculadas. Exportar `requirements/registry.json` si hay registros, con revisiones y vínculos; revisar antes de compartir. No reescribir documentos maestros ni validar requisitos automáticamente.
 - Hasta 500 requisitos, 40 vínculos de cada tipo por revisión y 768 KiB de registro serializado por proyecto; la cuota real de localStorage puede ser inferior. Borradores temporales; sin transacción entre pestañas ni migración de persistencia.
+
+
+## Criterios de aceptación v0.27.1 — Capability Map
+- Crear capacidades y subcapacidades explícitas con título, descripción, ID estable, revisiones y archivado. Cambiar padre y dependencias sin perder historia. Impedir ciclos de la jerarquía y ciclos de dependencias independientemente; una relación de agrupación no implica prerrequisito. Referencias a capacidades activas del mismo workspace; bloquear archivo de capacidades con hijos o dependientes activos y validar reactivación.
+- Asociar requisitos existentes del mismo proyecto. Conservar vínculos históricos a requisitos archivados sin añadir otros nuevos archivados. Mostrar requisitos ausentes/archivados y deduplicar requisitos activos por subárbol; no contar prerrequisitos como descendientes ni inferir resultados de pruebas. Sin requisitos activos no se declara implementación. El avance es declarado, no cobertura verificada.
+- Canvas navegable con zoom, arrastre, ajuste, expansión/contracción, búsqueda, inspector, dependencias diferenciadas y edición explícita. Exportar mapa con revisiones y resúmenes declarados en el contexto cuando existan capacidades. Mantener compatibilidad con workspaces sin mapa, no modificar archivos fuente o documentos.
+- Presupuesto de 300 capacidades, 512 KiB serializados, 80 requisitos y 40 dependencias directos por revisión, sujeto a cuota global. Validación del motor y sintaxis ejecutadas; navegador, build completo, persistencia y usabilidad pendientes. No incluye generación automática de jerarquías, cobertura ni análisis causal.

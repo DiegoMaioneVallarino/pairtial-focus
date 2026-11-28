@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.27.0 — Requirements Registry
-Base de esta entrega: `pairtial-focus-v0.26.3-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.27.1 — Capability Map
+Base de esta entrega: `pairtial-focus-v0.27.0-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -45,7 +45,7 @@ Base de esta entrega: `pairtial-focus-v0.26.3-src.zip`. Se conservan los documen
 | V | 0.26.2 | Evidence Manager | Entregada; persistencia real y React pendientes |
 | V | 0.26.3 | Regression Tracker | Entregada; UI y persistencia real pendientes |
 | VI | 0.27.0 | Requirements Registry | Entregada; UI y persistencia real pendientes |
-| VI | 0.27.1 | Capability Map | Pendiente |
+| VI | 0.27.1 | Capability Map | Entregada; UI y persistencia real pendientes |
 | VI | 0.27.2 | Coverage Matrix | Pendiente |
 | VI | 0.27.3 | Architecture Synchronizer | Pendiente |
 | VII | 0.28.0 | Git Integration | Pendiente |
@@ -227,3 +227,12 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Validación ejecutada: suite Node.js 22/Linux, 231 anteriores + 11 nuevas = 242/242. Sintaxis 195 TS/TSX, 57 CSS, 725 importaciones locales comprobadas. Pruebas de dominio: identidad, revisión, archivado, criterios, extracción explícita, discrepancia de fuente, vínculos válidos/históricos, límites y exportación. Build Vite, tipado integral, renderizado React y persistencia real del navegador pendientes; ZIP base sin package.json/configuración/dependencias completas.
 - Limitaciones: extracción heurística restringida a formatos simples con ID; no sincronización bidireccional, importación de requisitos sin ID, jerarquía de capacidades, cálculo de cobertura ni verificación automática. 500 requisitos/768 KiB de datos por proyecto sujetos a cuota global.
 - Siguiente: v0.27.1 — Capability Map.
+
+
+## v0.27.1 — Capability Map
+- Nueva pestaña Capacidades (`tab=capabilities`), canvas jerárquico con desplazamiento por arrastre, zoom 25–150 %, ajuste acotado, expansión/contracción, búsqueda y dependencias visibles opcionalmente. Inspector y editor de capacidades, subcapacidades, requisitos y prerrequisitos declarados.
+- IDs CAP estables, revisiones, archivado no destructivo y validación de referencias, ciclos de jerarquía y dependencias por separado. No se permite archivar mientras existan hijos o dependientes activos. La reactivación valida referencias a capacidades activas. Conserva los requisitos históricos archivados en los vínculos.
+- Resumen por subárbol: deduplicar IDs de requisitos activos, distinguir planificado, en desarrollo, implementado declarado y sin requisitos activos. Mostrar referencias archivadas o ausentes por separado; no computar requisitos de prerrequisitos como hijos, ni declarar cobertura o verificación automática. Exportación opcional `requirements/capability-map.json` junto al registro; no altera documentos ni pruebas.
+- Archivos nuevos: capability-map.ts, CapabilityMap.tsx, capability-map.css, tests/capability-map.cjs. Campo opcional del store existente. Sin dependencias nuevas ni cambios al agente. Límites: 300 capacidades, 80 requisitos directos y 40 dependencias por revisión, 512 KiB serializados por proyecto; cuota global del navegador puede ser menor.
+- Validación ejecutada: suite de Node.js/Linux, 242 anteriores + 12 nuevas = 254/254; incluye pruebas HTTP anteriores. Sintaxis de 197 TS/TSX, 58 CSS y 734 importaciones locales comprobadas. Pruebas del motor: revisiones, referencias, ciclos, archivo/reactivación, separación de relaciones, agregación, plegado, geometría, presupuesto y exportación. No se ejecutaron los generadores de pruebas de navegador. Build Vite, tipado integral, renderizado React, gestos, rendimiento y persistencia real del navegador pendientes (base sin package.json, configuración ni dependencias).
+- Siguiente: v0.27.2 — Coverage Matrix.
