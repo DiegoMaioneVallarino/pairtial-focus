@@ -3,6 +3,7 @@ import { CapabilityMap } from "../features/development/CapabilityMap";
 import { RequirementsRegistry } from "../features/development/RequirementsRegistry";
 import { ProjectLogo, readProjectLogo } from "../features/projects/components/ProjectLogo";
 import { PearlArt } from "../features/pearl/PearlArt";
+import { GitIntegration } from "../features/development/GitIntegration";
 import { ProjectEvidence } from "../features/pearl/ProjectEvidence";
 import { DevelopmentActivity } from "../features/pearl/DevelopmentActivity";
 import { FocusTimer } from "../features/activity/components/FocusTimer";
@@ -245,7 +246,7 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
       {tab==="coverage"&&<CoverageMatrix key={project.id} projectId={project.id} onRequirements={()=>setTab("requirements")} onTests={id=>setTab("tests",id)}/> }
       <div hidden={tab!=="files"} className="pf-ws-pane"><DevelopmentPanel projectId={project.id} view="files"/></div>
       <div hidden={tab!=="versions"&&tab!=="tests"} className="pf-ws-pane"><DevelopmentPanel projectId={project.id} view={tab==='tests'?'tests':'versions'} deliveryId={deliveryId} onDeliverySelect={selectDelivery}/></div>
-      {tab==="git"&&<ProjectEvidence projectId={project.id}/>}
+      {tab==="git"&&<><GitIntegration key={workspace.binding?.handleId??"unbound"} projectId={project.id}/><ProjectEvidence projectId={project.id}/></>}
       {tab==="tasks"&&<section className="sf-card sf-project-tasks-panel">
         <ProjectTasks
           projectId={project.id}

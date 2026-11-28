@@ -1,12 +1,12 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.27.3 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.28.0 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.27.3 |
+| ID | Requisito | Estado al cierre de v0.28.0 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Preparar tres documentos obligatorios: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
@@ -16,7 +16,7 @@ Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto,
 | REQ-006 | Aplicar cambios autorizados con respaldo, verificación y recuperación | Aplicación asistida de creación/reemplazo implementada con respaldo previo y hashes; resolución selectiva de conflictos con conservación local, aceptación entrante o edición manual; recuperación de aplicaciones interrumpidas con journal y propietario verificables implementada; restauración histórica automática y recuperación interrumpida pendientes |
 | REQ-007 | Registrar pruebas, resultados y evidencias asociadas a versiones | Catálogo por proyecto, definiciones fijadas por entrega, historial de intentos manuales y comandos autorizados, captura acotada de resultados y validación explícita implementados; evidencias adjuntas por entrega e intento implementadas, regresiones históricas implementadas; persistencia real en navegador pendiente |
 | REQ-008 | Relacionar requisitos, capacidades, archivos y pruebas | Registro versionado con IDs, criterios y vínculos explícitos a entregas, archivos y pruebas implementado; mapa jerárquico de capacidades y dependencias declaradas implementado; matriz de cobertura documental implementada; sincronización arquitectónica de inventarios y auditoría de referencias implementadas; interpretación semántica pendiente |
-| REQ-009 | Integrar Git, exportar contexto y definir protocolo de entregas | Importación Git manual previa; paquete de contexto de documentos implementado; contexto selectivo con código y protocolo pendientes |
+| REQ-009 | Integrar Git, exportar contexto y definir protocolo de entregas | Importación Git manual y consulta local opt-in de HEAD, ramas, commits y estado implementadas; operaciones Git de escritura pendientes; paquete de contexto de documentos implementado; contexto selectivo con código y protocolo pendientes |
 | REQ-010 | Analizar eventos y sesiones sin confundir commits con tiempo efectivo | Registro y visualizaciones previas; integración causal pendiente |
 
 ## Restricciones y criterios
@@ -190,3 +190,6 @@ El usuario puede preparar identidad, documentos y resumen, guardar un borrador o
 - Detectar referencias explícitas a archivos/directorios en Markdown sin ejecutar código ni deducir responsabilidades; distinguir exclusiones y ausencia de referencia. Permitir escaneo explícito de solo lectura, sin sustituir automáticamente el inventario.
 - Previsualizar y aprobar una propuesta limitada al bloque revisado, sin alterar texto manual; rechazar propuestas obsoletas, bloque inválido, referencia pendiente de revisión y documentos fuera de límites. Guardar nueva revisión con invalidación de revisión de contexto, conservando historial.
 - Exportar informe JSON de referencia independiente y en contexto; no incluir bytes de código ni credenciales de sesión. La comprobación física no acredita comportamiento ni constituye escaneo atómico.
+
+## Criterios de aceptación v0.28.0 — Git Integration
+El usuario puede activar explícitamente Git en el agente con ejecutable autorizado, consultar únicamente repositorios vinculados y distinguir rama actual, HEAD separado, repositorio vacío, ramas locales, padres de commits y cambios preparados/no preparados/no seguidos. La interfaz no envía comandos arbitrarios ni realiza operaciones de escritura Git. La importación a estadísticas es explícita, deduplicada por hash. Los límites y errores se presentan sin inventar resultados; rutas protegidas se ocultan del estado. Los datos de Git no acreditan pruebas ni cobertura de archivos. La lectura es acotada y no atómica, solo para repositorios de confianza.

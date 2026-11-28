@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.27.3 — Architecture Synchronizer
-Base de esta entrega: `pairtial-focus-v0.27.2-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.28.0 — Git Integration
+Base de esta entrega: `pairtial-focus-v0.27.3-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -48,7 +48,7 @@ Base de esta entrega: `pairtial-focus-v0.27.2-src.zip`. Se conservan los documen
 | VI | 0.27.1 | Capability Map | Entregada; UI y persistencia real pendientes |
 | VI | 0.27.2 | Coverage Matrix | Entregada; navegador y tipado integral pendientes |
 | VI | 0.27.3 | Architecture Synchronizer | Entregada; navegador y tipado integral pendientes |
-| VII | 0.28.0 | Git Integration | Pendiente |
+| VII | 0.28.0 | Git Integration | Entregada en lectura opt-in; Windows y navegador pendientes |
 | VII | 0.28.1 | Git Operations | Pendiente |
 | VII | 0.28.2 | AI Context Builder | Pendiente |
 | VII | 0.28.3 | Pairtial Delivery Protocol | Pendiente |
@@ -256,3 +256,11 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Validación: 278 pruebas de dominio/HTTP (266 anteriores y 12 nuevas); se actualizó la expectativa del número de archivos del contexto en la prueba smoke. Suite anterior ejecutada secuencialmente; comprobaciones nuevas de referencias, diferencias, cambio de ámbito, límites, integridad del bloque, CRLF, historial y exportación. Sintaxis de 201 TS/TSX, 60 CSS y 761 importaciones locales comprobadas. Pendientes build Vite, tipado integral, React, permisos reales de navegador/Windows e IndexedDB. No se incluyen configuración raíz ni dependencias.
 - Límites heredados: 256 KiB por documento, 1 MiB de historial por proyecto. Los inventarios demasiado grandes se rechazan; no se truncan ni se descartan revisiones. No se deducen renombres, importaciones, responsabilidades o dependencias semánticas.
 - Siguiente: v0.28.0 — Git Integration.
+
+## v0.28.0 — Git Integration
+- Agente: opción explícita `--git-executable` con ruta absoluta; endpoint GET autenticado por raíz vinculada. Consulta fija de HEAD, rama actual, ramas locales, commits alcanzables y estado de índice/árbol. Sin operaciones Git de escritura ni red.
+- UI en Git y evidencias: actualización manual, indicadores, búsqueda, paginación, inspector de commits y padres reales; importación voluntaria de commits a estadísticas por hash. Se conserva importación manual anterior.
+- Seguridad: configuración global/sistema y fsmonitor deshabilitados, rechazo de includes, filtros configurados, clones parciales y gitdirs externos detectables. Rutas protegidas ocultas en estado; mensajes de commit no redactados. Solo repositorios confiables, no sandbox. Bloqueo de consultas durante operaciones del mismo agente.
+- Límites: 100 commits de HEAD, 200 ramas, 10 000 cambios; 2 MiB y 5 s por proceso Git. Submódulos no inspeccionados, renombres como alta/baja, lectura no atómica. Sin persistir la observación ni exportarla automáticamente.
+- Siguiente: v0.28.1 — Git Operations.
+- Validación: 287/287 pruebas (278 anteriores y 9 nuevas), 26 suites ejecutadas secuencialmente. Nuevas pruebas HTTP sobre Git real: autorización, HEAD y padres, ramas, estado, índice intacto, repositorio vacío, raíz ajena, configuración rechazada, HEAD separado y renombres. Sintaxis de 202 TS/TSX, 61 CSS y 765 importaciones locales comprobadas. Pendientes build Vite, tipado integral, React, Windows y navegador/IndexedDB. No hay package.json ni dependencias en la base.

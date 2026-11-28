@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.27.3. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.28.0. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -153,12 +153,19 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `ArchitectureSynchronizer.tsx` / `architecture-sync.css`: vista dentro de ContextStudio en Arquitectura; métricas, búsqueda, filtros, paginación, informe y propuesta explícita. Lectura de carpeta con `loadRoot`, `ensureReadPermission`, `scanDirectory`; conserva diferencias en memoria y no modifica baseline. Usa `useDevelopmentStore.update` para crear revisión con nota y preservar historial. Sin campos persistentes nuevos.
 - `context-export.ts`: `architecture/sync-report.json` cuando existe documento; fuente registrada, no resultados del escaneo opcional. `tests/architecture-sync.cjs`: doce pruebas puras, incluyendo round-trip y límites; `pearl-smoke.cjs` comprueba nuevo contenido del contexto.
 
+## Git Integration (v0.28.0)
+- `agent/git-integration.mjs`: autorización de ejecutable, inspección limitada de repositorios ordinarios, comandos fijos mediante execFile, parseo NUL de estado e historial, verificación de HEAD y raíz. No usa shell. No es sandbox.
+- `agent/local-agent.mjs` / `local-agent.ts`: capacidad Git opt-in anunciada en /v1/roots, endpoint GET /v1/git restringido a raíz autorizada, exclusión de operaciones concurrentes del agente y adaptador de sesión.
+- `GitIntegration.tsx` / `git-integration.css`: vista Git y evidencias, observación temporal, historial con padres, ramas, cambios, búsqueda/paginación e importación explícita al campo commits existente. Conserva ProjectEvidence y sus estadísticas.
+- `tests/git-integration.mjs`: pruebas HTTP con Git y repositorios temporales reales.
+
 ## Inventario de archivos entregados
 
 ```text
 agent/README.md
 agent/command-runner.mjs
 agent/commands.example.json
+agent/git-integration.mjs
 agent/implementation-recovery.mjs
 agent/local-agent.mjs
 agent/safe-apply.mjs
@@ -235,6 +242,7 @@ src/features/development/DeliveryImporter.tsx
 src/features/development/DevelopmentPanel.tsx
 src/features/development/EvidenceManager.tsx
 src/features/development/FileDiffStudio.tsx
+src/features/development/GitIntegration.tsx
 src/features/development/ImplementationRecovery.tsx
 src/features/development/LocalAgentPanel.tsx
 src/features/development/RegressionTracker.tsx
@@ -271,6 +279,7 @@ src/features/development/evidence-manager.css
 src/features/development/evidence-manager.ts
 src/features/development/file-diff.css
 src/features/development/file-diff.ts
+src/features/development/git-integration.css
 src/features/development/implementation-recovery.css
 src/features/development/local-agent.css
 src/features/development/local-agent.ts
@@ -440,6 +449,7 @@ tests/delivery-import.cjs
 tests/evidence-browser.cjs
 tests/evidence-manager.cjs
 tests/file-diff.cjs
+tests/git-integration.mjs
 tests/implementation-recovery.mjs
 tests/local-agent.mjs
 tests/path-mapping.cjs
