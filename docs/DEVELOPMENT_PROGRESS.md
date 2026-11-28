@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.24.1 — Version History
-Base de esta entrega: `pairtial-focus-v0.24.0-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.24.2 — Restore Engine
+Base de esta entrega: `pairtial-focus-v0.24.1-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -34,7 +34,7 @@ Base de esta entrega: `pairtial-focus-v0.24.0-src.zip`. Se conservan los documen
 | II | 0.23.3 | File Diff Studio | Entregada; validación React pendiente |
 | III | 0.24.0 | Snapshot Storage | Entregada; persistencia real y React pendientes |
 | III | 0.24.1 | Version History | Entregada; validación React e IndexedDB pendientes |
-| III | 0.24.2 | Restore Engine | Pendiente |
+| III | 0.24.2 | Restore Engine | Entregada en modo manual; escritura automática pendiente |
 | III | 0.24.3 | Version Graph | Pendiente |
 | IV | 0.25.0 | Local Workspace Agent | Pendiente |
 | IV | 0.25.1 | Safe Apply Engine | Pendiente |
@@ -139,3 +139,12 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Resumen y filtros excluyen descartes de acciones pendientes; exportación de contexto añade IDs, intentos, ascendencia registrada, referencias de snapshots y descarte. Se conserva la clave de persistencia original y el formato base del manifiesto.
 - 108/108 pruebas de dominio (96 anteriores + 12 nuevas); 175 TS/TSX, 47 CSS y 611 importaciones locales revisados sintácticamente. Sin build completo, renderizado React, persistencia real de IndexedDB o prueba multi-pestaña: el ZIP base carece de configuración y dependencias completas.
 - Siguiente: v0.24.2 — Restore Engine. RAR directo sigue pendiente. Los snapshots de entrega no reconstruyen un estado completo instalado; capturas de workspace siguen siendo manuales. No hay escritura física ni restauración automática.
+
+
+## v0.24.2 — Restore Engine
+- Panel de recuperación en Archivos → Copias recuperables. Modos selección, todos (conservar extras) e inventario histórico (solo snapshots de workspace, eliminación explícita manual). Comparar con lectura actual de raíz vinculada, sin entregas pendientes. Validar proyecto, handle, exclusiones vigentes y originales, rutas y colisiones; conservar rutas excluidas.
+- Capturar el estado previo, comprobar que coincide con la comparación, guardar respaldo en IndexedDB, verificar bytes históricos a exportar y reescanear antes de generar el paquete. No se escriben archivos físicos. ZIP con `files/` solo para crear/reemplazar, `restore-manifest.json` y `RESTORE.txt` con lista de eliminaciones manuales. El respaldo previo se puede descargar por separado.
+- Historial de planes en IndexedDB, referencias a fuente y respaldo, descarga y comprobación posterior contra el inventario esperado completo de archivos admitidos. Tras coincidencia y confirmación humana, actualizar referencia y registrar última restauración; no modificar entregas ni declarar pruebas funcionales superadas. Nuevas entregas después de una restauración comprobada referencian esa restauración como antecedente registrado.
+- Preparar un plan exige volver a confirmar referencia antes de registrar otra entrega. Se conserva la posibilidad de confirmar manualmente el inventario; no es un bloqueo transaccional. No usar paquetes históricos sobre una carpeta cambiada sin preparar un nuevo plan.
+- Validación: 120 pruebas de dominio (108 anteriores + 11 restauración + 1 ascendencia); 177 TS/TSX, 48 CSS, 624 importaciones locales comprobadas sintácticamente. ZIP de restauración probado por lectura y verificación de contenido. Build Vite, UI React, tipado integral e IndexedDB real pendientes (base sin dependencias/configuración). Capturas y escaneos no atómicos; operaciones de navegador no coordinadas entre pestañas.
+- Siguiente: v0.24.3 — Version Graph. Escritura/rollback automatizados y agente local se mantienen para fase IV; RAR directo pendiente.

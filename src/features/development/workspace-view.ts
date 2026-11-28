@@ -22,8 +22,9 @@ export function workspaceSummary(w: Workspace) {
  const verified=[...w.deliveries].reverse().find(d=>deliveryState(d)==='verified');
  const pending=w.deliveries.find(isPendingDelivery);
  const active=latestActiveDelivery(w.deliveries);
+ const restored=!!w.lastRestore&&(!applied?.appliedAt||w.lastRestore.verifiedAt>applied.appliedAt);
  const checks=active?.checks??[];
  const contextBlocked=!!w.setup&&!isContextReady(w);
- const next:WorkspaceTab=contextBlocked?'docs':(!hasBaseline(w)||w.referenceNeedsReview)?'files':pending?'versions':active&&deliveryState(active)!=='verified'?'tests':'versions';
+ const next:WorkspaceTab=contextBlocked?'docs':(!hasBaseline(w)||w.referenceNeedsReview)?'files':pending?'versions':!restored&&active&&deliveryState(active)!=='verified'?'tests':'versions';
  return {latest,active,applied,verified,pending,checks,contextBlocked,next,documents:contextCount(w),baseline:hasBaseline(w),passed:checks.filter(c=>c.status==='passed').length,failed:checks.filter(c=>c.status==='failed').length};
 }

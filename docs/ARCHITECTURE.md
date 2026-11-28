@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.24.1. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.24.2. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -84,6 +84,11 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `VersionHistory.tsx` / `version-history.css`: navegación agrupada y filtros, inspector y acceso al snapshot entrante verificado mediante `snapshot-storage.ts`. El historial mantiene referencias aun si el almacenamiento del navegador se pierde.
 - `DevelopmentPanel.tsx`, `DeliveryImporter.tsx`, `WorkspaceBindingPanel.tsx`: registro de correcciones, bloqueo de referencia, confirmación de inventario. `workspace-view.ts` distingue último recibido de última entrega activa; los descartes no bloquean una nueva entrega después de confirmar referencia. `context-export.ts` incluye relaciones de entrega sin incrustar código fuente.
 
+## Restore Engine (v0.24.2)
+- `restore-engine.ts`: planificación por manifiesto e inventario observado, modos selectivo/todos/exacto, comparación de hashes, rechazo de rutas incompatibles, validación de respaldo previo, ZIP manual y comprobación de inventario esperado. Base IndexedDB aditiva `pairtial-restore-history`, store `plans` indexado por proyecto. No cambia el esquema de snapshots.
+- `RestorePanel.tsx` / `restore-engine.css`: selección y comparación, respaldo automático al preparar, paquete manual, historial y verificación posterior; integrado en `SnapshotPanel.tsx`. La autorización de carpeta sigue siendo solo lectura. `Workspace.lastRestore` y `Delivery.parentRestoreId` opcionales distinguen restauraciones verificadas de aplicaciones previas. Contexto exportado incluye referencias; ninguna revisión histórica de pruebas se revalida automáticamente.
+- `tests/restore-engine.cjs`: 11 pruebas de dominio, incluye lectura ZIP e integridad; `tests/version-history.cjs` añade prueba de ascendencia posterior a restauración. IndexedDB real y renderizado React pendientes.
+
 ## Inventario de archivos entregados
 
 ```text
@@ -147,6 +152,7 @@ src/features/development/ContextStudio.tsx
 src/features/development/DeliveryImporter.tsx
 src/features/development/DevelopmentPanel.tsx
 src/features/development/FileDiffStudio.tsx
+src/features/development/RestorePanel.tsx
 src/features/development/SnapshotPanel.tsx
 src/features/development/VersionHistory.tsx
 src/features/development/WorkspaceBindingPanel.tsx
@@ -165,6 +171,8 @@ src/features/development/development.store.ts
 src/features/development/file-diff.css
 src/features/development/file-diff.ts
 src/features/development/path-mapping.ts
+src/features/development/restore-engine.css
+src/features/development/restore-engine.ts
 src/features/development/snapshot-storage.css
 src/features/development/snapshot-storage.ts
 src/features/development/version-history.css
@@ -313,6 +321,7 @@ tests/delivery-import.cjs
 tests/file-diff.cjs
 tests/path-mapping.cjs
 tests/pearl-smoke.cjs
+tests/restore-engine.cjs
 tests/snapshot-browser.cjs
 tests/snapshot-storage.cjs
 tests/version-history.cjs
