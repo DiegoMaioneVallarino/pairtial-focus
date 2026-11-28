@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.24.0 — Snapshot Storage
-Base de esta entrega: `pairtial-focus-v0.23.3-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.24.1 — Version History
+Base de esta entrega: `pairtial-focus-v0.24.0-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -33,7 +33,7 @@ Base de esta entrega: `pairtial-focus-v0.23.3-src.zip`. Se conservan los documen
 | II | 0.23.2 | Intelligent Path Mapping | Entregada; validación React pendiente |
 | II | 0.23.3 | File Diff Studio | Entregada; validación React pendiente |
 | III | 0.24.0 | Snapshot Storage | Entregada; persistencia real y React pendientes |
-| III | 0.24.1 | Version History | Pendiente |
+| III | 0.24.1 | Version History | Entregada; validación React e IndexedDB pendientes |
 | III | 0.24.2 | Restore Engine | Pendiente |
 | III | 0.24.3 | Version Graph | Pendiente |
 | IV | 0.25.0 | Local Workspace Agent | Pendiente |
@@ -130,3 +130,12 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Pruebas ejecutadas: 85 anteriores + 11 nuevas = 96 de dominio; sintaxis de 173 TS/TSX y 46 CSS, 597 importaciones locales resueltas. Pruebas nuevas: captura y exclusiones, deduplicación lógica, raíz vacía, binarios, ZIP mapeado, discrepancias, manifiestos, rutas/hash/tamaño, verificación de blobs, comparación de inventarios, errores de lectura. El harness `tests/snapshot-browser.cjs` se generó correctamente, pero la ejecución de Chromium fue bloqueada por política de navegación del entorno (ERR_BLOCKED_BY_ADMINISTRATOR). No se cuenta como prueba superada.
 - Pendientes: integración real de IndexedDB, persistencia tras recarga, cuota, transacciones y deduplicación física en navegador; Vite y React completos (base sin package.json/tsconfig/dependencias). El snapshot de carpeta es manual y no atómico frente a ediciones externas. Las copias dependen del origen del navegador; exportación externa recomendada, sin importador de backups, borrado, GC ni restauración directa todavía. Las entregas anteriores no son recuperables salvo que el usuario tenga sus archivos originales. Continúa pendiente RAR/7z directo.
 - Siguiente: v0.24.1 — Version History: separar versiones objetivo, entregas y estados instalados; relacionar snapshots con historial y permitir múltiples entregas por versión.
+
+## v0.24.1 — Version History
+- Agrupación por etiqueta normalizada (espacios exteriores, NFC, mayúsculas/minúsculas); ID estable derivado de la primera entrega, número de intento e ID independiente por entrega nueva. Los proyectos legados mantienen sus datos; no se inventa su ascendencia.
+- Permite correcciones de la misma versión después de aplicar o descartar la entrega pendiente. Descarte con motivo y fecha, conserva cambios, snapshot y pruebas; no revierte disco. Exige confirmar un inventario nuevo tras el descarte.
+- Registra la última aplicación comprobada como base de cada entrega nueva, no como prueba del origen del código generado por IA. No se crean ramas todavía.
+- Historial navegable agrupado, búsqueda por versión, objetivo y archivo recibido, filtro de estado, inspector y acceso a base. Verificación y exportación del snapshot entrante tras comprobar ID, proyecto, tipo y entrega. No confunde entrega parcial con copia del proyecto.
+- Resumen y filtros excluyen descartes de acciones pendientes; exportación de contexto añade IDs, intentos, ascendencia registrada, referencias de snapshots y descarte. Se conserva la clave de persistencia original y el formato base del manifiesto.
+- 108/108 pruebas de dominio (96 anteriores + 12 nuevas); 175 TS/TSX, 47 CSS y 611 importaciones locales revisados sintácticamente. Sin build completo, renderizado React, persistencia real de IndexedDB o prueba multi-pestaña: el ZIP base carece de configuración y dependencias completas.
+- Siguiente: v0.24.2 — Restore Engine. RAR directo sigue pendiente. Los snapshots de entrega no reconstruyen un estado completo instalado; capturas de workspace siguen siendo manuales. No hay escritura física ni restauración automática.

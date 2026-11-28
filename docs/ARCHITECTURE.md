@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.24.0. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.24.1. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -79,16 +79,14 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - Las capturas de workspace son observaciones secuenciales, no snapshots atómicos del filesystem. Las entregas son conjuntos parciales o completos de archivos entrantes y nunca se consideran por sí solas el estado instalado. La creación de snapshot de carpeta antes de aplicar manualmente es explícita; no se hace backup automático de la carpeta. Los archivos excluidos, permisos, symlinks y estructura de carpetas vacías no se restauran. El agente local, restauración, historial de versiones y reconciliación siguen pendientes.
 - `tests/snapshot-storage.cjs`: 11 pruebas de dominio; `tests/snapshot-browser.cjs`: generador de harness HTML para comprobación real de IndexedDB en Chromium (ejecución local bloqueada en el entorno de construcción).
 
+## Version History (v0.24.1)
+- `version-history.ts`: proyección de grupos por etiqueta normalizada, identidad por primera entrega, intento, base registrada y descarte no destructivo. `Delivery` incorpora campos opcionales; `Workspace.referenceNeedsReview` bloquea nuevas entregas tras descartar hasta confirmar inventario. No se cambia la clave Zustand ni se exige una migración destructiva.
+- `VersionHistory.tsx` / `version-history.css`: navegación agrupada y filtros, inspector y acceso al snapshot entrante verificado mediante `snapshot-storage.ts`. El historial mantiene referencias aun si el almacenamiento del navegador se pierde.
+- `DevelopmentPanel.tsx`, `DeliveryImporter.tsx`, `WorkspaceBindingPanel.tsx`: registro de correcciones, bloqueo de referencia, confirmación de inventario. `workspace-view.ts` distingue último recibido de última entrega activa; los descartes no bloquean una nueva entrega después de confirmar referencia. `context-export.ts` incluye relaciones de entrega sin incrustar código fuente.
+
 ## Inventario de archivos entregados
 
 ```text
-docs/ARCHITECTURE.md
-docs/DEVELOPMENT_PROGRESS.md
-docs/PEARL_EXPERIENCE_v0.21.5.md
-docs/PEARL_REFINEMENT_v0.21.6.md
-docs/PEARL_REFINEMENT_v0.21.7.md
-docs/PEARL_REFINEMENT_v0.21.8.md
-docs/TECHNICAL_SPECIFICATION.md
 src/app/App.css
 src/app/App.tsx
 src/components/layout/AppShell.css
@@ -150,6 +148,7 @@ src/features/development/DeliveryImporter.tsx
 src/features/development/DevelopmentPanel.tsx
 src/features/development/FileDiffStudio.tsx
 src/features/development/SnapshotPanel.tsx
+src/features/development/VersionHistory.tsx
 src/features/development/WorkspaceBindingPanel.tsx
 src/features/development/WorkspaceExplorer.tsx
 src/features/development/WorkspaceOverview.tsx
@@ -168,6 +167,8 @@ src/features/development/file-diff.ts
 src/features/development/path-mapping.ts
 src/features/development/snapshot-storage.css
 src/features/development/snapshot-storage.ts
+src/features/development/version-history.css
+src/features/development/version-history.ts
 src/features/development/workspace-binding.css
 src/features/development/workspace-binding.ts
 src/features/development/workspace-explorer.css
@@ -314,6 +315,7 @@ tests/path-mapping.cjs
 tests/pearl-smoke.cjs
 tests/snapshot-browser.cjs
 tests/snapshot-storage.cjs
+tests/version-history.cjs
 tests/workspace-binding.cjs
 tests/workspace-explorer.cjs
 tests/workspace-view.cjs

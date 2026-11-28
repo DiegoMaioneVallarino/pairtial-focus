@@ -20,7 +20,7 @@ export function ProjectsPage() {
   const [filter,setFilter] = useState("Todos");
   const [list,setList] = useState(false);
   const workspaces = useDevelopmentStore(s=>s.projects);
-  const visible = projects.filter(p=>`${p.name} ${p.description}`.toLowerCase().includes(query.toLowerCase()) && (filter==="Todos" || (filter==="Activos" && p.status==="active") || (filter==="En pausa" && p.status==="paused") || (filter==="Por verificar" && !!workspaces[p.id]?.deliveries.length && ![...(workspaces[p.id]?.deliveries ?? [])].sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0]?.verifiedAt && p.status!=="paused") || (filter==="Validados" && p.status!=="paused" && !![...(workspaces[p.id]?.deliveries ?? [])].sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0]?.verifiedAt)));
+  const visible = projects.filter(p=>`${p.name} ${p.description}`.toLowerCase().includes(query.toLowerCase()) && (filter==="Todos" || (filter==="Activos" && p.status==="active") || (filter==="En pausa" && p.status==="paused") || (filter==="Por verificar" && !!workspaces[p.id]?.deliveries.some(d=>!d.abandonedAt) && ![...(workspaces[p.id]?.deliveries ?? [])].filter(d=>!d.abandonedAt).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0]?.verifiedAt && p.status!=="paused") || (filter==="Validados" && p.status!=="paused" && !![...(workspaces[p.id]?.deliveries ?? [])].filter(d=>!d.abandonedAt).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0]?.verifiedAt)));
   return (
     <div className="sf-projects-page">
       <header className="sf-projects-header">

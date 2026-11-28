@@ -1,12 +1,12 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.24.0 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.24.1 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.24.0 |
+| ID | Requisito | Estado al cierre de v0.24.1 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Preparar tres documentos obligatorios: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
@@ -86,3 +86,9 @@ El usuario puede preparar identidad, documentos y resumen, guardar un borrador o
 - Consultar inventarios históricos, métricas lógicas de deduplicación y verificar/exportar los archivos exactos como ZIP (snapshot-manifest.json + files/) o individualmente. Sin importación de backups ni restauración automática en esta versión.
 - Límites existentes: 2500 archivos, 50 MiB por archivo, 200 MiB de contenido lógico por captura; límite de metadatos 600 KiB. ZIP de entrada hasta 100 MiB. Cuotas y memoria del navegador pueden reducir capacidad efectiva. No almacenar blobs en localStorage ni eliminar capturas automáticamente.
 - Advertir que borrar datos del sitio puede eliminar las copias y que las exclusiones no son detección exhaustiva de secretos. El usuario debe exportar copias externas y crear una captura de la carpeta antes de aplicar manualmente.
+
+## Criterios de aceptación v0.24.1
+- Distinguir versión objetivo (agrupación estable) y entrega (ID individual, intento, notas, fechas, cambios, comprobaciones y referencia a snapshot). Mantener metadatos legados; permitir varias entregas del mismo número de versión sin sobrescribir otras.
+- Permitir una única entrega pendiente activa; descartar explícitamente con motivo, conservar historia y copia, requerir confirmar nuevo inventario antes de otra entrega. No revertir ni borrar archivos físicos.
+- Registrar base de cada entrega como última aplicación comprobada, sin afirmar una genealogía de archivos no verificada. Mostrar historial agrupado, búsqueda, filtros e inspector; verificar y exportar solo el snapshot que corresponda al proyecto y entrega.
+- Extender contexto exportado con referencias y estados por entrega. Las referencias no incluyen los bytes; los snapshots completos de workspace se capturan manualmente. Restauración, grafo de ramas y planificación de versiones sin entregas pendientes para etapas siguientes.

@@ -26,7 +26,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
   const progress = getProjectProgress(tasks, project.id);
 
   const workspace = useDevelopmentStore(s=>s.projects[project.id]);
-  const latest = [...(workspace?.deliveries ?? [])].sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0];
+  const latest = [...(workspace?.deliveries ?? [])].filter(d=>!d.abandonedAt).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0];
   const status = project.status === "paused" ? "En pausa" : latest ? latest.verifiedAt ? "Validado" : "Por verificar" : project.status==="planning"&&workspace?.setup ? isContextReady(workspace)?"Contexto preparado":`Preparación ${contextCount(workspace)}/3` : statusLabels[project.status];
   const variant = workspace?.coverVariant ?? Array.from(project.name).reduce((a,c)=>a+c.charCodeAt(0),0)%3;
   return (
