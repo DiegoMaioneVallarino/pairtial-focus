@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.22.1. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.22.2. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -18,7 +18,7 @@ Revisión: v0.22.1. Inventario obtenido del contenido real del ZIP; el resto de 
 
 ## Flujo de creación
 `ProjectsPage` → `ProjectCreationStudio` → `createStudioProject` → `useProjectsStore` + `useDevelopmentStore` → `ProjectDetailPage`.
-Contexto y metadatos se mantienen en un único workspace por proyecto; no se copia a un store separado. La lógica de preparación se comparte mediante `context-setup.ts`. La futura vinculación física, snapshots y escritura segura se implementarán en fases independientes.
+Contexto y metadatos se mantienen en un único workspace por proyecto; no se copia a un store separado. La lógica de preparación se comparte mediante `context-setup.ts`. La vinculación de lectura se implementa en v0.22.2; snapshots y escritura segura se implementarán en fases independientes.
 
 ## Context Foundation (v0.22.1)
 - `ContextStudio.tsx` y `context-studio.css`: editor, historial y diferencias, exportación. Borradores en estado React hasta guardar explícitamente.
@@ -27,6 +27,15 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `context-export.ts`: proyección del workspace en Markdown + manifiesto; serialización ZIP STORE y CRC32.
 - `development.store.ts`: único punto de actualización de workspace, captura cambios de texto y conserva revisión humana únicamente si los documentos no cambian. Campo opcional `contextHistory` en clave persistente existente.
 - Inventario y entregas son fuentes de verdad para los bloques generados; no son copias editables. Historial de documentos no equivale a snapshots de código.
+
+## Workspace Binding (v0.22.2)
+- `workspace-policy.ts`: protecciones de lectura, reglas personalizadas, límites e identificación de inventario confirmado aunque esté vacío.
+- `workspace-binding.ts`: adaptador de File System Access, permisos de lectura, escaneo recursivo y almacenamiento IndexedDB (`pairtial-workspace-handles/roots`). El handle se referencia mediante ID en metadatos; el navegador controla la autorización.
+- `WorkspaceBindingPanel.tsx` / `workspace-binding.css`: vinculación, reescaneo, vista previa, exclusiones, confirmación y desvinculación, sin modificar los archivos originales.
+- `archive.ts`: política compartida para carpeta manual, carpeta vinculada y ZIP; SHA-256 del contenido leído. `DevelopmentPanel.tsx`: usa raíz vinculada al verificar, alternativa manual y reautorización. `context-export.ts`: distingue inventario vacío confirmado de inventario inexistente.
+- El campo opcional `binding` de `Workspace` mantiene compatibilidad con registros previos. Se conserva localStorage para metadatos; no hay almacenamiento de blobs de código. IndexedDB y localStorage no forman una transacción conjunta; una autorización huérfana puede quedar tras un fallo de persistencia. No hay sincronización entre pestañas ni vigilancia de archivos.
+- `tests/workspace-binding.cjs`: pruebas de política, escaneo con handles simulados y coherencia ZIP/carpeta. No prueba IndexedDB ni permisos reales.
+
 
 ## Inventario de archivos entregados
 ```text
@@ -95,6 +104,7 @@ src/features/dashboard/components/UpcomingReminders.tsx
 src/features/dashboard/data/dashboard.data.ts
 src/features/development/ContextStudio.tsx
 src/features/development/DevelopmentPanel.tsx
+src/features/development/WorkspaceBindingPanel.tsx
 src/features/development/archive.ts
 src/features/development/context-export.ts
 src/features/development/context-format.ts
@@ -103,6 +113,9 @@ src/features/development/context-setup.ts
 src/features/development/context-studio.css
 src/features/development/development.css
 src/features/development/development.store.ts
+src/features/development/workspace-binding.css
+src/features/development/workspace-binding.ts
+src/features/development/workspace-policy.ts
 src/features/finances/components/BudgetPanel.tsx
 src/features/finances/components/ExpenseBreakdown.tsx
 src/features/finances/components/FinanceOverview.tsx
@@ -237,4 +250,5 @@ src/styles/pearl-focus.css
 src/styles/pearl-materials.css
 src/styles/tokens.css
 tests/pearl-smoke.cjs
+tests/workspace-binding.cjs
 ```

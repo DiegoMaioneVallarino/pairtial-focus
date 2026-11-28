@@ -1,10 +1,11 @@
+import {hasBaseline} from './workspace-policy';
 import type { Workspace } from './development.store';
 import { contextDocuments, contextCount, isContextReady, type ContextKey } from './context-setup';
 import { generatedSection } from './context-format';
 
 export function renderContextDocument(w: Workspace, key: ContextKey): string {
   if (key === 'specification') return w.specification;
-  if (key === 'architecture') return w.architecture + generatedSection('Inventario observado (solo lectura)', w.baseline.length ? w.baseline.map(f=>`- ${f.path} (${f.size} bytes; SHA-256: ${f.sha256})`).join('\n') : 'Sin inventario registrado.');
+  if (key === 'architecture') return w.architecture + generatedSection('Inventario observado (solo lectura)', hasBaseline(w) ? (w.baseline.length ? w.baseline.map(f=>`- ${f.path} (${f.size} bytes; SHA-256: ${f.sha256})`).join('\n') : 'Inventario registrado sin archivos admitidos.') : 'Sin inventario registrado.');
   return w.master + generatedSection('Historial de implementaciones (solo lectura)', w.deliveries.length ? w.deliveries.map(x=>`### ${x.version}\n\n${x.intention}\n- Entrega: ${x.archive}\n- Recibida: ${x.createdAt}\n- Aplicación comprobada por hashes: ${x.appliedAt??'Pendiente'}\n- Validación declarada: ${x.verifiedAt??'Pendiente'}\n\n${x.changes.filter(c=>c.kind!=='unchanged').map(c=>`- ${c.kind}: ${c.path}`).join('\n')}\n\n${x.checks.map(c=>`- ${c.name}: ${c.status} — ${c.evidence}`).join('\n')}`).join('\n\n') : 'Sin entregas registradas.');
 }
 const last = <T>(items: T[] | undefined):T|undefined => items?.[items.length-1];

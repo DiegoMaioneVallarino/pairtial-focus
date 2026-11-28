@@ -1,24 +1,26 @@
+import { excludedPath, defaultExclusions, validateInventory, workspaceLimits } from './workspace-policy';
 export interface FileRecord { path: string; size: number; sha256: string }
 export type Change = { path: string; kind: 'added' | 'modified' | 'unchanged' | 'missing'; before?: FileRecord; after?: FileRecord };
 export function safePath(path: string) {
   if (!path || /[\\:\x00-\x1f]/.test(path) || path.startsWith('/') || path.split('/').some(p => !p || p === '.' || p === '..')) throw new Error(`Ruta no válida: ${path}`);
   return path;
 }
-async function record(path: string, bytes: ArrayBuffer): Promise<FileRecord> {
+export async function record(path: string, bytes: ArrayBuffer): Promise<FileRecord> {
   const hash = await crypto.subtle.digest('SHA-256', bytes);
   return { path: safePath(path), size: bytes.byteLength, sha256: Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2,'0')).join('') };
 }
-const ignored = (path: string) => path.split('/').some(p => ['.git','node_modules','dist'].includes(p));
-export async function scanFolder(files: File[]): Promise<FileRecord[]> {
-  const result: FileRecord[] = [];
+export async function scanFolder(files: File[], rules:readonly string[]=defaultExclusions): Promise<FileRecord[]> {
+  const result: FileRecord[] = []; let total=0;
+  const roots=new Set(files.map(f=>f.webkitRelativePath.split('/')[0]));
+  if(roots.size!==1)throw new Error('Selecciona una sola carpeta raíz.');
   for (const file of files) {
-    const path = file.webkitRelativePath.split('/').slice(1).join('/');
-    if (!ignored(path)) result.push(await record(path, await file.arrayBuffer()));
+    const path = safePath(file.webkitRelativePath.split('/').slice(1).join('/'));
+    if (!excludedPath(path,rules)) {total+=file.size;if(result.length>=workspaceLimits.files||file.size>workspaceLimits.fileBytes||total>workspaceLimits.totalBytes)throw new Error('Límite de inventario excedido; configura exclusiones.');result.push(await record(path, await file.arrayBuffer()));}
   }
-  if (!result.length) throw new Error('Carpeta vacía o sin archivos admitidos.');
+  validateInventory(result);
   return result.sort((a,b)=>a.path.localeCompare(b.path));
 }
-export async function scanZip(file: File, prefix: string): Promise<FileRecord[]> {
+export async function scanZip(file: File, prefix: string, rules:readonly string[]=defaultExclusions): Promise<FileRecord[]> {
   if (file.size > 100 * 1024 * 1024) throw new Error('ZIP superior a 100 MB.');
   const buffer = await file.arrayBuffer(); const v = new DataView(buffer); const u = new Uint8Array(buffer);
   let end = buffer.byteLength - 22;
@@ -32,7 +34,7 @@ export async function scanZip(file: File, prefix: string): Promise<FileRecord[]>
     const flags=v.getUint16(pos+8,true), method=v.getUint16(pos+10,true), compressed=v.getUint32(pos+20,true), size=v.getUint32(pos+24,true), n=v.getUint16(pos+28,true), extra=v.getUint16(pos+30,true), comment=v.getUint16(pos+32,true), offset=v.getUint32(pos+42,true);
     const raw=new TextDecoder('utf-8',{fatal:true}).decode(u.slice(pos+46,pos+46+n)); pos+=46+n+extra+comment;
     if(raw.endsWith('/')) continue;
-    const path=safePath(base ? `${base}/${safePath(raw)}` : raw); if(ignored(path)) continue;
+    const path=safePath(base ? `${base}/${safePath(raw)}` : raw); if(excludedPath(path,rules)) continue;
     if(seen.has(path.toLowerCase())) throw new Error(`Ruta duplicada: ${path}`); seen.add(path.toLowerCase());
     total+=size; if(total>200*1024*1024 || size>50*1024*1024 || flags&1) throw new Error('ZIP cifrado o límite de expansión excedido.');
     if(v.getUint32(offset,true)!==0x04034b50) throw new Error('Cabecera ZIP inválida.');

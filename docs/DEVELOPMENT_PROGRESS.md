@@ -26,7 +26,7 @@ Base de esta entrega: `pairtial-focus-v0.22.0-src.zip`. Se conservan los documen
 |---|---|---|---|
 | I | 0.22.0 | Project Creation Studio | Entregada; validación completa pendiente |
 | I | 0.22.1 | Context Foundation | Entregada; validación completa pendiente |
-| I | 0.22.2 | Workspace Binding | Pendiente |
+| I | 0.22.2 | Workspace Binding | Entregada; navegador pendiente |
 | I | 0.22.3 | Project Workspace UI | Pendiente |
 | II | 0.23.0 | Workspace Explorer | Pendiente |
 | II | 0.23.1 | Universal Delivery Importer | Pendiente |
@@ -71,5 +71,13 @@ Base de esta entrega: `pairtial-focus-v0.22.0-src.zip`. Se conservan los documen
 - 159 TS/TSX y 40 CSS revisados sintácticamente; importaciones locales resueltas.
 - Pendiente: build Vite, comprobación semántica completa y React en navegador; no se incluye package.json ni dependencias. Persistencia real, cuota global y navegación de borradores no se han probado. El borrador no guardado no constituye una revisión y puede perderse al salir de la sección. Historial limitado a 1 MiB por proyecto; no se descartan revisiones automáticamente. Exportar no libera espacio. Al alcanzar límite se requiere migración de almacenamiento.
 
-## Próxima versión
+## Próxima versión prevista al cierre de v0.22.1
 v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proyecto vacío/importar existente, inventario inicial y exclusiones. No se implementa escritura automática ni restauración de código todavía.
+
+## v0.22.2 — Workspace Binding
+- Base: v0.22.1. Nueva vinculación de lectura a raíz local, persistencia del identificador autorizado en IndexedDB, inventario por rutas/tamaño/SHA-256, búsqueda y vista previa de diferencias antes de confirmar. Se admiten raíces vacías creadas por el usuario desde el selector.
+- Reglas de exclusión compartidas con ZIP y escaneo manual; protecciones de directorios generados y credenciales comunes. Verificación de entregas desde raíz vinculada; reautorización y alternativa manual. Se bloquea el cambio de referencia durante una entrega pendiente. Ausencias en entregas completas requieren preservar el contenido anterior, no eliminarlo.
+- Archivos nuevos: workspace-policy.ts, workspace-binding.ts, WorkspaceBindingPanel.tsx, workspace-binding.css, tests/workspace-binding.cjs. Modificados: archive.ts, development.store.ts, DevelopmentPanel.tsx, context-export.ts, Sidebar.tsx y tres documentos maestros.
+- Pruebas ejecutadas: 31/31 smoke tests anteriores, 8/8 nuevas (protecciones, reglas, raíz vacía, recursividad/hash, error de lectura, colisión por mayúsculas, límites, coherencia carpeta/ZIP). Comprobación estricta TypeScript de workspace-policy.ts, archive.ts y workspace-binding.ts superada. No se ha probado la API real de permisos ni IndexedDB.
+- Limitaciones: solo lectura; no hay creación física automática, reemplazo, snapshot ni restauración. El escaneo manual no prueba identidad. El navegador puede requerir reautorización. Inventarios de máximo 2500 archivos y 600 KiB de metadatos por escaneo; cuota global de almacenamiento y migración pendientes. Una entrega antigua que contenga archivos ahora protegidos puede no verificarse bajo las nuevas reglas. Compilación Vite y prueba React pendientes por falta de configuración/dependencias completas.
+- Siguiente: v0.22.3 — Project Workspace UI.

@@ -1,16 +1,16 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.22.1 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.22.2 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.22.1 |
+| ID | Requisito | Estado al cierre de v0.22.2 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Preparar tres documentos obligatorios: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
-| REQ-003 | Vincular y leer carpeta original con autorización, inventario y exclusiones | Inventario manual por hashes previo; vinculación permanente pendiente |
+| REQ-003 | Vincular y leer carpeta original con autorización, inventario y exclusiones | Vinculación autorizada de lectura (handle IndexedDB), inventario y exclusiones implementados; integración real de navegador pendiente |
 | REQ-004 | Importar entregas, normalizar rutas, comparar contenido y detectar conflictos | ZIP y comparación por hash previos; RAR y diff por líneas pendientes |
 | REQ-005 | Versionar y restaurar contenidos de archivos y documentos sin perder historia | Revisiones de documentos implementadas; snapshots de código pendientes |
 | REQ-006 | Aplicar cambios autorizados con respaldo, verificación y recuperación | Pendiente; reemplazo manual existente |
@@ -37,3 +37,11 @@ El usuario puede preparar identidad, documentos y resumen, guardar un borrador o
 - El inventario de arquitectura y el historial de entregas se generan desde los registros existentes y se muestran como solo lectura; importar un documento exportado separa el bloque generado delimitado. No se reemplazan entregas ni evidencias al editar el manual.
 - Exportar ZIP con los tres documentos, CONTEXT.md y manifest.json; historial de documentos opcional y desactivado inicialmente. Distinguir última entrega, aplicación comprobada y validación declarada. No incluye código fuente ni detecta secretos automáticamente.
 - Se mantiene almacenamiento local anterior con historial de hasta 1 MiB serializado por proyecto; el límite rechaza cambios nuevos sin eliminar revisiones. La cuota global del navegador puede ser menor. No es un backup durable. Migración a almacenamiento ampliado pendiente.
+
+## Criterios de aceptación v0.22.2
+- Vincular una raíz elegida explícitamente por el usuario con File System Access en navegadores compatibles; guardar el handle en IndexedDB y metadatos en el workspace existente. No se guarda una ruta absoluta ni contenido de archivos. Permisos pueden requerir renovación.
+- Admitir una carpeta existente o una carpeta vacía creada por el usuario en el selector; confirmar inventario inicial, observar diferencias y reescanear sin reemplazar archivos. Una referencia vacía confirmada permite analizar la primera entrega.
+- Excluir directorios generados y credenciales comunes antes de leer. Reglas adicionales por nombre, ruta relativa o comodín simple; mismas reglas para escaneo e importación ZIP. No equivale a detección exhaustiva de secretos. Máximos de inventario: 2500 archivos, 50 MiB por archivo, 200 MiB totales, 600 KiB de metadatos. La cuota global de localStorage puede ser inferior.
+- Verificar entregas en la raíz vinculada y reautorizar cuando corresponda. No cambiar inventario o política con entrega pendiente. Si el handle original no está disponible, la reautorización depende de confirmación humana y nombre coincidente; no prueba identidad. Alternativa manual sin permisos persistentes ni identidad inequívoca, con reglas guardadas o predeterminadas.
+- Los archivos ausentes de una entrega completa se señalan y se conservan; comprobar su hash anterior en la verificación. No se realiza escritura, creación automática de carpetas, restauración de código ni ejecución de comandos.
+- El inventario es una observación en un momento determinado, no una captura atómica ni un respaldo recuperable. Mantener datos anteriores y documentos maestros. Validación real de permisos, IndexedDB y cuotas pendiente.
