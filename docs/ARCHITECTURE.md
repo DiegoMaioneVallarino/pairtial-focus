@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.26.1. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.26.2. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -126,6 +126,11 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `command-runner.ts` y `test-center.ts`: guardas de última entrega aplicada, estado pendiente en resultados inciertos, metadatos de ejecución en intentos con procedencia `agent`, extracto opt-in y compatibilidad con intentos manuales. `context-export.ts` conserva exportación existente de registros.
 - `tests/command-runner.mjs` prueba HTTP real, comandos autorizados, stdout/stderr, salida, timeout, cancelación y bloqueos; `tests/command-result.cjs` prueba clasificación, procedencia y elegibilidad. Sin persistencia de procesos o logs crudos, sin aislamiento de código ni garantía de cancelación de descendientes en Windows.
 
+## Evidence Manager (v0.26.2)
+- `evidence-manager.ts`: registros inmutables con referencias a proyecto/entrega/intento, procedencia manual o agente, tamaño y SHA-256. Base IndexedDB `pairtial-evidence` v1, stores `records` (índice projectId) y `blobs` (ID); transacción conjunta para insertar y verificar presupuesto, sin cambiar el store Zustand ni el agente. Los metadatos se consultan sin cargar adjuntos; la lectura verifica hash y tamaño.
+- `EvidenceManager.tsx` / `evidence-manager.css`: pestaña de Test Center con alta, arrastre, filtros, galería de registros, inspector, preview de raster o texto escapado y descarga; exportación de selección por entrega mediante `makeBinaryZip`, manifiesto `evidence-manifest.json` y rutas `files/<id>/<nombre>`. La evidencia no invalida ni certifica pruebas. `CommandRunner.tsx` permite guardar la salida de un job ya asociado explícitamente. `ContextStudio` y `context-export.ts` informan que los adjuntos no forman parte del contexto normal.
+- `tests/evidence-manager.cjs`: 11 pruebas de dominio; `tests/evidence-browser.cjs`: harness opcional para IndexedDB real y recarga. Intento de Chromium no completado. No hay eliminación, reimportación ni captura de pantalla automática. La base es local al origen y no cifrada; exportar copias importantes.
+
 ## Inventario de archivos entregados
 
 ```text
@@ -203,6 +208,7 @@ src/features/development/ConflictResolver.tsx
 src/features/development/ContextStudio.tsx
 src/features/development/DeliveryImporter.tsx
 src/features/development/DevelopmentPanel.tsx
+src/features/development/EvidenceManager.tsx
 src/features/development/FileDiffStudio.tsx
 src/features/development/ImplementationRecovery.tsx
 src/features/development/LocalAgentPanel.tsx
@@ -228,6 +234,8 @@ src/features/development/delivery-import.css
 src/features/development/delivery-import.ts
 src/features/development/development.css
 src/features/development/development.store.ts
+src/features/development/evidence-manager.css
+src/features/development/evidence-manager.ts
 src/features/development/file-diff.css
 src/features/development/file-diff.ts
 src/features/development/implementation-recovery.css
@@ -389,6 +397,8 @@ tests/command-result.cjs
 tests/command-runner.mjs
 tests/conflict-resolver.cjs
 tests/delivery-import.cjs
+tests/evidence-browser.cjs
+tests/evidence-manager.cjs
 tests/file-diff.cjs
 tests/implementation-recovery.mjs
 tests/local-agent.mjs

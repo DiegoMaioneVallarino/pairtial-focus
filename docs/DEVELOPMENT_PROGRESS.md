@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.26.1 — Command Runner
-Base de esta entrega: `pairtial-focus-v0.26.0-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.26.2 — Evidence Manager
+Base de esta entrega: `pairtial-focus-v0.26.1-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -42,7 +42,7 @@ Base de esta entrega: `pairtial-focus-v0.26.0-src.zip`. Se conservan los documen
 | IV | 0.25.3 | Implementation Recovery | Entregada; rollback de transacciones interrumpidas con propietario verificable, revisión manual de locks antiguos o recuperación interrumpida |
 | V | 0.26.0 | Test Center | Entregada; catálogo y resultados manuales, ejecución automática pendiente |
 | V | 0.26.1 | Command Runner | Entregada; ejecución autorizada y registro, Windows/React pendientes |
-| V | 0.26.2 | Evidence Manager | Pendiente |
+| V | 0.26.2 | Evidence Manager | Entregada; persistencia real y React pendientes |
 | V | 0.26.3 | Regression Tracker | Pendiente |
 | VI | 0.27.0 | Requirements Registry | Pendiente |
 | VI | 0.27.1 | Capability Map | Pendiente |
@@ -201,3 +201,11 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Seguridad: ejecutar scripts otorga permisos del usuario, no es sandbox, puede ejecutar código de la entrega, usar red, leer secretos o modificar rutas externas. Revisar código antes de autorizar. Windows cancela hijo directo, no garantiza árbol completo; POSIX intenta terminar grupo. No coordina otros agentes o procesos; escaneos no atómicos y excluyen rutas protegidas. No sustituye pruebas funcionales.
 - Pruebas ejecutadas: 193 anteriores + 10 nuevas HTTP + 5 nuevas de dominio = 208/208 (Node 22/Linux); comprobación de configuración, autenticación, argv fijo, cwd, stdout/stderr, código de salida, cancelación, timeout, límite de salida y bloqueo, elegibilidad, procedencia y extracto opcional. Sintaxis 189 TS/TSX, 54 CSS, 692 importaciones locales y sintaxis Node comprobadas. No se ejecutó build Vite, tipado integral, React real, Windows/Chrome ni IndexedDB real; ZIP base sin configuración/dependencias completas. RAR directo, ramas reales, restauración física histórica automática y recuperación interrumpida siguen pendientes.
 - Siguiente: v0.26.2 — Evidence Manager (capturas, logs, adjuntos y referencias a resultados).
+
+
+## v0.26.2 — Evidence Manager
+- Nueva pestaña Evidencias dentro de Pruebas. Capturas raster, logs, reportes, archivos arbitrarios y observaciones; selección de entrega e intento registrado, arrastre o selector, búsqueda y filtro por tipo, inspector, previsualización segura y descarga. Los adjuntos no alteran checks ni verifiedAt.
+- `evidence-manager.ts`: preparación, procedencia manual/agente, límites, SHA-256, validación de referencias, transacción conjunta de metadatos y blobs en IndexedDB separado, lectura verificada y exportación ZIP de selección filtrada. Hasta 200 registros y 100 MiB por proyecto, 10 MiB por archivo. No se podan registros ni se comparten adjuntos automáticamente.
+- Command Runner permite guardar voluntariamente la salida disponible (hasta 32 KiB) solo si el job está asociado a un intento de la entrega/caso. Conserva truncamiento. Contexto normal excluye adjuntos; paquete independiente con manifiesto y bytes.
+- Pruebas ejecutadas: 208 anteriores + 11 nuevas = 219/219 (Node 22/Linux); vínculo, aislamiento, procedencia, bytes, hashes, límites, nombres, firmas y ZIP. Sintaxis 191 TS/TSX, 55 CSS, 704 importaciones locales comprobadas. Harness `tests/evidence-browser.cjs` generado, intento de Chromium sin resultado (timeout); no se verificó persistencia real de IndexedDB. Build Vite, tipado integral, UI React y Windows pendientes. No hay importación del paquete de evidencias ni captura automática de pantalla.
+- Siguiente: v0.26.3 — Regression Tracker.

@@ -1,12 +1,12 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.26.1 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.26.2 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.26.1 |
+| ID | Requisito | Estado al cierre de v0.26.2 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Preparar tres documentos obligatorios: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
@@ -14,7 +14,7 @@ Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto,
 | REQ-004 | Importar entregas, normalizar rutas, comparar contenido y detectar conflictos | ZIP, archivos sueltos y carpetas con previsualización de destinos y cambios; mapeo global asistido por coincidencias de rutas; diff por líneas entre contenido local actual y entrega antes del registro; RAR directo, mapeo individual y comparación histórica pendientes |
 | REQ-005 | Versionar y restaurar contenidos de archivos y documentos sin perder historia | Revisiones de documentos y almacenamiento de snapshots implementados; exportación verificable y restauración manual planificada con respaldo, historial y comprobación; grafo de relaciones registradas implementado; persistencia real de navegador y restauración automática pendientes |
 | REQ-006 | Aplicar cambios autorizados con respaldo, verificación y recuperación | Aplicación asistida de creación/reemplazo implementada con respaldo previo y hashes; resolución selectiva de conflictos con conservación local, aceptación entrante o edición manual; recuperación de aplicaciones interrumpidas con journal y propietario verificables implementada; restauración histórica automática y recuperación interrumpida pendientes |
-| REQ-007 | Registrar pruebas, resultados y evidencias asociadas a versiones | Catálogo por proyecto, definiciones fijadas por entrega, historial de intentos manuales y comandos autorizados, captura acotada de resultados y validación explícita implementados; evidencias adjuntas y regresiones pendientes |
+| REQ-007 | Registrar pruebas, resultados y evidencias asociadas a versiones | Catálogo por proyecto, definiciones fijadas por entrega, historial de intentos manuales y comandos autorizados, captura acotada de resultados y validación explícita implementados; evidencias adjuntas por entrega e intento implementadas, persistencia real en navegador y regresiones pendientes |
 | REQ-008 | Relacionar requisitos, capacidades, archivos y pruebas | Pendiente |
 | REQ-009 | Integrar Git, exportar contexto y definir protocolo de entregas | Importación Git manual previa; paquete de contexto de documentos implementado; contexto selectivo con código y protocolo pendientes |
 | REQ-010 | Analizar eventos y sesiones sin confundir commits con tiempo efectivo | Registro y visualizaciones previas; integración causal pendiente |
@@ -145,3 +145,11 @@ El usuario puede preparar identidad, documentos y resumen, guardar un borrador o
 - Un comando activo por instancia, exclusión mutua con aplicación y recuperación de esa instancia, bloqueo ante journal pendiente de la raíz, tiempo máximo configurable hasta 120 s, cancelación y captura acotada de stdout/stderr (32 KiB). La cancelación de Windows no garantiza detener descendientes.
 - Registrar la procedencia del resultado, ID, revisión de comando, duración, código de salida y coincidencia de inventario antes/después. Solo asociar a última entrega aplicada elegible y sin cambios concurrentes de estado. Código 0 con inventario coincidente indica prueba de comando correcta, no certificación funcional. Cancelación, timeout, error de arranque o inventario no comprobado: pendiente. Extracto de logs de hasta 2000 bytes solo con consentimiento, exportable junto a los registros de prueba.
 - No persistir salidas completas en navegador ni agente: hasta 40 ejecuciones recientes en memoria. No inferir asociación de ejecuciones recuperadas tras pérdida de conexión o recarga. Mantener límites de almacenamiento y registros previos.
+
+
+## Criterios de aceptación v0.26.2 — Evidence Manager
+- Registrar evidencias inmutables por proyecto y entrega, opcionalmente vinculadas a un intento existente del plan de pruebas; preservar ID, caso, fecha, título, observación, tipo y procedencia. No modificar estado, validación ni historial de la prueba al adjuntar evidencia. Los aportes humanos no certifican qué código se probó.
+- Admitir capturas raster reconocibles por firma, logs, reportes, archivos binarios y observaciones sin archivo. Previsualización de raster mediante imagen y de UTF-8 acotado como texto escapado; no ejecutar HTML, SVG ni otros adjuntos. Descargar archivos como bytes, verificar SHA-256 y tamaño antes de mostrar/exportar.
+- Permitir guardar explícitamente la salida disponible de un comando asociado a un intento registrado; conservar su ID y marca de truncamiento, sin asignar logs recuperados sin vínculo. No capturar automáticamente el escritorio ni terminales externas.
+- IndexedDB separado con escritura conjunta de metadatos y blobs, IDs únicos, máximo 200 registros, 100 MiB de adjuntos por proyecto, 10 MiB por archivo, 128 KiB de texto previsualizable. Cuota real del navegador puede ser menor. No hay borrado, deduplicación, cifrado ni importación de paquetes en esta versión.
+- Exportación explícita por selección filtrada de una entrega: ZIP con manifiesto y archivos, sin modificar el contexto normal. Los adjuntos pueden contener secretos: no realizar envío automático ni asumir que el hash prueba autenticidad. Persistencia real de IndexedDB y UI pendientes de verificación.
