@@ -15,6 +15,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 
+import { useMatch, useNavigate } from "react-router-dom";
 import { useSenseStore } from "../sense.store";
 import { getActivityProgress } from "../sense.engine";
 
@@ -27,6 +28,8 @@ import "./SenseBubble.css";
 
 
 export function SenseBubble() {
+  const match = useMatch("/projects/:projectId");
+  const navigate = useNavigate();
   const {
     activities,
     sessions,
@@ -151,6 +154,11 @@ const handleOutcomeChange = (
             </button>
           </header>
 
+          {match?.params.projectId && (
+            <div className="sf-sense-bubble-content">
+              <button type="button" className="secondary" onClick={() => {navigate(`/projects/${encodeURIComponent(match.params.projectId!) }?tab=sense`); setExpanded(false);}}><Sparkles size={15}/> Sense Development del proyecto</button>
+            </div>
+          )}
           {recovery ? (
             <div className="sf-sense-bubble-content">
               <p>

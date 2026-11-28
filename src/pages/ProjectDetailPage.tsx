@@ -1,3 +1,4 @@
+import { SenseDevelopment } from "../features/development/SenseDevelopment";
 import { DevelopmentEvents } from "../features/development/DevelopmentEvents";
 import { CoverageMatrix } from "../features/development/CoverageMatrix";
 import { CapabilityMap } from "../features/development/CapabilityMap";
@@ -15,7 +16,7 @@ import { DevelopmentPanel } from "../features/development/DevelopmentPanel";
 
 import { useState, useEffect, useRef, type CSSProperties } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Pencil, Trash2, CheckCircle, Circle, FileText, LayoutDashboard, Package, FolderTree, FlaskConical, ListTodo, GitBranch, Plus, BookOpen, ClipboardList, Layers, Grid3X3, Activity } from "lucide-react";
+import { ArrowLeft, Pencil, Trash2, CheckCircle, Circle, FileText, LayoutDashboard, Package, FolderTree, FlaskConical, ListTodo, GitBranch, Plus, BookOpen, ClipboardList, Layers, Grid3X3, Activity, Sparkles } from "lucide-react";
 
 import { useProjectsStore } from "../features/projects/projects.store";
 import { useTasksStore } from "../features/tasks/tasks.store";
@@ -166,7 +167,7 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
 
       <div className="pf-ws-layout">
       <aside className="pf-ws-nav"><nav aria-label="Secciones del proyecto">{([
-        ["overview","Resumen",LayoutDashboard],["versions","Versiones",Package],["docs","Contexto",BookOpen],["requirements","Requisitos",ClipboardList],["capabilities","Capacidades",Layers],["coverage","Cobertura",Grid3X3],["files","Archivos",FolderTree],["tests","Pruebas",FlaskConical],["tasks","Tareas",ListTodo],["git","Git y evidencias",GitBranch],["events","Eventos",Activity]
+        ["overview","Resumen",LayoutDashboard],["versions","Versiones",Package],["docs","Contexto",BookOpen],["requirements","Requisitos",ClipboardList],["capabilities","Capacidades",Layers],["coverage","Cobertura",Grid3X3],["files","Archivos",FolderTree],["tests","Pruebas",FlaskConical],["tasks","Tareas",ListTodo],["git","Git y evidencias",GitBranch],["events","Eventos",Activity],["sense","Sense",Sparkles]
       ] as const).map(([key,label,Icon])=><button type="button" key={key} aria-current={tab===key?'page':undefined} onClick={()=>setTab(key)}><Icon size={18}/><span>{label}</span>{key==='docs'&&<small>{summary.documents}/3</small>}{key==='versions'&&<small>{workspace.deliveries.length}</small>}{key==='tests'&&summary.failed>0&&<small>{summary.failed}</small>}</button>)}</nav><div className="pf-ws-nav-foot"><span>Carpeta de trabajo</span><strong>{workspace.binding?.rootName??'Sin vincular'}</strong><small>{summary.baseline?'Referencia registrada':'Referencia pendiente'}</small></div></aside>
       <div className="pf-ws-content">
       {workspace.setup&&(tab==="overview"||tab==="docs")&&<section className="pf-context-setup" aria-label="Preparación del proyecto">
@@ -247,6 +248,7 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
       {tab==="coverage"&&<CoverageMatrix key={project.id} projectId={project.id} onRequirements={()=>setTab("requirements")} onTests={id=>setTab("tests",id)}/> }
       <div hidden={tab!=="files"} className="pf-ws-pane"><DevelopmentPanel projectId={project.id} view="files"/></div>
       <div hidden={tab!=="versions"&&tab!=="tests"} className="pf-ws-pane"><DevelopmentPanel projectId={project.id} view={tab==='tests'?'tests':'versions'} deliveryId={deliveryId} onDeliverySelect={selectDelivery}/></div>
+      {tab==="sense"&&<SenseDevelopment key={project.id} projectId={project.id} onOpen={setTab}/>}
       {tab==="events"&&<DevelopmentEvents key={project.id} projectId={project.id} onDelivery={id=>setTab("versions",id)}/>}
       {tab==="git"&&<><GitIntegration key={workspace.binding?.handleId??"unbound"} projectId={project.id}/><ProjectEvidence projectId={project.id}/></>}
       {tab==="tasks"&&<section className="sf-card sf-project-tasks-panel">

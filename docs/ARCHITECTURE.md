@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.29.1. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.29.2. Inventario obtenido del ZIP de usuario y las modificaciones de esta versión; incluye configuración de raíz y recursos públicos. Se excluyen dependencias y dist/ antiguo.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -189,6 +189,8 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 ## Inventario de archivos entregados
 
 ```text
+.gitignore
+README.md
 agent/README.md
 agent/command-runner.mjs
 agent/commands.example.json
@@ -197,6 +199,12 @@ agent/git-operations.mjs
 agent/implementation-recovery.mjs
 agent/local-agent.mjs
 agent/safe-apply.mjs
+eslint.config.js
+index.html
+package-lock.json
+package.json
+public/favicon.svg
+public/icons.svg
 src/app/App.css
 src/app/App.tsx
 src/components/layout/AppShell.css
@@ -273,6 +281,7 @@ src/features/development/LocalAgentPanel.tsx
 src/features/development/RegressionTracker.tsx
 src/features/development/RequirementsRegistry.tsx
 src/features/development/RestorePanel.tsx
+src/features/development/SenseDevelopment.tsx
 src/features/development/SnapshotPanel.tsx
 src/features/development/TestCenter.tsx
 src/features/development/VersionGraph.tsx
@@ -323,6 +332,8 @@ src/features/development/requirements-registry.ts
 src/features/development/restore-engine.css
 src/features/development/restore-engine.ts
 src/features/development/safe-apply.ts
+src/features/development/sense-development.css
+src/features/development/sense-development.ts
 src/features/development/snapshot-storage.css
 src/features/development/snapshot-storage.ts
 src/features/development/test-center.css
@@ -496,6 +507,7 @@ tests/requirements-registry.cjs
 tests/restore-engine.cjs
 tests/safe-apply-plan.cjs
 tests/safe-apply.mjs
+tests/sense-development.cjs
 tests/snapshot-browser.cjs
 tests/snapshot-storage.cjs
 tests/test-center.cjs
@@ -504,4 +516,14 @@ tests/version-history.cjs
 tests/workspace-binding.cjs
 tests/workspace-explorer.cjs
 tests/workspace-view.cjs
+tsconfig.app.json
+tsconfig.json
+tsconfig.node.json
+vite.config.ts
 ```
+
+
+## Sense Development (v0.29.2)
+- `sense-development.ts`: proyección pura y determinista de `Workspace`, compone funciones de contexto, referencia, historial, Test Center, Regression Tracker, Architecture Synchronizer, Coverage Matrix y Capability Map. No persiste nuevas entidades; las recomendaciones se recalculan cuando cambia el workspace.
+- `SenseDevelopment.tsx` / `sense-development.css`: tarjetas por prioridad, búsqueda, referencias expandibles, exportación JSON y enlaces de navegación. `workspace-view.ts` agrega `sense` y `ProjectDetailPage.tsx` monta el panel. `SenseBubble.tsx` ofrece acceso contextual, sin modificar el motor de sesiones.
+- `tests/sense-development.cjs`: 13 casos de reglas, aislamiento por workspace, coherencia de referencias, navegación, orden, no mutación y fuentes parciales. No valida renderizado ni persistencia de navegador.

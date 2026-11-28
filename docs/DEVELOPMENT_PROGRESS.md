@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.29.1 — Development Analytics
-Base de esta entrega: `pairtial-focus-v0.29.0-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.29.2 — Sense Development
+Base de esta entrega: `agent.zip` proporcionado por el usuario (v0.29.1, fuentes idénticas a la entrega anterior; incluye configuración y recursos públicos). Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -54,7 +54,7 @@ Base de esta entrega: `pairtial-focus-v0.29.0-src.zip`. Se conservan los documen
 | VII | 0.28.3 | Pairtial Delivery Protocol | Entregada; protocolo v1 local, autenticación de origen y navegador pendientes |
 | VIII | 0.29.0 | Development Event Engine | Entregada; proyección de registros, correlación local de contexto, navegador pendiente |
 | VIII | 0.29.1 | Development Analytics | Entregada; analítica de registros, navegador pendiente |
-| VIII | 0.29.2 | Sense Development | Pendiente |
+| VIII | 0.29.2 | Sense Development | Entregada; recomendaciones deterministas y navegación; navegador pendiente |
 | VIII | 0.29.3 | Causal Development Model | Pendiente |
 
 ## v0.22.1 — Cambios entregados
@@ -313,3 +313,12 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Siguiente: v0.29.2 — Sense Development.
 
 - Suite acumulada: 31 suites Node ejecutadas correctamente (337 pruebas anteriores + 11 nuevas); comprobadores de navegador excluidos.
+
+
+## v0.29.2 — Sense Development
+- Nuevo panel Sense en el workspace del proyecto y acceso directo desde la burbuja Sense al visitar un proyecto. Motor determinista de solo lectura, con recomendaciones agrupadas por prioridad, búsqueda, referencias, navegación a módulos/entrega y exportación JSON. No se ejecutan operaciones ni se modifica el estado de las fuentes.
+- Reglas: contexto incompleto o sin revisión, referencia ausente o pendiente de revisión, entrega sin aplicar, fallos vigentes y regresiones por padre explícito, pruebas pendientes y validación humana sugerida, divergencias arquitectónicas registradas, requisitos sin vínculos o sin respaldo actual, requisitos de origen desactualizado y prerrequisitos declarados pendientes. Las pruebas de una referencia restaurada o reescaneada no se presentan como vigentes. La disponibilidad parcial y la ausencia de recomendaciones no acreditan salud del proyecto.
+- Validación: 361/361 pruebas en 32 suites Node ejecutadas secuencialmente (348 anteriores + 13 nuevas), incluido agente HTTP/Git. Sintaxis de 212 TS/TSX, 65 CSS y 837 importaciones locales comprobadas. Node 22.16, TypeScript global 5.8.3, Linux. Pruebas de navegador excluidas.
+- La base de usuario contiene package.json, lockfile, configuraciones y public/; se conservan sin modificación. Instalación `npm ci --offline` bloqueada por ausencia en caché de Zustand y demás dependencias no instaladas. No se verificó compilación integral de Vite ni tipado semántico completo, React, Windows o IndexedDB. Se excluye dist/ antiguo, que no representa la nueva versión. No se añaden dependencias.
+- Limitaciones: análisis de registros, sin escaneo físico ni verificación de adjuntos o causalidad; no consulta journals físicos, no invoca LLM ni automatiza acciones. Las prioridades son reglas de revisión, no una puntuación de productividad; se pueden superponer varios hallazgos sobre la misma entrega.
+- Siguiente: v0.29.3 — Causal Development Model; después v0.30.0 — estabilización.
