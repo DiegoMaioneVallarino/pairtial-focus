@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.28.2 — AI Context Builder
-Base de esta entrega: `pairtial-focus-v0.28.1-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.29.0 — Development Event Engine
+Base de esta entrega: `pairtial-focus-v0.28.3-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -51,8 +51,8 @@ Base de esta entrega: `pairtial-focus-v0.28.1-src.zip`. Se conservan los documen
 | VII | 0.28.0 | Git Integration | Entregada en lectura opt-in; Windows y navegador pendientes |
 | VII | 0.28.1 | Git Operations | Entregada parcialmente: operaciones locales; push/pull y registro durable pendientes |
 | VII | 0.28.2 | AI Context Builder | Entregada; selección explícita y exportación local; navegador pendiente |
-| VII | 0.28.3 | Pairtial Delivery Protocol | Pendiente |
-| VIII | 0.29.0 | Development Event Engine | Pendiente |
+| VII | 0.28.3 | Pairtial Delivery Protocol | Entregada; protocolo v1 local, autenticación de origen y navegador pendientes |
+| VIII | 0.29.0 | Development Event Engine | Entregada; proyección de registros, correlación local de contexto, navegador pendiente |
 | VIII | 0.29.1 | Development Analytics | Pendiente |
 | VIII | 0.29.2 | Sense Development | Pendiente |
 | VIII | 0.29.3 | Causal Development Model | Pendiente |
@@ -282,3 +282,26 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Límites: objetivo 8 KiB, 80 archivos, 512 KiB por archivo, 8 MiB de contenido (más margen ZIP); rechaza exceso sin truncar código. No hay expansión semántica de dependencias, estimador de tokens ni integración API.
 - Validación: 311 pruebas (298 anteriores en 27 suites, 13 nuevas en ai-context.cjs). Las 28 suites pasaron secuencialmente antes de añadir una prueba específica de regresión; las 13 nuevas pasaron después de la ampliación. 205 TS/TSX, 62 CSS, 788 importaciones locales, ZIP de contexto comprobado. Node 22.16 Linux. No se ejecutaron generadores de navegador; build Vite, tipado integral, React, permisos reales e IndexedDB pendientes por base sin package.json ni dependencias.
 - Siguiente: v0.28.3 — Pairtial Delivery Protocol.
+
+
+## v0.28.3 — Pairtial Delivery Protocol
+- Contrato v1 documentado en `docs/DELIVERY_PROTOCOL.md`: ZIP/carpeta con manifiesto reservado, ID de proyecto, ID de entrega único, correlación de contexto declarada, versión, intención, archivos con hash previo/nuevo y tamaño, requisitos, pruebas declaradas y sugerencia de commit.
+- AI Context Builder emite un UUID de contexto e instrucciones de respuesta en TASK.md; no mantiene un registro durable de solicitudes ni autentica la correlación.
+- Importador detecta el manifiesto, rechaza formatos inválidos sin fallback, verifica contenido exacto, rutas, exclusiones, duplicados y base registrada; separa la envoltura, fija rutas y metadatos. Revalida antes de captura/registro. Solo el payload se almacena en el snapshot.
+- Recibo opcional en Delivery, inspector de historial y referencias en manifest de contexto completo. Las afirmaciones de pruebas/requisitos/commit no modifican automáticamente Test Center, registro de requisitos ni Git. Se conservan importador tradicional y aplicación asistida.
+- Límites: 64 KiB manifiesto, 100 archivos, 32 MiB payload; sin eliminación, firma, transporte automático o verificación de emisión del contexto. Se conserva el límite de almacenamiento del navegador.
+
+### Validación ejecutada
+- 325/325 pruebas en 29 suites secuenciales Node.js (311 anteriores + 14 nuevas). Incluyen ZIP/carpeta, bytes binarios/UTF-8, hashes, proyecto/base, duplicados, rutas, límites, formato y correlación de contexto.
+- Tipado estricto aislado de delivery-protocol.ts correcto; sintaxis de 206 TS/TSX, 62 CSS y 795 importaciones locales comprobadas.
+- Pendientes: build Vite, tipado integral, React e IndexedDB real; no se incluye package.json ni dependencias completas. Sin prueba de seguridad exhaustiva ni autenticación de origen.
+- Siguiente: v0.29.0 — Development Event Engine.
+
+
+## v0.29.0 — Development Event Engine
+- Nueva pestaña Eventos, con línea temporal, filtros, búsqueda, paginación de 40 registros, inspector de procedencia, navegación de relaciones entrantes/salientes y acceso a entregas. Exportación independiente JSON bajo decisión humana.
+- `development-events.ts` proyecta hechos registrados por proyecto: revisiones documentales, entregas recibidas/aplicadas/descartadas y validación vigente, snapshots, restauraciones preparadas/comprobadas, intentos de prueba y ejecuciones registradas, evidencias, revisiones de requisitos/capacidades, commits y sesiones explícitamente vinculadas del ledger. Identificadores deterministas por proyecto, fechas normalizadas o desconocidas; no se fabrican relaciones temporales ni causales. Referencias sin destino se cuentan; IndexedDB no disponible se distingue de fuente vacía. Los commits conservan fecha de autor, no duración de trabajo.
+- AI Context Builder registra un recibo de preparación para descarga en `Workspace.contextDispatches` (ID, fecha, hash del manifiesto, número de entradas, tamaño del ZIP; hasta 1000 por proyecto). No guarda el contenido del paquete ni confirma descarga, envío o recepción externa. Una entrega que declare el mismo ID en el proyecto puede vincularse al recibo; no autentica remitente. Los paquetes históricos sin recibo no se reconstruyen.
+- La proyección no sustituye las fuentes de verdad ni constituye una auditoría inmutable: la validación vigente puede desaparecer tras un nuevo intento; comandos no registrados, journals físicos del agente, operaciones Git no importadas y sesiones sin vínculo explícito no se incorporan. Los metadatos de adjuntos no verifican sus bytes. Sin captura durable de todos los eventos de transición, ni envío automático, ni análisis causal. Exportación separada no contiene bytes de adjuntos, notas de pruebas, logs ni contenido de documentos, aunque títulos/metadatos pueden contener información sensible. No altera el ZIP de contexto anterior.
+- Validación: 337 pruebas (325 anteriores + 12 nuevas), 30 suites Node ejecutadas secuencialmente; 12 nuevas reejecutadas tras añadir metadatos estructurados y navegación inversa. Sintaxis de 208 TS/TSX, 63 CSS, 811 importaciones locales comprobadas. Node 22.16 Linux. Pendientes: build Vite, tipado integral, renderizado React y persistencia real del navegador por ZIP base sin configuración/dependencias. No se ejecutaron comprobadores de navegador.
+- Siguiente: v0.29.1 — Development Analytics.

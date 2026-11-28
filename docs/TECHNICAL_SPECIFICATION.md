@@ -1,12 +1,12 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.28.2 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.29.0 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.28.2 |
+| ID | Requisito | Estado al cierre de v0.29.0 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Preparar tres documentos obligatorios: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
@@ -16,8 +16,8 @@ Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto,
 | REQ-006 | Aplicar cambios autorizados con respaldo, verificación y recuperación | Aplicación asistida de creación/reemplazo implementada con respaldo previo y hashes; resolución selectiva de conflictos con conservación local, aceptación entrante o edición manual; recuperación de aplicaciones interrumpidas con journal y propietario verificables implementada; restauración histórica automática y recuperación interrumpida pendientes |
 | REQ-007 | Registrar pruebas, resultados y evidencias asociadas a versiones | Catálogo por proyecto, definiciones fijadas por entrega, historial de intentos manuales y comandos autorizados, captura acotada de resultados y validación explícita implementados; evidencias adjuntas por entrega e intento implementadas, regresiones históricas implementadas; persistencia real en navegador pendiente |
 | REQ-008 | Relacionar requisitos, capacidades, archivos y pruebas | Registro versionado con IDs, criterios y vínculos explícitos a entregas, archivos y pruebas implementado; mapa jerárquico de capacidades y dependencias declaradas implementado; matriz de cobertura documental implementada; sincronización arquitectónica de inventarios y auditoría de referencias implementadas; interpretación semántica pendiente |
-| REQ-009 | Integrar Git, exportar contexto y definir protocolo de entregas | Importación Git manual y consulta local opt-in de HEAD, ramas, commits y estado implementadas; stage/unstage selectivos, commit y creación/cambio de rama local con autorización adicional implementados; push/pull pendientes; paquete de contexto de documentos implementado; contexto selectivo con código autorizado y registros vinculados implementado; protocolo pendiente |
-| REQ-010 | Analizar eventos y sesiones sin confundir commits con tiempo efectivo | Registro y visualizaciones previas; integración causal pendiente |
+| REQ-009 | Integrar Git, exportar contexto y definir protocolo de entregas | Importación Git manual y consulta local opt-in de HEAD, ramas, commits y estado implementadas; stage/unstage selectivos, commit y creación/cambio de rama local con autorización adicional implementados; push/pull pendientes; paquete de contexto de documentos implementado; contexto selectivo con código autorizado y registros vinculados implementado; protocolo v1 local implementado, autenticación y transporte pendientes |
+| REQ-010 | Analizar eventos y sesiones sin confundir commits con tiempo efectivo | Proyección unificada de acontecimientos registrados con procedencia, fechas y relaciones explícitas; recibo local de contexto preparado; métricas y causalidad pendientes |
 
 ## Restricciones y criterios
 - React + TypeScript, interfaz Vite y estado Zustand. Mantener las claves persistentes existentes. No incorporar nuevas dependencias sin necesidad.
@@ -207,3 +207,18 @@ El usuario puede activar explícitamente Git en el agente con ejecutable autoriz
 - Leer solo texto UTF-8 seleccionado de referencia vinculada y revisada, comprobar tamaño/hash con inventario y bytes exportados, rechazar rutas excluidas, cambios y excesos. Máximo 80 archivos, 512 KiB por archivo, 8 MiB de contenido.
 - Exportar TASK.md, manifiesto con hashes, requisitos y estados de entregas relacionados, documentos elegidos, pruebas vinculadas y regresiones históricas filtradas y/o commits registrados si se autorizan. No acreditar funcionamiento actual ni incluir automáticamente notas de pruebas, logs o adjuntos.
 - Revisar cada entrada antes de autorizar descarga, invalidar propuesta si cambia la selección o referencia registrada, preservar bytes de la captura. No persistir borradores ni enviar datos a servicios externos. Advertir posibles secretos en el contenido seleccionado; no prometer escaneo semántico ni captura atómica. Mantener exportador completo anterior.
+
+
+## Criterios de aceptación v0.28.3 — Pairtial Delivery Protocol
+- Emitir contexto con UUID de correlación e instrucciones de respuesta; contrato v1 documentado, manifiesto reservado y payload bajo files/.
+- Detectar ZIP o carpeta estructurados, comprobar proyecto, ID externo no repetido, esquema estricto, archivos exactos, rutas/exclusiones, límites y hashes previos/nuevos contra referencia registrada. Rechazar manifiestos inválidos sin fallback; impedir remapeo de rutas.
+- Revalidar base y payload al registrar, conservar snapshot entrante sin envoltura y recibo de manifiesto; permitir inspección posterior. No aplicar archivos ni ejecutar comandos sin autorización del flujo anterior.
+- Mantener pruebas, requisitos y commit como declaraciones del remitente, sin automatizar validación ni vínculos. Correlación declarada sin autenticación de solicitud. Mantener importador tradicional y exportador completo.
+
+
+## Criterios de aceptación v0.29.0 — Development Event Engine
+- Presentar acontecimientos de un único proyecto con identificadores estables, fechas originales o desconocidas, tipo y procedencia; no estimar fechas ni crear conexiones por mera cercanía temporal.
+- Conservar los intentos registrados, distinguir pruebas humanas de resultados del agente y metadatos de adjuntos de contenido verificado; no considerar fecha de autor Git como tiempo trabajado.
+- Exponer fuentes ausentes y referencias no resueltas, permitir filtros, paginación, inspección, navegación y exportación JSON explícita.
+- Registrar solo metadatos de paquetes preparados para descarga y correlacionar por ID/proyecto declarado, sin inferir envío ni autenticidad. Límite 1000 recibos por proyecto sin descarte automático.
+- Reconocer el carácter de proyección no inmutable; no atribuir causas ni afirmar que se han registrado todas las operaciones del agente o Git. No modificar código ni los tres documentos del usuario al consultar eventos.

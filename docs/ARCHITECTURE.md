@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.28.2. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.29.0. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -170,6 +170,17 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `AIContextBuilder.tsx` / `ai-context.css`: formulario de objetivo, selección explícita, lectura autorizada con `loadRoot` / `readWorkspaceFile`, revisión de entradas y confirmación. Context Studio incorpora modo `ai`. Estado temporal React, sin nuevo store ni permisos de escritura; exporta captura puntual revisada, sin acceso a API de IA.
 - `tests/ai-context.cjs`: pruebas del motor, integridad UTF-8/CRLF/BOM, filtros, límites y exportación. No modifica el exportador completo ni el agente.
 
+## Pairtial Delivery Protocol (v0.28.3)
+- `delivery-protocol.ts`: contrato v1, parser acotado, detección de envoltura ZIP/carpeta, validación estricta de base y payload, transformación a DeliverySource sin manifiesto de transporte.
+- `DeliveryImporter.tsx` y `DevelopmentPanel.tsx`: previsualización de declaraciones, rutas fijas, revalidación antes de registro y después de captura, reutilización de snapshots y Safe Apply Engine.
+- `development.store.ts` / `VersionHistory.tsx` / `context-export.ts`: recibo opcional con manifiesto normalizado y hash; inspección histórica y referencias exportadas. No altera vínculos ni pruebas automáticamente.
+- `ai-context.ts`: UUID de contexto e instrucciones de devolución, sin registro de solicitudes emitidas ni autenticación. `docs/DELIVERY_PROTOCOL.md`: especificación de intercambio. `tests/delivery-protocol.cjs`: pruebas de contrato e integración con importador.
+
+## Development Event Engine (v0.29.0)
+- `development-events.ts`: proyección pura de Workspace + metadatos opcionales de IndexedDB y sesiones del ledger; IDs deterministas, categorías, procedencia, enlaces explícitos y disponibilidad. Contrato JSON reutilizable por futuros módulos analíticos; no reemplaza fuentes persistentes ni deduce causalidad.
+- `DevelopmentEvents.tsx` / `development-events.css`: pestaña Eventos en `ProjectDetailPage`, consultas independientes de snapshots/restores/evidence mediante Promise.allSettled, recarga explícita, filtros, paginación, inspector de enlaces y exportación independiente. No consulta journals físicos del agente ni adjuntos binarios.
+- `AIContextBuilder.tsx` registra un recibo de preparación antes de iniciar descarga; `Workspace.contextDispatches` opcional en el store persistente existente. Hash de manifiesto y UUID permiten correlación declarada, no autenticación. Sin datos de código en recibos. `tests/development-events.cjs` valida la proyección y el registro.
+
 ## Inventario de archivos entregados
 
 ```text
@@ -245,6 +256,7 @@ src/features/development/ConflictResolver.tsx
 src/features/development/ContextStudio.tsx
 src/features/development/CoverageMatrix.tsx
 src/features/development/DeliveryImporter.tsx
+src/features/development/DevelopmentEvents.tsx
 src/features/development/DevelopmentPanel.tsx
 src/features/development/EvidenceManager.tsx
 src/features/development/FileDiffStudio.tsx
@@ -282,6 +294,9 @@ src/features/development/coverage-matrix.css
 src/features/development/coverage-matrix.ts
 src/features/development/delivery-import.css
 src/features/development/delivery-import.ts
+src/features/development/delivery-protocol.ts
+src/features/development/development-events.css
+src/features/development/development-events.ts
 src/features/development/development.css
 src/features/development/development.store.ts
 src/features/development/evidence-manager.css
@@ -456,6 +471,8 @@ tests/command-runner.mjs
 tests/conflict-resolver.cjs
 tests/coverage-matrix.cjs
 tests/delivery-import.cjs
+tests/delivery-protocol.cjs
+tests/development-events.cjs
 tests/evidence-browser.cjs
 tests/evidence-manager.cjs
 tests/file-diff.cjs
