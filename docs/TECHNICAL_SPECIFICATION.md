@@ -1,17 +1,17 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.23.0 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.23.1 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.23.0 |
+| ID | Requisito | Estado al cierre de v0.23.1 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Preparar tres documentos obligatorios: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
 | REQ-003 | Vincular y leer carpeta original con autorización, inventario y exclusiones | Vinculación autorizada de lectura (handle IndexedDB), inventario, exclusiones y explorador de lectura implementados; integración real de navegador pendiente |
-| REQ-004 | Importar entregas, normalizar rutas, comparar contenido y detectar conflictos | ZIP y comparación por hash previos; RAR y diff por líneas pendientes |
+| REQ-004 | Importar entregas, normalizar rutas, comparar contenido y detectar conflictos | ZIP, archivos sueltos y carpetas con previsualización de destinos y cambios; RAR directo, mapeo inteligente y diff por líneas pendientes |
 | REQ-005 | Versionar y restaurar contenidos de archivos y documentos sin perder historia | Revisiones de documentos implementadas; snapshots de código pendientes |
 | REQ-006 | Aplicar cambios autorizados con respaldo, verificación y recuperación | Pendiente; reemplazo manual existente |
 | REQ-007 | Registrar pruebas, resultados y evidencias asociadas a versiones | Registro manual previo; ejecución y regresiones pendientes |
@@ -60,3 +60,9 @@ El usuario puede preparar identidad, documentos y resumen, guardar un borrador o
 - Leer explícitamente un archivo desde la raíz autorizada, con permisos de lectura y exclusiones vigentes; bloquear rutas inválidas y protegidas. Mostrar discrepancias de hash respecto al inventario, sin actualizarlo automáticamente.
 - Mostrar texto UTF-8 como texto plano, numeración de líneas, copia de texto/ruta y propiedades. Límite de 512 KiB y 10.000 líneas visibles; contenido binario o no UTF-8 no se renderiza. Archivos grandes no se leen para la vista ni se comprueba su hash en esta operación. Inventario manual solo ofrece metadatos.
 - No ejecutar código, editar archivos, crear snapshots ni añadir dependencias. Mantener estilos Pearl y rutas existentes. Validación de UI y permisos reales pendiente.
+
+## Criterios de aceptación v0.23.1
+- Seleccionar o arrastrar un ZIP, archivos sueltos o carpetas. Una carpeta raíz única se omite; los ZIP conservan sus rutas internas. Entradas múltiples de carpeta conservan sus nombres. RAR/7z requieren extracción externa por ahora. No se mezclan varios archivos comprimidos como paquetes en la misma selección de archivos sueltos.
+- Analizar antes de registrar: mostrar rutas de destino, estado por hash, tamaño y exclusiones. Permitir filtrar, buscar y confirmar explícitamente. El prefijo se indica manualmente; las entregas completas apuntan a la raíz y las ausencias no implican eliminación.
+- Rechazar rutas inválidas, nombres incompatibles con Windows, colisiones por mayúsculas o archivo/carpeta, ZIP corruptos y límites excedidos. Conservar exclusiones existentes y verificar CRC en archivos ZIP admitidos.
+- Revalidar referencia y preparación de contexto al registrar; mantener bloqueo de entregas pendientes y versiones duplicadas. Guardar metadatos de origen, prefijo y exclusiones junto al historial, sin almacenar los bytes de la entrega. No modificar archivos físicos ni ejecutar código.

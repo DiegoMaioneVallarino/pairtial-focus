@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.23.0. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.23.1. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -51,9 +51,22 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `DevelopmentPanel.tsx`: monta explorador en Archivos, antes del panel de vinculación; `WorkspaceBindingPanel.tsx` conserva lista plana únicamente para vista previa del escaneo. No cambia rutas, stores o claves de persistencia.
 - `tests/workspace-explorer.cjs`: pruebas puras con handles simulados. No prueba permisos, React o IndexedDB reales.
 
+## Universal Delivery Importer (v0.23.1)
+- `delivery-import.ts`: tipos DeliverySource, DeliveryFile y DeliveryPreview; adaptadores de selección y arrastre; normalización manual, validación de rutas Windows y colisiones, hashing de archivos, comparación con baseline. No escribe archivos.
+- `DeliveryImporter.tsx` / `delivery-import.css`: interfaz Pearl de selección, previsualización filtrable y confirmación, con estado temporal. `DevelopmentPanel.tsx` registra únicamente tras revalidar referencia y estado del contexto. `Delivery` incorpora campos opcionales sourceKind, destinationPrefix, full y excludedCount.
+- `archive.ts`: escaneo ZIP con verificación CRC y cabeceras, exclusiones informadas y límites compartidos. ZIP sin cifrar STORE/DEFLATE, UTF-8; otros formatos comprimidos requieren extracción externa.
+- `tests/delivery-import.cjs`: pruebas de dominio mediante archivos y entradas de directorio simulados.
+
 ## Inventario de archivos entregados
 
 ```text
+docs/ARCHITECTURE.md
+docs/DEVELOPMENT_PROGRESS.md
+docs/PEARL_EXPERIENCE_v0.21.5.md
+docs/PEARL_REFINEMENT_v0.21.6.md
+docs/PEARL_REFINEMENT_v0.21.7.md
+docs/PEARL_REFINEMENT_v0.21.8.md
+docs/TECHNICAL_SPECIFICATION.md
 src/app/App.css
 src/app/App.tsx
 src/components/layout/AppShell.css
@@ -111,6 +124,7 @@ src/features/dashboard/components/TodaySchedule.tsx
 src/features/dashboard/components/UpcomingReminders.tsx
 src/features/dashboard/data/dashboard.data.ts
 src/features/development/ContextStudio.tsx
+src/features/development/DeliveryImporter.tsx
 src/features/development/DevelopmentPanel.tsx
 src/features/development/WorkspaceBindingPanel.tsx
 src/features/development/WorkspaceExplorer.tsx
@@ -121,6 +135,8 @@ src/features/development/context-format.ts
 src/features/development/context-history.ts
 src/features/development/context-setup.ts
 src/features/development/context-studio.css
+src/features/development/delivery-import.css
+src/features/development/delivery-import.ts
 src/features/development/development.css
 src/features/development/development.store.ts
 src/features/development/workspace-binding.css
@@ -263,6 +279,7 @@ src/styles/pearl-compact.css
 src/styles/pearl-focus.css
 src/styles/pearl-materials.css
 src/styles/tokens.css
+tests/delivery-import.cjs
 tests/pearl-smoke.cjs
 tests/workspace-binding.cjs
 tests/workspace-explorer.cjs

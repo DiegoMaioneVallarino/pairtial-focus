@@ -1,6 +1,6 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.23.0 — Workspace Explorer
+## Estado actual: v0.23.1 — Universal Delivery Importer
 Base de esta entrega: `pairtial-focus-v0.22.3-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
@@ -29,7 +29,7 @@ Base de esta entrega: `pairtial-focus-v0.22.3-src.zip`. Se conservan los documen
 | I | 0.22.2 | Workspace Binding | Entregada; navegador pendiente |
 | I | 0.22.3 | Project Workspace UI | Entregada; validación React pendiente |
 | II | 0.23.0 | Workspace Explorer | Entregada; validación React pendiente |
-| II | 0.23.1 | Universal Delivery Importer | Pendiente |
+| II | 0.23.1 | Universal Delivery Importer | Entregada parcial (RAR directo pendiente); validación React pendiente |
 | II | 0.23.2 | Intelligent Path Mapping | Pendiente |
 | II | 0.23.3 | File Diff Studio | Pendiente |
 | III | 0.24.0 | Snapshot Storage | Pendiente |
@@ -101,3 +101,11 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Pruebas ejecutadas: 55/55 de dominio (47 anteriores y 8 nuevas sobre árbol, búsqueda, rutas, contenido UTF-8/hash, binarios, límites, exclusiones y archivos ausentes). Comprobación estricta de tipos del motor puro de lectura.
 - Pendientes: build Vite, tipado semántico React completo, prueba de permisos/IndexedDB y renderizado en navegador. El ZIP base carece de package.json, tsconfig y dependencias de la aplicación. Las pruebas de lectura utilizan handles simulados.
 - Siguiente: v0.23.1 — Universal Delivery Importer.
+
+## v0.23.1 — Universal Delivery Importer
+- `DeliveryImporter.tsx`: selector de ZIP/archivos y carpetas, zona drag-and-drop, estado de análisis, prefijo manual, vista previa y confirmación independiente, filtros por tipo de cambio y búsqueda por ruta. Se conserva la verificación de aplicación manual y el contexto previo obligatorio para proyectos Studio.
+- `delivery-import.ts`: normalización de entradas de archivos y carpetas, lectura recursiva de entradas arrastradas en Chromium (incluidas tandas sucesivas), análisis de hashes, exclusiones y validación de colisiones de rutas. Una carpeta única pierde su envoltura; ZIP conserva rutas internas. `archive.ts` endurece comprobaciones de directorio central, cabeceras, CRC y límites. Se rechazan enlaces simbólicos ZIP Unix declarados.
+- `development.store.ts`: metadatos de origen y destino opcionales, compatibles con registros previos. `DevelopmentPanel.tsx`: integración y revalidación de referencia, documentos y entregas pendientes antes de registrar. No cambia Dashboard, Agenda ni claves de persistencia.
+- Pruebas ejecutadas: 55 anteriores + 10 nuevas = 65 pruebas de dominio. Las nuevas cubren archivos sueltos, carpetas, drop simulado por tandas, ZIP, formatos no admitidos, exclusiones, comparación, rutas/colisiones, CRC y límites. Comprobación estricta de tipos del motor de importación.
+- Pendientes: RAR/7z directo (se importa la carpeta extraída); mapeo inteligente de carpetas y renombres; contenido de snapshots, reemplazo y restauración; compilación Vite completa y validación React/browser real por falta de package.json, tsconfig y dependencias en la entrega base. La selección y vista previa son temporales y se pierden al salir del proyecto o recargar. No se prueba persistencia real de Zustand ni API de arrastre del navegador. La entrega continúa registrando metadatos, no contenido recuperable. Se conserva por ahora la restricción de una entrega por número de versión; las correcciones múltiples llegarán con el modelo de versionado.
+- Siguiente: v0.23.2 — Intelligent Path Mapping.
