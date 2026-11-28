@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.28.0. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.28.1. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -159,6 +159,12 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `GitIntegration.tsx` / `git-integration.css`: vista Git y evidencias, observación temporal, historial con padres, ramas, cambios, búsqueda/paginación e importación explícita al campo commits existente. Conserva ProjectEvidence y sus estadísticas.
 - `tests/git-integration.mjs`: pruebas HTTP con Git y repositorios temporales reales.
 
+## Git Operations (v0.28.1)
+- `agent/git-operations.mjs`: operación local por lista permitida, validación de repositorio ordinario y estado, huella de propuesta, revisión de índice y bytes seleccionados, ejecución de argumentos fijos y nueva observación. Sin shell, sin red; hooks y firma automática deshabilitados.
+- `local-agent.mjs`: opt-in adicional `--git-write yes`, exige respaldos y Git. POST `/v1/git/preview` y `/v1/git/execute`; bloquea operaciones concurrentes de esta instancia y comprueba lock de recuperación existente. No implementa respaldo de operaciones Git ni exclusión entre procesos externos.
+- `GitOperations.tsx` / `git-integration.css` / `local-agent.ts`: selector de operación/rutas, formulario de commit/rama, propuesta y confirmación, resultado de sesión. Switch exige revisar inventario registrado; las operaciones no alteran automáticamente entregas ni estadísticas.
+- `tests/git-operations.mjs`: repositorio temporal, API HTTP y verificaciones sobre índice y archivos.
+
 ## Inventario de archivos entregados
 
 ```text
@@ -166,16 +172,10 @@ agent/README.md
 agent/command-runner.mjs
 agent/commands.example.json
 agent/git-integration.mjs
+agent/git-operations.mjs
 agent/implementation-recovery.mjs
 agent/local-agent.mjs
 agent/safe-apply.mjs
-docs/ARCHITECTURE.md
-docs/DEVELOPMENT_PROGRESS.md
-docs/PEARL_EXPERIENCE_v0.21.5.md
-docs/PEARL_REFINEMENT_v0.21.6.md
-docs/PEARL_REFINEMENT_v0.21.7.md
-docs/PEARL_REFINEMENT_v0.21.8.md
-docs/TECHNICAL_SPECIFICATION.md
 src/app/App.css
 src/app/App.tsx
 src/components/layout/AppShell.css
@@ -243,6 +243,7 @@ src/features/development/DevelopmentPanel.tsx
 src/features/development/EvidenceManager.tsx
 src/features/development/FileDiffStudio.tsx
 src/features/development/GitIntegration.tsx
+src/features/development/GitOperations.tsx
 src/features/development/ImplementationRecovery.tsx
 src/features/development/LocalAgentPanel.tsx
 src/features/development/RegressionTracker.tsx
@@ -450,6 +451,7 @@ tests/evidence-browser.cjs
 tests/evidence-manager.cjs
 tests/file-diff.cjs
 tests/git-integration.mjs
+tests/git-operations.mjs
 tests/implementation-recovery.mjs
 tests/local-agent.mjs
 tests/path-mapping.cjs

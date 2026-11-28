@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.28.0 — Git Integration
-Base de esta entrega: `pairtial-focus-v0.27.3-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.28.1 — Git Operations
+Base de esta entrega: `pairtial-focus-v0.28.0-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -49,7 +49,7 @@ Base de esta entrega: `pairtial-focus-v0.27.3-src.zip`. Se conservan los documen
 | VI | 0.27.2 | Coverage Matrix | Entregada; navegador y tipado integral pendientes |
 | VI | 0.27.3 | Architecture Synchronizer | Entregada; navegador y tipado integral pendientes |
 | VII | 0.28.0 | Git Integration | Entregada en lectura opt-in; Windows y navegador pendientes |
-| VII | 0.28.1 | Git Operations | Pendiente |
+| VII | 0.28.1 | Git Operations | Entregada parcialmente: operaciones locales; push/pull y registro durable pendientes |
 | VII | 0.28.2 | AI Context Builder | Pendiente |
 | VII | 0.28.3 | Pairtial Delivery Protocol | Pendiente |
 | VIII | 0.29.0 | Development Event Engine | Pendiente |
@@ -264,3 +264,11 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Límites: 100 commits de HEAD, 200 ramas, 10 000 cambios; 2 MiB y 5 s por proceso Git. Submódulos no inspeccionados, renombres como alta/baja, lectura no atómica. Sin persistir la observación ni exportarla automáticamente.
 - Siguiente: v0.28.1 — Git Operations.
 - Validación: 287/287 pruebas (278 anteriores y 9 nuevas), 26 suites ejecutadas secuencialmente. Nuevas pruebas HTTP sobre Git real: autorización, HEAD y padres, ramas, estado, índice intacto, repositorio vacío, raíz ajena, configuración rechazada, HEAD separado y renombres. Sintaxis de 202 TS/TSX, 61 CSS y 765 importaciones locales comprobadas. Pendientes build Vite, tipado integral, React, Windows y navegador/IndexedDB. No hay package.json ni dependencias en la base.
+
+## v0.28.1 — Git Operations
+- Nuevo permiso separado `--git-write yes`, requiere Git autorizado y carpeta de respaldos; lectura predeterminada intacta. Previsualización y confirmación explícita para stage selectivo, unstage, commit, creación de rama y cambio de rama local limpia. Sin operaciones remotas ni destructivas generales.
+- Huella de propuesta con HEAD, rama, ramas observadas, índice, estado, parámetros y hashes de bytes seleccionados para stage. Rechazo de propuestas desactualizadas, conflictos, cambios protegidos, índices especiales, recuperación pendiente y operaciones simultáneas en la instancia. Cambio de rama rechaza rutas protegidas afectadas, enlaces/submódulos y colisiones ignoradas mediante Git; marca referencia del workspace para revisión.
+- El agente no crea snapshots ni diarios de rollback Git; los respaldos de Safe Apply no cubren estas operaciones. Git conserva commits; el recibo inmediato de operación es de sesión. Hooks y firma automática deshabilitados, identidad local requerida. Procesos externos no están aislados: cerrar otros clientes Git antes de operar; no garantiza atomicidad ni ausencia de carreras.
+- 298/298 pruebas en 27 suites Node (287 anteriores + 11 de operaciones Git HTTP reales). En el primer ensayo del caso de reinicio del servidor, fetch reutilizó un socket cerrado; la prueba se ajustó a Connection: close y pasó. 203 TS/TSX y 61 CSS analizados, 768 importaciones locales resueltas. Git 2.47.3, Node 22.16 Linux.
+- Pendientes: push/pull autenticados, historial durable de operaciones, rollback Git, pruebas Windows, React, tipado completo, build Vite e IndexedDB real; ZIP de base sin package.json ni dependencias.
+- Siguiente: v0.28.2 — AI Context Builder.
