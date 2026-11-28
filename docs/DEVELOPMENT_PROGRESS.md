@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.26.2 — Evidence Manager
-Base de esta entrega: `pairtial-focus-v0.26.1-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.26.3 — Regression Tracker
+Base de esta entrega: `pairtial-focus-v0.26.2-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -43,7 +43,7 @@ Base de esta entrega: `pairtial-focus-v0.26.1-src.zip`. Se conservan los documen
 | V | 0.26.0 | Test Center | Entregada; catálogo y resultados manuales, ejecución automática pendiente |
 | V | 0.26.1 | Command Runner | Entregada; ejecución autorizada y registro, Windows/React pendientes |
 | V | 0.26.2 | Evidence Manager | Entregada; persistencia real y React pendientes |
-| V | 0.26.3 | Regression Tracker | Pendiente |
+| V | 0.26.3 | Regression Tracker | Entregada; UI y persistencia real pendientes |
 | VI | 0.27.0 | Requirements Registry | Pendiente |
 | VI | 0.27.1 | Capability Map | Pendiente |
 | VI | 0.27.2 | Coverage Matrix | Pendiente |
@@ -209,3 +209,11 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Command Runner permite guardar voluntariamente la salida disponible (hasta 32 KiB) solo si el job está asociado a un intento de la entrega/caso. Conserva truncamiento. Contexto normal excluye adjuntos; paquete independiente con manifiesto y bytes.
 - Pruebas ejecutadas: 208 anteriores + 11 nuevas = 219/219 (Node 22/Linux); vínculo, aislamiento, procedencia, bytes, hashes, límites, nombres, firmas y ZIP. Sintaxis 191 TS/TSX, 55 CSS, 704 importaciones locales comprobadas. Harness `tests/evidence-browser.cjs` generado, intento de Chromium sin resultado (timeout); no se verificó persistencia real de IndexedDB. Build Vite, tipado integral, UI React y Windows pendientes. No hay importación del paquete de evidencias ni captura automática de pantalla.
 - Siguiente: v0.26.3 — Regression Tracker.
+
+
+## v0.26.3 — Regression Tracker
+- Pestaña Regresiones en Test Center: base y destino de entregas aplicadas, matriz histórica de ocho entregas por página, revisión por celda, indicadores, búsqueda, filtros, inspector bilateral y referencias de evidencias por intento exacto. Descarga de adjuntos verificada por hash. Selección temporal, sin nuevos stores.
+- Motor puro: compara último intento de una identidad de prueba estable y criterios equivalentes. Distingue regresión, recuperación, éxito en ambas, fallo persistente, pendiente, nuevas/ausentes y no comparables. Cambios de revisión/criterios/comando/procedencia, evidencia textual ausente y registros heredados no se etiquetan como regresión. El resultado es histórico, no causal; no certifica el workspace actual. Base predeterminada: última anterior validada o anterior aplicada; no asume ramas Git ni continuidad tras restauraciones.
+- Informe JSON seleccionable, e informe predeterminado en el contexto exportado si hay dos entregas aplicadas. No exporta adjuntos automáticamente ni cambia validaciones.
+- Validación ejecutada: suite Node.js 22/Linux, 219 anteriores + 12 nuevas = 231 pruebas superadas; incluye los tests HTTP del agente. Sintaxis de 193 archivos TS/TSX y 56 CSS, resolución de 714 importaciones locales comprobadas. Pruebas reales del navegador (IndexedDB), build Vite, tipado integral y renderizado React siguen pendientes; ZIP base sin package.json ni configuración/dependencias completas. No hay comparación automática de píxeles ni inferencia causal, seguimiento persistente de incidencias o ramas reales de Git.
+- Siguiente: v0.27.0 — Requirements Registry.

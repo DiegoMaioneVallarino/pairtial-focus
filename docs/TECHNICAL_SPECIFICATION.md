@@ -1,6 +1,6 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.26.2 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.26.3 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
@@ -153,3 +153,10 @@ El usuario puede preparar identidad, documentos y resumen, guardar un borrador o
 - Permitir guardar explícitamente la salida disponible de un comando asociado a un intento registrado; conservar su ID y marca de truncamiento, sin asignar logs recuperados sin vínculo. No capturar automáticamente el escritorio ni terminales externas.
 - IndexedDB separado con escritura conjunta de metadatos y blobs, IDs únicos, máximo 200 registros, 100 MiB de adjuntos por proyecto, 10 MiB por archivo, 128 KiB de texto previsualizable. Cuota real del navegador puede ser menor. No hay borrado, deduplicación, cifrado ni importación de paquetes en esta versión.
 - Exportación explícita por selección filtrada de una entrega: ZIP con manifiesto y archivos, sin modificar el contexto normal. Los adjuntos pueden contener secretos: no realizar envío automático ni asumir que el hash prueba autenticidad. Persistencia real de IndexedDB y UI pendientes de verificación.
+
+
+## Criterios de aceptación v0.26.3 — Regression Tracker
+- Comparar dos entregas aplicadas no descartadas, ordenadas por fecha de aplicación (desempate: orden registrado). Seleccionar base anterior y destino; base sugerida: última anterior con validación declarada o última anterior aplicada. No asumir ascendencia Git ni estado actual del disco.
+- Comparar por identidad estable de prueba y revisión fijada, incluyendo contenido de definición. Usar el último intento sin modificar el historial. Identificar regresión, recuperación, éxito en ambas, fallo persistente, pendiente, incorporación, ausencia y no comparabilidad. Excluir coincidencias de IDs posicionales heredados entre entregas. No comparar cambios de criterios, procedencia, revisión de comando ni resultados sin evidencia textual. No inferir causa de fallos ni certificar funcionalidad.
+- Mostrar matriz histórica paginada (ocho entregas), revisión y resultado por celda, filtros, búsqueda e inspector del último intento de la base y destino. Consultar adjuntos por proyecto, entrega, caso e intento exactos; verificar bytes al descargar. No considerar ausencia de adjuntos un fallo. No alterar resultados ni evidencias.
+- Exportar informe JSON explícito de la comparación seleccionada; incluir comparación predeterminada en el contexto cuando existan dos entregas aplicadas. No adjuntar binarios automáticamente. No introducir nuevas claves de persistencia ni dependencias.

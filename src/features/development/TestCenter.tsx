@@ -7,16 +7,17 @@ import {deliveryLabel} from './version-history';
 import './test-center.css';
 import {CommandRunner} from './CommandRunner';
 import {EvidenceManager} from './EvidenceManager';
+import {RegressionTracker} from './RegressionTracker';
 const labels={pending:'Pendiente',passed:'Correcta',failed:'Fallida'};
 const blank={name:'',kind:'manual' as TestKind,instructions:'',expected:''};
 export function TestCenter({projectId,workspace:w,delivery:d,busy}:{projectId:string;workspace:Workspace;delivery?:Delivery;busy:boolean}){
  const update=useDevelopmentStore(s=>s.update);
- const [tab,setTab]=useState<'runs'|'catalog'|'evidence'>('runs');const [error,setError]=useState('');
+ const [tab,setTab]=useState<'runs'|'catalog'|'evidence'|'regression'>('runs');const [error,setError]=useState('');
  const catalog=testCatalog(w);
  function change(fn:(x:Workspace)=>Workspace){try{update(projectId,fn);setError('');return true;}catch(e){setError(e instanceof Error?e.message:String(e));return false;}}
- return <section className="pf-test-center"><header><div className="pf-test-heading"><FlaskConical size={24}/><div><h4>Test Center</h4><p>Definiciones permanentes y resultados manuales y de comandos por entrega</p></div></div><div className="pf-test-switch" role="group" aria-label="Secciones de pruebas"><button aria-pressed={tab==='runs'} onClick={()=>setTab('runs')}>Resultados</button><button aria-pressed={tab==='catalog'} onClick={()=>setTab('catalog')}>Catálogo · {catalog.filter(c=>!c.archived).length}</button><button aria-pressed={tab==='evidence'} disabled={!d} onClick={()=>setTab('evidence')}>Evidencias</button></div></header>
+ return <section className="pf-test-center"><header><div className="pf-test-heading"><FlaskConical size={24}/><div><h4>Test Center</h4><p>Definiciones permanentes y resultados manuales y de comandos por entrega</p></div></div><div className="pf-test-switch" role="group" aria-label="Secciones de pruebas"><button aria-pressed={tab==='runs'} onClick={()=>setTab('runs')}>Resultados</button><button aria-pressed={tab==='catalog'} onClick={()=>setTab('catalog')}>Catálogo · {catalog.filter(c=>!c.archived).length}</button><button aria-pressed={tab==='evidence'} disabled={!d} onClick={()=>setTab('evidence')}>Evidencias</button><button aria-pressed={tab==='regression'} onClick={()=>setTab('regression')}>Regresiones</button></div></header>
  {error&&<p role="alert">{error}</p>}
- {tab==='evidence'&&d?<EvidenceManager key={`${projectId}:${d.id}`} projectId={projectId} d={d}/>:tab==='catalog'?<Catalog key={projectId} catalog={catalog} busy={busy} change={change}/>:d?<Results key={`${projectId}:${d.id}`} projectId={projectId} delivery={d} workspace={w} busy={busy} change={change}/>:<div className="pf-test-empty"><FlaskConical size={30}/><h4>Prepara las pruebas de tu proyecto</h4><p>No hay entregas registradas. Puedes configurar el catálogo antes de recibir la primera implementación.</p><button onClick={()=>setTab('catalog')}>Abrir catálogo</button></div>}
+ {tab==='regression'?<RegressionTracker key={projectId} projectId={projectId} w={w} d={d}/>:tab==='evidence'&&d?<EvidenceManager key={`${projectId}:${d.id}`} projectId={projectId} d={d}/>:tab==='catalog'?<Catalog key={projectId} catalog={catalog} busy={busy} change={change}/>:d?<Results key={`${projectId}:${d.id}`} projectId={projectId} delivery={d} workspace={w} busy={busy} change={change}/>:<div className="pf-test-empty"><FlaskConical size={30}/><h4>Prepara las pruebas de tu proyecto</h4><p>No hay entregas registradas. Puedes configurar el catálogo antes de recibir la primera implementación.</p><button onClick={()=>setTab('catalog')}>Abrir catálogo</button></div>}
  </section>;
 }
 type Change=(fn:(x:Workspace)=>Workspace)=>boolean;

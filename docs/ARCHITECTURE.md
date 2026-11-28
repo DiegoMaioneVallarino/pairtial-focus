@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.26.2. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.26.3. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -131,6 +131,11 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `EvidenceManager.tsx` / `evidence-manager.css`: pestaña de Test Center con alta, arrastre, filtros, galería de registros, inspector, preview de raster o texto escapado y descarga; exportación de selección por entrega mediante `makeBinaryZip`, manifiesto `evidence-manifest.json` y rutas `files/<id>/<nombre>`. La evidencia no invalida ni certifica pruebas. `CommandRunner.tsx` permite guardar la salida de un job ya asociado explícitamente. `ContextStudio` y `context-export.ts` informan que los adjuntos no forman parte del contexto normal.
 - `tests/evidence-manager.cjs`: 11 pruebas de dominio; `tests/evidence-browser.cjs`: harness opcional para IndexedDB real y recarga. Intento de Chromium no completado. No hay eliminación, reimportación ni captura de pantalla automática. La base es local al origen y no cifrada; exportar copias importantes.
 
+## Regression Tracker (v0.26.3)
+- `regression-tracker.ts`: proyección pura de entregas aplicadas, celdas por ID estable de caso, revisión y último intento; comparación conservadora de criterios, procedencia y comandos; informe JSON sin adjuntos. No modifica el store ni infiere relaciones causales. Los registros heredados se muestran con claves separadas por entrega.
+- `RegressionTracker.tsx` / `regression-tracker.css`: pestaña Regresiones de `TestCenter.tsx`, selección de base/destino, indicadores, matriz paginada (8 columnas), filtros, inspector de resultados y descarga verificada de adjuntos referenciados mediante `evidence-manager.ts`. La comparación es histórica y no comprueba el disco. No se crean nuevas tablas ni estados persistidos.
+- `context-export.ts`: agrega `tests/regression-report.json` si existe una comparación predeterminada; mantiene los planes completos en `tests/test-records.json`. `tests/regression-tracker.cjs`: doce casos de dominio.
+
 ## Inventario de archivos entregados
 
 ```text
@@ -212,6 +217,7 @@ src/features/development/EvidenceManager.tsx
 src/features/development/FileDiffStudio.tsx
 src/features/development/ImplementationRecovery.tsx
 src/features/development/LocalAgentPanel.tsx
+src/features/development/RegressionTracker.tsx
 src/features/development/RestorePanel.tsx
 src/features/development/SnapshotPanel.tsx
 src/features/development/TestCenter.tsx
@@ -242,6 +248,8 @@ src/features/development/implementation-recovery.css
 src/features/development/local-agent.css
 src/features/development/local-agent.ts
 src/features/development/path-mapping.ts
+src/features/development/regression-tracker.css
+src/features/development/regression-tracker.ts
 src/features/development/restore-engine.css
 src/features/development/restore-engine.ts
 src/features/development/safe-apply.ts
@@ -404,6 +412,7 @@ tests/implementation-recovery.mjs
 tests/local-agent.mjs
 tests/path-mapping.cjs
 tests/pearl-smoke.cjs
+tests/regression-tracker.cjs
 tests/restore-engine.cjs
 tests/safe-apply-plan.cjs
 tests/safe-apply.mjs
