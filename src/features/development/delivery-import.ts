@@ -1,16 +1,12 @@
-import { compare, record, safePath, scanZip, type Change, type FileRecord } from './archive';
+import { compare, record, scanZip, inspectZipPaths, type Change, type FileRecord } from './archive';
 import { defaultExclusions, excludedPath, validateInventory, workspaceLimits } from './workspace-policy';
 
+import { deliveryPath, validateDeliveryPaths, mapDeliveryPath, normalizeMapping, validateWrapper } from './path-mapping';
+export { deliveryPath, validateDeliveryPaths } from './path-mapping';
 export interface DeliveryFile { path: string; file: File }
 export type DeliverySource = { kind:'zip'; name:string; file:File } | {kind:'files'|'folder'; name:string; files:DeliveryFile[]};
 export interface DeliveryPreview { files:FileRecord[]; changes:Change[]; excluded:string[]; totalBytes:number }
 const maxEntries=10000;
-/** Never interpret executable content; all paths are relative to the project root. */
-export function deliveryPath(path:string):string {
- safePath(path);
- if(path.length>1024||path.split('/').some(p=>p.length>255||/[<>"|?*]/.test(p)||/[. ]$/.test(p)||/^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/i.test(p)))throw new Error(`Ruta incompatible con Windows: ${path}`);
- return path;
-}
 function archiveKind(name:string){return /\.zip$/i.test(name)?'zip':/\.(rar|7z|tar|gz|tgz|bz2|xz)$/i.test(name)?'unsupported':null;}
 export function fromFiles(files:File[],folder=false):DeliverySource {
  if(!files.length)throw new Error('No se seleccionaron archivos.');
@@ -39,27 +35,20 @@ export async function fromEntries(entries:DropEntry[]):Promise<DeliverySource>{
  return {kind:'folder',name:singleFolder?entries[0].name:`${entries.length} elementos`,files};
 }
 function readEntry(entry:DropEntry):Promise<File>{return new Promise((ok,fail)=>{if(!entry.file){fail(new Error('No se puede leer la entrada arrastrada.'));return;}entry.file(ok,fail);});}
-/** Reject file/directory collisions, including on case-insensitive workspaces. */
-export function validateDeliveryPaths(files:readonly FileRecord[],baseline:readonly FileRecord[]=[]){
- const seen=new Map<string,string>();
- const directories=new Map<string,string>();
- for(const f of [...baseline,...files]){
-  const path=deliveryPath(f.path), key=path.toLowerCase(), other=seen.get(key);
-  if(other&&other!==path)throw new Error(`Colisión de mayúsculas: ${other} / ${path}`);
-  if(directories.has(key))throw new Error(`Conflicto archivo/carpeta: ${path}`);
-  seen.set(key,path);
-  const parts=path.split('/');for(let i=1;i<parts.length;i++){const dir=parts.slice(0,i).join('/'),dk=dir.toLowerCase();if(seen.has(dk))throw new Error(`Conflicto archivo/carpeta: ${dir}`);const old=directories.get(dk);if(old&&old!==dir)throw new Error(`Colisión de mayúsculas: ${old} / ${dir}`);directories.set(dk,dir);}
- }
+export async function inspectDeliveryPaths(source:DeliverySource):Promise<string[]> {
+ const paths=source.kind==='zip'?await inspectZipPaths(source.file):source.files.map(f=>f.path);
+ return paths.map(deliveryPath);
 }
-export async function analyzeDelivery(source:DeliverySource,baseline:FileRecord[],prefix:string,full:boolean,rules:readonly string[]=defaultExclusions):Promise<DeliveryPreview>{
- const base=prefix.trim().replace(/\/$/,'');if(base)deliveryPath(base);
+export async function analyzeDelivery(source:DeliverySource,baseline:FileRecord[],prefix:string,full:boolean,rules:readonly string[]=defaultExclusions,strip=0):Promise<DeliveryPreview>{
+ const mapping=normalizeMapping({prefix,strip});const base=mapping.prefix;
  if(full&&base)throw new Error('Una entrega completa debe tener como destino la raíz del proyecto.');
+ if(strip)validateWrapper((await inspectDeliveryPaths(source)).filter(p=>!excludedPath(p,rules)),mapping);
  const excluded:string[]=[];let files:FileRecord[]=[];let total=0;
- if(source.kind==='zip'){files=await scanZip(source.file,base,rules,path=>excluded.push(path));}
+ if(source.kind==='zip'){files=await scanZip(source.file,base,rules,path=>excluded.push(path),path=>mapDeliveryPath(path,mapping));}
  else {
   if(source.files.length>maxEntries)throw new Error('Demasiadas entradas en la entrega.');
   const seen=new Set<string>();
-  for(const entry of source.files){const relative=deliveryPath(entry.path);const path=deliveryPath(base?`${base}/${relative}`:relative);if(excludedPath(path,rules)){excluded.push(path);continue;}const key=path.toLowerCase();if(seen.has(key))throw new Error(`Ruta duplicada: ${path}`);seen.add(key);total+=entry.file.size;if(files.length>=workspaceLimits.files||entry.file.size>workspaceLimits.fileBytes||total>workspaceLimits.totalBytes)throw new Error('Límite de entrega excedido.');files.push(await record(path,await entry.file.arrayBuffer()));}
+  for(const entry of source.files){const relative=deliveryPath(entry.path);let path:string;if(excludedPath(relative,rules)){try{path=mapDeliveryPath(relative,mapping);}catch{path=relative;}excluded.push(path);continue;}path=mapDeliveryPath(relative,mapping);if(excludedPath(path,rules)){excluded.push(path);continue;}const key=path.toLowerCase();if(seen.has(key))throw new Error(`Ruta duplicada: ${path}`);seen.add(key);total+=entry.file.size;if(files.length>=workspaceLimits.files||entry.file.size>workspaceLimits.fileBytes||total>workspaceLimits.totalBytes)throw new Error('Límite de entrega excedido.');files.push(await record(path,await entry.file.arrayBuffer()));}
  }
  if(!files.length)throw new Error('La entrega no contiene archivos admitidos.');
  validateInventory(files);validateDeliveryPaths(files,baseline);files.sort((a,b)=>a.path.localeCompare(b.path));

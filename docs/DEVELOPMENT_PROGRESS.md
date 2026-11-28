@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.23.1 — Universal Delivery Importer
-Base de esta entrega: `pairtial-focus-v0.22.3-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.23.2 — Intelligent Path Mapping
+Base de esta entrega: `pairtial-focus-v0.23.1-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -30,7 +30,7 @@ Base de esta entrega: `pairtial-focus-v0.22.3-src.zip`. Se conservan los documen
 | I | 0.22.3 | Project Workspace UI | Entregada; validación React pendiente |
 | II | 0.23.0 | Workspace Explorer | Entregada; validación React pendiente |
 | II | 0.23.1 | Universal Delivery Importer | Entregada parcial (RAR directo pendiente); validación React pendiente |
-| II | 0.23.2 | Intelligent Path Mapping | Pendiente |
+| II | 0.23.2 | Intelligent Path Mapping | Entregada; validación React pendiente |
 | II | 0.23.3 | File Diff Studio | Pendiente |
 | III | 0.24.0 | Snapshot Storage | Pendiente |
 | III | 0.24.1 | Version History | Pendiente |
@@ -109,3 +109,11 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Pruebas ejecutadas: 55 anteriores + 10 nuevas = 65 pruebas de dominio. Las nuevas cubren archivos sueltos, carpetas, drop simulado por tandas, ZIP, formatos no admitidos, exclusiones, comparación, rutas/colisiones, CRC y límites. Comprobación estricta de tipos del motor de importación.
 - Pendientes: RAR/7z directo (se importa la carpeta extraída); mapeo inteligente de carpetas y renombres; contenido de snapshots, reemplazo y restauración; compilación Vite completa y validación React/browser real por falta de package.json, tsconfig y dependencias en la entrega base. La selección y vista previa son temporales y se pierden al salir del proyecto o recargar. No se prueba persistencia real de Zustand ni API de arrastre del navegador. La entrega continúa registrando metadatos, no contenido recuperable. Se conserva por ahora la restricción de una entrega por número de versión; las correcciones múltiples llegarán con el modelo de versionado.
 - Siguiente: v0.23.2 — Intelligent Path Mapping.
+
+## v0.23.2 — Intelligent Path Mapping
+- `path-mapping.ts`: normalización de prefijo, cálculo de envoltura común y transformación de rutas, sugerencias deterministas por coincidencia exacta con inventario. Alternativas ante destinos ambiguos; no se selecciona una sugerencia automáticamente. Validación estructural y Windows reutilizada por el importador.
+- `archive.ts`: inspección del directorio ZIP sin descomprimir archivos; análisis posterior con CRC/SHA-256 y transformación de ruta. `delivery-import.ts`: inspección de rutas, exclusiones aplicadas a origen y destino, rechazo de niveles no compartidos y preservación de límites. No se cambia el sistema de escritura manual.
+- `DeliveryImporter.tsx` y `delivery-import.css`: selector de envolturas, sugerencias, advertencia de un destino con más coincidencias, muestra en vivo y origen/destino por archivo en la vista previa completa. Cambiar mapeo invalida el análisis. `development.store.ts` y `DevelopmentPanel.tsx`: `strippedLevels` opcional en entregas, compatible con registros previos. Actualización del indicador de versión.
+- Pruebas ejecutadas: 65 anteriores + 10 nuevas = 75 pruebas de dominio. Nuevas pruebas de envolturas, src/src, carpeta src elegida, destinos ambiguos, protección de origen/destino, ramas distintas, entregas completas, colisiones, rutas inválidas y separación entre inspección y CRC. Tipado estricto de los motores de importación y mapeo superado.
+- Pendientes: build Vite, tipos de React completos y comprobación de interfaz/navegador; no se incluye package.json, tsconfig ni dependencias. Sugerencias heurísticas y globales, no renombres por archivo ni comparación semántica. RAR/7z directo, snapshots, escritura segura y restauración siguen pendientes. No se guardan bytes de las entregas. Se conserva el bloqueo de versiones duplicadas y entregas pendientes.
+- Siguiente: v0.23.3 — File Diff Studio.

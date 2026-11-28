@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.23.1. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.23.2. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -56,6 +56,12 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `DeliveryImporter.tsx` / `delivery-import.css`: interfaz Pearl de selección, previsualización filtrable y confirmación, con estado temporal. `DevelopmentPanel.tsx` registra únicamente tras revalidar referencia y estado del contexto. `Delivery` incorpora campos opcionales sourceKind, destinationPrefix, full y excludedCount.
 - `archive.ts`: escaneo ZIP con verificación CRC y cabeceras, exclusiones informadas y límites compartidos. ZIP sin cifrar STORE/DEFLATE, UTF-8; otros formatos comprimidos requieren extracción externa.
 - `tests/delivery-import.cjs`: pruebas de dominio mediante archivos y entradas de directorio simulados.
+
+## Intelligent Path Mapping (v0.23.2)
+- `path-mapping.ts`: funciones puras `normalizeMapping`, `mapDeliveryPath`, `commonWrapperDepth`, `validateWrapper` y `suggestMappings`; validación de rutas y colisiones trasladada desde `delivery-import.ts` y reexportada para compatibilidad. Candidatos ordenados por coincidencia con inventario, muestra inicial acotada y validación del conjunto completo de candidatos finalistas.
+- `archive.ts`: `inspectZipPaths` reutiliza inspección del directorio central; no verifica bytes/CRC hasta `scanZip`. El análisis admite una transformación de rutas y protege tanto origen como destino. `delivery-import.ts` aplica el mismo mapa a ZIP, carpetas y archivos sueltos, comprobando envoltura compartida.
+- `DeliveryImporter.tsx` / `delivery-import.css`: mapeo global editable, sugerencias, vista previa de origen/destino; estado temporal React, sin clave persistente nueva. `Delivery.strippedLevels` opcional junto al prefijo. `DevelopmentPanel.tsx` conserva rutas mapeadas en cambios y metadatos; verifica aplicación manual como antes.
+- `tests/path-mapping.cjs`: diez pruebas de dominio. Sin operaciones de escritura, renombres individuales ni dependencia nueva.
 
 ## Inventario de archivos entregados
 
@@ -139,6 +145,7 @@ src/features/development/delivery-import.css
 src/features/development/delivery-import.ts
 src/features/development/development.css
 src/features/development/development.store.ts
+src/features/development/path-mapping.ts
 src/features/development/workspace-binding.css
 src/features/development/workspace-binding.ts
 src/features/development/workspace-explorer.css
@@ -280,6 +287,7 @@ src/styles/pearl-focus.css
 src/styles/pearl-materials.css
 src/styles/tokens.css
 tests/delivery-import.cjs
+tests/path-mapping.cjs
 tests/pearl-smoke.cjs
 tests/workspace-binding.cjs
 tests/workspace-explorer.cjs
