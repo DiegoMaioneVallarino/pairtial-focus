@@ -1,12 +1,12 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.22.2 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.22.3 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.22.2 |
+| ID | Requisito | Estado al cierre de v0.22.3 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Preparar tres documentos obligatorios: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
@@ -45,3 +45,11 @@ El usuario puede preparar identidad, documentos y resumen, guardar un borrador o
 - Verificar entregas en la raíz vinculada y reautorizar cuando corresponda. No cambiar inventario o política con entrega pendiente. Si el handle original no está disponible, la reautorización depende de confirmación humana y nombre coincidente; no prueba identidad. Alternativa manual sin permisos persistentes ni identidad inequívoca, con reglas guardadas o predeterminadas.
 - Los archivos ausentes de una entrega completa se señalan y se conservan; comprobar su hash anterior en la verificación. No se realiza escritura, creación automática de carpetas, restauración de código ni ejecución de comandos.
 - El inventario es una observación en un momento determinado, no una captura atómica ni un respaldo recuperable. Mantener datos anteriores y documentos maestros. Validación real de permisos, IndexedDB y cuotas pendiente.
+
+
+## Criterios de aceptación v0.22.3
+- El espacio de proyecto ofrece siete secciones contextuales, sin duplicar la navegación del centro de desarrollo; URLs internas reproducibles con parámetros `tab` y `delivery`, y fallback a resumen/última entrega cuando corresponda.
+- El resumen distingue última entrega, aplicación comprobada y validación declarada, con datos derivados de los stores actuales, sin inventar progreso. Expone siguiente acción según estado de contexto, inventario, aplicación y pruebas.
+- La vista Pruebas selecciona una entrega y reutiliza sus comprobaciones y evidencias; la validación declarada exige aplicación y al menos una prueba correcta con evidencia en cada prueba. No ejecuta comandos ni acredita funcionamiento por sí sola.
+- Cambiar entre secciones dentro del mismo proyecto conserva el estado temporal de los paneles de contexto, archivos e importación. Salir del proyecto o recargar puede descartar borradores no guardados. No se introduce persistencia nueva de borradores.
+- Mantener operaciones existentes, identidad Pearl, adaptación a pantalla, foco de teclado y compatibilidad con proyectos legados. Dashboard y Agenda sin cambios. Validación React y compilación completa pendientes.

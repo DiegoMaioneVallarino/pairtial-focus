@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.22.2. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.22.3. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -37,15 +37,17 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `tests/workspace-binding.cjs`: pruebas de política, escaneo con handles simulados y coherencia ZIP/carpeta. No prueba IndexedDB ni permisos reales.
 
 
+## Project Workspace UI (v0.22.3)
+- `pages/ProjectDetailPage.tsx`: layout y navegación contextual de siete secciones. Parámetros de búsqueda `tab=overview|versions|docs|files|tests|tasks|git` y `delivery=<id>` en la ruta existente `/projects/:projectId`. El componente se remonta al cambiar el ID del proyecto; los paneles de documentos, archivos y versiones/pruebas conservan su estado React al cambiar de sección del mismo proyecto.
+- `pages/ProjectWorkspace.css`: estilos Pearl acotados a workspace, navegación lateral que se transforma en barra desplazable en pantallas estrechas.
+- `features/development/workspace-view.ts`: funciones puras para resolver pestañas, entregas, estado y siguiente acción; no escribe en los stores.
+- `features/development/WorkspaceOverview.tsx`: resumen y navegación por entregas, contexto, inventario y pruebas; no duplica datos.
+- `features/development/DevelopmentPanel.tsx`: vistas controladas `versions`, `files`, `tests`, selección de entrega y comprobaciones declaradas compartidas; `ContextStudio` se presenta directamente desde workspace. Sin nuevas claves ni migraciones.
+- `tests/workspace-view.cjs`: pruebas puras de proyecciones y resolución de navegación. No prueba navegación React ni comportamiento de CSS.
+
 ## Inventario de archivos entregados
+
 ```text
-docs/ARCHITECTURE.md
-docs/DEVELOPMENT_PROGRESS.md
-docs/PEARL_EXPERIENCE_v0.21.5.md
-docs/PEARL_REFINEMENT_v0.21.6.md
-docs/PEARL_REFINEMENT_v0.21.7.md
-docs/PEARL_REFINEMENT_v0.21.8.md
-docs/TECHNICAL_SPECIFICATION.md
 src/app/App.css
 src/app/App.tsx
 src/components/layout/AppShell.css
@@ -105,6 +107,7 @@ src/features/dashboard/data/dashboard.data.ts
 src/features/development/ContextStudio.tsx
 src/features/development/DevelopmentPanel.tsx
 src/features/development/WorkspaceBindingPanel.tsx
+src/features/development/WorkspaceOverview.tsx
 src/features/development/archive.ts
 src/features/development/context-export.ts
 src/features/development/context-format.ts
@@ -116,6 +119,7 @@ src/features/development/development.store.ts
 src/features/development/workspace-binding.css
 src/features/development/workspace-binding.ts
 src/features/development/workspace-policy.ts
+src/features/development/workspace-view.ts
 src/features/finances/components/BudgetPanel.tsx
 src/features/finances/components/ExpenseBreakdown.tsx
 src/features/finances/components/FinanceOverview.tsx
@@ -236,6 +240,7 @@ src/pages/PlannerPage.tsx
 src/pages/ProgressPage.css
 src/pages/ProgressPage.tsx
 src/pages/ProjectDetailPage.tsx
+src/pages/ProjectWorkspace.css
 src/pages/ProjectsPage.css
 src/pages/ProjectsPage.tsx
 src/pages/StatisticsPage.css
@@ -251,4 +256,5 @@ src/styles/pearl-materials.css
 src/styles/tokens.css
 tests/pearl-smoke.cjs
 tests/workspace-binding.cjs
+tests/workspace-view.cjs
 ```

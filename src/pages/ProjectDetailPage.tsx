@@ -8,9 +8,9 @@ import { useLedgerEntries } from "../features/ledger/ledger";
 import { formatDuration } from "../features/activity/activity.utils";
 import { DevelopmentPanel } from "../features/development/DevelopmentPanel";
 
-import { useEffect,useState } from "react";
+import { useState, useEffect, useRef, type CSSProperties } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Pencil, Trash2, CheckCircle, Circle, FileText } from "lucide-react";
+import { ArrowLeft, Pencil, Trash2, CheckCircle, Circle, FileText, LayoutDashboard, Package, FolderTree, FlaskConical, ListTodo, GitBranch, Plus, BookOpen } from "lucide-react";
 
 import { useProjectsStore } from "../features/projects/projects.store";
 import { useTasksStore } from "../features/tasks/tasks.store";
@@ -21,6 +21,10 @@ import { ProjectTasks } from "../features/projects/components/ProjectTasks";
 import type { ProjectStatus } from "../features/projects/projects.types";
 
 import "./ProjectsPage.css";
+import "./ProjectWorkspace.css";
+import { WorkspaceOverview } from "../features/development/WorkspaceOverview";
+import { ContextStudio } from "../features/development/ContextStudio";
+import { readWorkspaceTab, workspaceSummary, type WorkspaceTab } from "../features/development/workspace-view";
 import "../features/projects/components/ProjectCreationStudio.css";
 import { contextDocuments, contextCount, hasDocument, isContextReady } from "../features/development/context-setup";
 
@@ -36,6 +40,9 @@ const statuses: {
 
 export function ProjectDetailPage() {
   const { projectId } = useParams();
+  return <ProjectWorkspace key={projectId} projectId={projectId}/>;
+}
+function ProjectWorkspace({projectId}:{projectId?:string}) {
   const navigate = useNavigate();
   const [searchParams,setSearchParams]=useSearchParams();
 
@@ -56,8 +63,14 @@ export function ProjectDetailPage() {
 
   const [editing, setEditing] = useState(false);
   const [logoError,setLogoError]=useState("");
-  const [tab,setTab]=useState<"overview"|"versions"|"docs"|"files"|"tasks"|"git">(searchParams.get("tab")==="versions"?"versions":"overview");
-  useEffect(()=>{if(searchParams.get("tab")==="versions"){setTab("versions");setSearchParams(params=>{const next=new URLSearchParams(params);next.delete("tab");return next;},{replace:true});}},[searchParams,setSearchParams]);
+  const tab=readWorkspaceTab(searchParams.get("tab"));
+  const deliveryId=searchParams.get("delivery");
+  const currentNavigation=useRef({tab,setSearchParams});
+  currentNavigation.current={tab,setSearchParams};
+  const mounted=useRef(false);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+  function setTab(next:WorkspaceTab, delivery?:string){setSearchParams(old=>{const p=new URLSearchParams(old);if(next==='overview')p.delete('tab');else p.set('tab',next);if(delivery&&(next==='versions'||next==='tests'))p.set('delivery',delivery);else if(next!=='tests'&&next!=='versions')p.delete('delivery');return p;});}
+  function selectDelivery(id:string){const current=currentNavigation.current;if(!mounted.current||!['versions','tests'].includes(current.tab))return;current.setSearchParams(old=>{const p=new URLSearchParams(old);p.set('delivery',id);return p;});}
   const workspace=useDevelopmentStore(s=>s.projects[projectId??""]??emptyWorkspace);
   const updateWorkspace=useDevelopmentStore(s=>s.update);
   const entries=useLedgerEntries();
@@ -77,6 +90,8 @@ export function ProjectDetailPage() {
 
   const progress = getProjectProgress(tasks, project.id);
   const contextReady = isContextReady(workspace);
+  const summary=workspaceSummary(workspace);
+  const [versionLabel,versionDetail]=[summary.latest?.version??"Sin entregas",summary.applied?.version??"Sin aplicación comprobada"];
 
   function handleDelete() {
     if (!project) return;
@@ -99,7 +114,7 @@ export function ProjectDetailPage() {
   }
 
   return (
-    <div className="sf-projects-page pf-project-workspace">
+    <div className="sf-projects-page pf-project-workspace pf-ws-shell" style={{"--ws-accent":project.color} as CSSProperties}>
       <Link to="/projects" className="sf-project-back">
         <ArrowLeft size={17} />
         Todos los proyectos
@@ -107,13 +122,13 @@ export function ProjectDetailPage() {
 
       <header className="sf-projects-header pf-project-hero">
         <PearlArt color={project.color} variant={workspace.coverVariant??Array.from(project.name).reduce((a,c)=>a+c.charCodeAt(0),0)%3}/>
-        <div>
+        <div className="pf-ws-identity"><span className="pf-mini-icon" style={{color:project.color}}><ProjectLogo project={project}/></span><div>
           <h2>{project.name}</h2>
           <p className="sf-muted">{project.description}</p>
-          <small>{workspace.deliveries[workspace.deliveries.length-1]?.version??"Sin entrega registrada"}</small>
-        </div>
+          <small>Última entrega: {versionLabel} · Aplicada: {versionDetail}</small>
+        </div></div>
 
-        <div className="sf-project-header-actions">
+        <div className="sf-project-header-actions"><button className="pf-ws-primary" onClick={()=>setTab("versions")}><Plus size={17}/> Añadir avance</button>
           <button
             onClick={() => setEditing(!editing)}
             title="Editar proyecto"
@@ -144,13 +159,17 @@ export function ProjectDetailPage() {
         </section>
       )}
 
-      <nav className="pf-segments pf-workspace-tabs">{([ ["overview","Resumen"],["versions","Versiones"],["docs","Documentos"],["files","Archivos"],["tasks","Tareas"],["git","Git y evidencias"] ] as const).map(([key,label])=><button key={key} aria-pressed={tab===key} onClick={()=>setTab(key)}>{label}</button>)}</nav>
-      {workspace.setup&&<section className="pf-context-setup" aria-label="Preparación del proyecto">
+      <div className="pf-ws-layout">
+      <aside className="pf-ws-nav"><nav aria-label="Secciones del proyecto">{([
+        ["overview","Resumen",LayoutDashboard],["versions","Versiones",Package],["docs","Contexto",BookOpen],["files","Archivos",FolderTree],["tests","Pruebas",FlaskConical],["tasks","Tareas",ListTodo],["git","Git y evidencias",GitBranch]
+      ] as const).map(([key,label,Icon])=><button type="button" key={key} aria-current={tab===key?'page':undefined} onClick={()=>setTab(key)}><Icon size={18}/><span>{label}</span>{key==='docs'&&<small>{summary.documents}/3</small>}{key==='versions'&&<small>{workspace.deliveries.length}</small>}{key==='tests'&&summary.failed>0&&<small>{summary.failed}</small>}</button>)}</nav><div className="pf-ws-nav-foot"><span>Carpeta de trabajo</span><strong>{workspace.binding?.rootName??'Sin vincular'}</strong><small>{summary.baseline?'Referencia registrada':'Referencia pendiente'}</small></div></aside>
+      <div className="pf-ws-content">
+      {workspace.setup&&(tab==="overview"||tab==="docs")&&<section className="pf-context-setup" aria-label="Preparación del proyecto">
         <div><FileText size={19}/><strong>Contexto inicial · {contextCount(workspace)}/3</strong><small>{contextReady?"Revisado por el usuario":"Preparación pendiente"} · {workspace.setup.origin==='new'?"Desde cero":"Proyecto existente"} · {workspace.setup.technologies.join(', ')||"Tecnologías por definir"}</small></div>
         <div>{contextDocuments.map(d=><span className="pf-context-item" key={d.key}>{hasDocument(workspace[d.key])?<CheckCircle size={15}/>:<Circle size={15}/>} {d.name}</span>)}</div>
         <div><button type="button" onClick={()=>setTab('docs')}>Editar documentos</button><button type="button" disabled={contextReady||contextCount(workspace)!==3} onClick={()=>{if(window.confirm('¿Confirmas que revisaste el contenido de los tres documentos maestros?'))updateWorkspace(project.id,w=>w.setup?{...w,setup:{...w.setup,reviewedAt:new Date().toISOString()}}:w);}}>Confirmar contexto</button>{project.status==='planning'&&<button type="button" disabled={!contextReady} onClick={()=>updateProject(project.id,{status:'active'})}>Activar proyecto</button>}</div>
       </section>}
-      {tab==="overview"&&<div className="pf-workspace-grid"><section className="sf-card sf-project-detail-summary">
+      {tab==="overview"&&<><WorkspaceOverview workspace={workspace} onOpen={setTab}/><div className="pf-workspace-grid"><section className="sf-card sf-project-detail-summary">
         <div className="sf-project-detail-top">
           <div>
             <span className="sf-muted">Progreso de tareas</span>
@@ -216,8 +235,10 @@ export function ProjectDetailPage() {
             Fecha límite: {project.dueDate}
           </p>
         )}
-      </section><FocusTimer key={project.id} defaultProjectId={project.id}/><section className="sf-card pf-version-path"><h3>Ruta de desarrollo</h3><div className="pf-release-path">{workspace.deliveries.slice(-6).map(d=><button key={d.id} onClick={()=>setTab("versions")} className={d.verifiedAt?"verified":d.appliedAt?"applied":"received"}><span>{d.verifiedAt?"Validada":d.appliedAt?"Aplicada":"Recibida"}</span><strong>{d.version}</strong></button>)}</div>{!workspace.deliveries.length&&<p className="sf-muted">Registra la primera entrega para construir tu historial.</p>}<button className="pf-orange" onClick={()=>setTab("versions")}>Nueva implementación</button><p className="sf-muted">Tiempo vinculado: {formatDuration(entries.filter(e=>e.projectId===project.id).reduce((a,e)=>a+e.durationSeconds,0))}</p></section><DevelopmentActivity projectId={project.id}/></div>}
-      {(tab==="versions"||tab==="docs"||tab==="files")&&<DevelopmentPanel key={project.id+tab} projectId={project.id} initialTab={tab}/>}
+      </section><FocusTimer key={project.id} defaultProjectId={project.id}/><section className="sf-card pf-version-path"><h3>Tiempo vinculado</h3><strong>{formatDuration(entries.filter(e=>e.projectId===project.id).reduce((a,e)=>a+e.durationSeconds,0))}</strong><p className="sf-muted">Sesiones registradas en este proyecto.</p></section><DevelopmentActivity projectId={project.id}/></div></>}
+      <div hidden={tab!=="docs"} className="pf-ws-pane"><section className="sf-card pf-dev"><ContextStudio projectId={project.id}/></section></div>
+      <div hidden={tab!=="files"} className="pf-ws-pane"><DevelopmentPanel projectId={project.id} view="files"/></div>
+      <div hidden={tab!=="versions"&&tab!=="tests"} className="pf-ws-pane"><DevelopmentPanel projectId={project.id} view={tab==='tests'?'tests':'versions'} deliveryId={deliveryId} onDeliverySelect={selectDelivery}/></div>
       {tab==="git"&&<ProjectEvidence projectId={project.id}/>}
       {tab==="tasks"&&<section className="sf-card sf-project-tasks-panel">
         <ProjectTasks
@@ -225,6 +246,7 @@ export function ProjectDetailPage() {
           goalId={project.goalId}
         />
       </section>}
+      </div></div>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.22.1 — Context Foundation
-Base de esta entrega: `pairtial-focus-v0.22.0-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.22.3 — Project Workspace UI
+Base de esta entrega: `pairtial-focus-v0.22.2-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -27,7 +27,7 @@ Base de esta entrega: `pairtial-focus-v0.22.0-src.zip`. Se conservan los documen
 | I | 0.22.0 | Project Creation Studio | Entregada; validación completa pendiente |
 | I | 0.22.1 | Context Foundation | Entregada; validación completa pendiente |
 | I | 0.22.2 | Workspace Binding | Entregada; navegador pendiente |
-| I | 0.22.3 | Project Workspace UI | Pendiente |
+| I | 0.22.3 | Project Workspace UI | Entregada; validación React pendiente |
 | II | 0.23.0 | Workspace Explorer | Pendiente |
 | II | 0.23.1 | Universal Delivery Importer | Pendiente |
 | II | 0.23.2 | Intelligent Path Mapping | Pendiente |
@@ -81,3 +81,13 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Pruebas ejecutadas: 31/31 smoke tests anteriores, 8/8 nuevas (protecciones, reglas, raíz vacía, recursividad/hash, error de lectura, colisión por mayúsculas, límites, coherencia carpeta/ZIP). Comprobación estricta TypeScript de workspace-policy.ts, archive.ts y workspace-binding.ts superada. No se ha probado la API real de permisos ni IndexedDB.
 - Limitaciones: solo lectura; no hay creación física automática, reemplazo, snapshot ni restauración. El escaneo manual no prueba identidad. El navegador puede requerir reautorización. Inventarios de máximo 2500 archivos y 600 KiB de metadatos por escaneo; cuota global de almacenamiento y migración pendientes. Una entrega antigua que contenga archivos ahora protegidos puede no verificarse bajo las nuevas reglas. Compilación Vite y prueba React pendientes por falta de configuración/dependencias completas.
 - Siguiente: v0.22.3 — Project Workspace UI.
+
+
+## v0.22.3 — Project Workspace UI
+- Navegación contextual por proyecto: Resumen, Versiones, Contexto, Archivos, Pruebas, Tareas y Git/evidencias. Parámetros `tab` y `delivery` permiten volver a una sección y seleccionar una entrega histórica; el ID desconocido cae en la última entrega disponible. Se conserva el enlace global Añadir avance. No se añaden rutas de aplicación ni stores.
+- `WorkspaceOverview.tsx` y `workspace-view.ts`: proyección del estado real del contexto, inventario, pruebas y entregas; distingue última recibida, última aplicación comprobada y última validación declarada. Acción contextual prioriza contexto, inventario, entrega pendiente y pruebas. Historial de entregas navegable; no representa snapshots de código.
+- `DevelopmentPanel.tsx`: permite vistas externas de versiones, archivos y pruebas sin duplicar navegación. Pruebas por entrega seleccionada con evidencias y estado declarados. Se exige al menos una prueba para registrar validación. Resultado de escaneo asociado a la entrega que lo inició. Se conserva importación ZIP, verificación manual y exportación del manual.
+- `ProjectDetailPage.tsx` / `ProjectWorkspace.css`: cabecera con identidad, acciones, navegación lateral responsive, tarjetas Pearl y estados vacíos. ContextStudio, importador y vinculación se mantienen montados al cambiar de sección dentro del mismo proyecto; los borradores siguen siendo temporales. Se conserva temporizador, tareas y actividad. Sin cambios en Dashboard, Agenda o claves de persistencia.
+- Validación ejecutada: 31 smoke tests + 8 workspace binding + 8 workspace view = 47/47. Análisis sintáctico TypeScript/TSX (164 archivos), PostCSS (42 archivos), 548 importaciones relativas resueltas. Pruebas nuevas sobre selección de pestañas/entregas, estados y siguiente acción, referencia vacía, legado y resumen de pruebas. Sin prueba de navegación o borradores en React real.
+- Pendientes: compilación Vite y comprobación semántica completa, visual y permisos reales; la base solo incluye src/docs/tests. El borrador no guardado se puede perder al abandonar el proyecto o recargar. Las pruebas siguen siendo declaradas. No se escriben archivos físicos, no hay snapshots, ni restauración de código, ni ejecución automática de comandos. Fase I entregada, no validada integralmente.
+- Siguiente: v0.23.0 — Workspace Explorer: árbol de carpetas, búsqueda, lectura autorizada y visor de código con límites.
