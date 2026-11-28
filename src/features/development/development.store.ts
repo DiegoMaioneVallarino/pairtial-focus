@@ -1,3 +1,4 @@
+import type {Requirement} from './requirements-registry';
 import type {TestCase,DeliveryTestPlan} from './test-center';
 import type {ResolutionRecord} from './conflict-resolver';
 import { create } from 'zustand';
@@ -12,7 +13,7 @@ import type { ProjectSetup } from './context-setup';
 export type CheckStatus = 'pending' | 'passed' | 'failed';
 export interface Check { name: string; status: CheckStatus; evidence: string }
 export interface Delivery { testPlan?:DeliveryTestPlan; resolution?:{decisions:ResolutionRecord[];snapshotId:string}; applyReceipt?:{id:string;backupName:string;backupSnapshotId:string;completedAt:string}; id: string; versionId?:string; attempt?:number; parentDeliveryId?:string|null; parentRestoreId?:string; parentVersionId?:string|null; abandonedAt?:string; abandonReason?:string; snapshotId?:string; version: string; intention: string; archive: string; sourceKind?: 'zip'|'folder'|'files'; destinationPrefix?: string; strippedLevels?:number; full?: boolean; excludedCount?:number; createdAt: string; changes: Change[]; appliedAt: string | null; verifiedAt: string | null; checks: Check[] }
-export interface Workspace { testCatalog?:TestCase[]; lastRestore?:{id:string;sourceId:string;verifiedAt:string}; referenceNeedsReview?:boolean; binding?: WorkspaceBinding; contextHistory?: ContextHistory; setup?: ProjectSetup; commits?: GitCommit[]; coverVariant?: number; specification: string; architecture: string; master: string; baseline: FileRecord[]; deliveries: Delivery[] }
+export interface Workspace { requirements?:Requirement[]; testCatalog?:TestCase[]; lastRestore?:{id:string;sourceId:string;verifiedAt:string}; referenceNeedsReview?:boolean; binding?: WorkspaceBinding; contextHistory?: ContextHistory; setup?: ProjectSetup; commits?: GitCommit[]; coverVariant?: number; specification: string; architecture: string; master: string; baseline: FileRecord[]; deliveries: Delivery[] }
 export const emptyWorkspace: Workspace = { specification:'', architecture:'', master:'', baseline:[], deliveries:[] };
 interface State { projects: Record<string,Workspace>; update: (id:string, fn:(w:Workspace)=>Workspace, revision?:RevisionInput)=>void }
 export const useDevelopmentStore=create<State>()(persist(set=>({projects:{},update:(id,fn,revision)=>set(s=>({projects:{...s.projects,[id]:updatedWorkspace(s.projects[id]??emptyWorkspace,fn,revision)}}))}),{name:'pairtial-development-v1'}));

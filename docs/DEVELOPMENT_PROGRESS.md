@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.26.3 — Regression Tracker
-Base de esta entrega: `pairtial-focus-v0.26.2-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.27.0 — Requirements Registry
+Base de esta entrega: `pairtial-focus-v0.26.3-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -44,7 +44,7 @@ Base de esta entrega: `pairtial-focus-v0.26.2-src.zip`. Se conservan los documen
 | V | 0.26.1 | Command Runner | Entregada; ejecución autorizada y registro, Windows/React pendientes |
 | V | 0.26.2 | Evidence Manager | Entregada; persistencia real y React pendientes |
 | V | 0.26.3 | Regression Tracker | Entregada; UI y persistencia real pendientes |
-| VI | 0.27.0 | Requirements Registry | Pendiente |
+| VI | 0.27.0 | Requirements Registry | Entregada; UI y persistencia real pendientes |
 | VI | 0.27.1 | Capability Map | Pendiente |
 | VI | 0.27.2 | Coverage Matrix | Pendiente |
 | VI | 0.27.3 | Architecture Synchronizer | Pendiente |
@@ -217,3 +217,13 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Informe JSON seleccionable, e informe predeterminado en el contexto exportado si hay dos entregas aplicadas. No exporta adjuntos automáticamente ni cambia validaciones.
 - Validación ejecutada: suite Node.js 22/Linux, 219 anteriores + 12 nuevas = 231 pruebas superadas; incluye los tests HTTP del agente. Sintaxis de 193 archivos TS/TSX y 56 CSS, resolución de 714 importaciones locales comprobadas. Pruebas reales del navegador (IndexedDB), build Vite, tipado integral y renderizado React siguen pendientes; ZIP base sin package.json ni configuración/dependencias completas. No hay comparación automática de píxeles ni inferencia causal, seguimiento persistente de incidencias o ramas reales de Git.
 - Siguiente: v0.27.0 — Requirements Registry.
+
+
+## v0.27.0 — Requirements Registry
+- Nueva sección Requisitos dentro del workspace, navegación URL, búsqueda, filtros, métricas de estados declarados, editor y consulta de revisiones; historial y archivo no destructivos. Se conserva el borrador al cambiar entre secciones del proyecto, no al abandonarlo o recargar.
+- Extracción selectiva de IDs desde las especificaciones guardadas (tablas, encabezados y listas simples); no inferencia semántica ni sobrescritura de existentes. Avisos por discrepancia con texto de origen. IDs estables y reserva de IDs de la fuente para altas manuales.
+- Vinculación explícita a entregas, archivos con hash confirmado y definiciones históricas de pruebas; no se modifica el estado de las pruebas. Los estados declarados no acreditan cobertura. Exportación del registro y revisiones en el contexto JSON cuando existe.
+- Archivos nuevos: requirements-registry.ts, RequirementsRegistry.tsx, requirements-registry.css, tests/requirements-registry.cjs. Campos opcionales en el store existente; sin dependencias nuevas ni cambios al agente.
+- Validación ejecutada: suite Node.js 22/Linux, 231 anteriores + 11 nuevas = 242/242. Sintaxis 195 TS/TSX, 57 CSS, 725 importaciones locales comprobadas. Pruebas de dominio: identidad, revisión, archivado, criterios, extracción explícita, discrepancia de fuente, vínculos válidos/históricos, límites y exportación. Build Vite, tipado integral, renderizado React y persistencia real del navegador pendientes; ZIP base sin package.json/configuración/dependencias completas.
+- Limitaciones: extracción heurística restringida a formatos simples con ID; no sincronización bidireccional, importación de requisitos sin ID, jerarquía de capacidades, cálculo de cobertura ni verificación automática. 500 requisitos/768 KiB de datos por proyecto sujetos a cuota global.
+- Siguiente: v0.27.1 — Capability Map.

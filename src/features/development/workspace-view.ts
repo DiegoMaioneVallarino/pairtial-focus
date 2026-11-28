@@ -2,7 +2,7 @@ import {isPendingDelivery,latestActiveDelivery,latestAppliedDelivery} from './ve
 import type { Workspace, Delivery } from './development.store';
 import { contextCount, isContextReady } from './context-setup';
 import { hasBaseline } from './workspace-policy';
-export const workspaceTabs = ['overview','versions','docs','files','tests','tasks','git'] as const;
+export const workspaceTabs = ['overview','versions','docs','requirements','files','tests','tasks','git'] as const;
 export type WorkspaceTab = typeof workspaceTabs[number];
 export function readWorkspaceTab(value: string | null): WorkspaceTab {
  return workspaceTabs.find(tab=>tab===value)??'overview';

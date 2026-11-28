@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.26.3. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.27.0. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -136,6 +136,10 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `RegressionTracker.tsx` / `regression-tracker.css`: pestaña Regresiones de `TestCenter.tsx`, selección de base/destino, indicadores, matriz paginada (8 columnas), filtros, inspector de resultados y descarga verificada de adjuntos referenciados mediante `evidence-manager.ts`. La comparación es histórica y no comprueba el disco. No se crean nuevas tablas ni estados persistidos.
 - `context-export.ts`: agrega `tests/regression-report.json` si existe una comparación predeterminada; mantiene los planes completos en `tests/test-records.json`. `tests/regression-tracker.cjs`: doce casos de dominio.
 
+## Requirements Registry (v0.27.0)
+- `requirements-registry.ts`: tipos de requisito y revisión, IDs, extracción de candidatos explícitos del documento guardado, importación selectiva, estados declarados, guardas de revisión, archivado y vínculos a entregas/archivos/pruebas. Preserva revisiones, sin deducir cobertura. Límite de 500 requisitos y 768 KiB por proyecto.
+- `RequirementsRegistry.tsx` / `requirements-registry.css`: sección Requisitos del workspace (`tab=requirements`), lista, filtros, editor, inspector de revisiones, sugerencias desde especificaciones y selección de referencias existentes. `development.store.ts`: campo opcional requirements, misma clave de persistencia. `context-export.ts`: archivo `requirements/registry.json` cuando hay registros; no cambia los documentos. `tests/requirements-registry.cjs`: once pruebas de dominio.
+
 ## Inventario de archivos entregados
 
 ```text
@@ -218,6 +222,7 @@ src/features/development/FileDiffStudio.tsx
 src/features/development/ImplementationRecovery.tsx
 src/features/development/LocalAgentPanel.tsx
 src/features/development/RegressionTracker.tsx
+src/features/development/RequirementsRegistry.tsx
 src/features/development/RestorePanel.tsx
 src/features/development/SnapshotPanel.tsx
 src/features/development/TestCenter.tsx
@@ -250,6 +255,8 @@ src/features/development/local-agent.ts
 src/features/development/path-mapping.ts
 src/features/development/regression-tracker.css
 src/features/development/regression-tracker.ts
+src/features/development/requirements-registry.css
+src/features/development/requirements-registry.ts
 src/features/development/restore-engine.css
 src/features/development/restore-engine.ts
 src/features/development/safe-apply.ts
@@ -413,6 +420,7 @@ tests/local-agent.mjs
 tests/path-mapping.cjs
 tests/pearl-smoke.cjs
 tests/regression-tracker.cjs
+tests/requirements-registry.cjs
 tests/restore-engine.cjs
 tests/safe-apply-plan.cjs
 tests/safe-apply.mjs
