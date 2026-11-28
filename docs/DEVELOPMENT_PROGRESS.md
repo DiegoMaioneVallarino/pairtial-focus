@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.24.3 — Version Graph
-Base de esta entrega: `pairtial-focus-v0.24.2-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.25.0 — Local Workspace Agent
+Base de esta entrega: `pairtial-focus-v0.24.3-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -36,7 +36,7 @@ Base de esta entrega: `pairtial-focus-v0.24.2-src.zip`. Se conservan los documen
 | III | 0.24.1 | Version History | Entregada; validación React e IndexedDB pendientes |
 | III | 0.24.2 | Restore Engine | Entregada en modo manual; escritura automática pendiente |
 | III | 0.24.3 | Version Graph | Entregada; integración real de navegador pendiente |
-| IV | 0.25.0 | Local Workspace Agent | Pendiente |
+| IV | 0.25.0 | Local Workspace Agent | Entregada en modo lectura; navegador/Windows pendientes |
 | IV | 0.25.1 | Safe Apply Engine | Pendiente |
 | IV | 0.25.2 | Conflict Resolver | Pendiente |
 | IV | 0.25.3 | Implementation Recovery | Pendiente |
@@ -155,3 +155,10 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Proyección de entregas Zustand, manifiestos y restauraciones IndexedDB; vínculos por identificadores explícitos de base, copia entrante, fuente histórica y respaldo. No se infieren relaciones cronológicas, ni ramas Git ni estados completos instalados. Registros legados o referencias ausentes se señalan; errores de consulta se distinguen de ausencia. No crea ramas experimentales, no modifica archivos ni metadatos persistidos.
 - Validación: 130 pruebas de dominio (120 anteriores + 10 grafo), 179 archivos TS/TSX, 49 CSS, 636 importaciones locales, integridad ZIP. El grafo se prueba con registros simulados; compilación Vite, tipado integral, React real, interacción, rendimiento con historiales grandes e IndexedDB real pendientes.
 - Siguiente: v0.25.0 — Local Workspace Agent. Fase III entregada en alcance actual; restauración física automática, persistencia durable y creación de ramas reales pendientes, RAR directo pendiente.
+
+## v0.25.0 — Local Workspace Agent
+- Servicio local Node.js en `agent/local-agent.mjs` sin dependencias, token de sesión, CLI de autorización de raíces, HTTP loopback autenticado, Host/origen restringidos. Listado y lectura de bytes con protecciones permanentes, validación de identidad y rutas, límites y rechazo de enlaces detectables. No escritura, comandos, SQLite ni almacenamiento durable de snapshots en agente.
+- Panel Pearl de conexión en Archivos y adaptador compatible con `DirectoryHandle` existente. IDs de agente persistidos como referencias, token solo en memoria. La raíz se confirma tras escaneo; alternativa original de navegador se conserva. Integración con explorador, diff, comprobación, snapshots y preparación de restauración manual. Cambio de proveedor explícito; no se infiere equivalencia de identidades históricas.
+- Pruebas: 130 anteriores + 11 nuevas de integración HTTP/cliente = 141. Node.js 22; servidor HTTP real, rutas y lectura de carpeta temporal, token, CORS, host, protección de archivos, enlaces, sustitución de raíz, métodos de escritura rechazados y adaptador que usa escaneo existente. Tipado estricto de cliente y vinculación comprobado. Revisión sintáctica de 181 TS/TSX, 50 CSS y 645 importaciones locales.
+- Pendientes: Chrome/Windows reales (incluidos junctions/reparse points), UI React, build Vite y tipos integrales por ausencia de package.json/tsconfig/dependencias en ZIP base; persistencia IndexedDB, concurrencia externa y rendimiento. No es sandbox frente a procesos locales hostiles, ni detector exhaustivo de secretos. RAR directo sigue pendiente.
+- Siguiente: v0.25.1 — Safe Apply Engine: planificación, respaldo previo, escritura autorizada y verificación posterior.

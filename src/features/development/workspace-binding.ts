@@ -1,3 +1,4 @@
+import {isAgentHandle,openAgentRoot,remoteRootId} from './local-agent';
 import {record,safePath,type FileRecord,type CaptureFile} from './archive';
 import {excludedPath,validateInventory,workspaceLimits} from './workspace-policy';
 // Structural interfaces keep the Chromium File System Access extensions isolated.
@@ -28,6 +29,6 @@ export async function scanDirectory(root:DirectoryHandle,rules:readonly string[]
 }
 function db():Promise<IDBDatabase>{return new Promise((resolve,reject)=>{const r=indexedDB.open('pairtial-workspace-handles',1);r.onupgradeneeded=()=>r.result.createObjectStore('roots');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(new Error('Almacenamiento de carpetas bloqueado.'));});}
 async function access<T>(mode:IDBTransactionMode,fn:(store:IDBObjectStore)=>IDBRequest<T>):Promise<T>{const d=await db();try{return await new Promise<T>((resolve,reject)=>{const tx=d.transaction('roots',mode);const r=fn(tx.objectStore('roots'));tx.oncomplete=()=>resolve(r.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error??new Error('Operación cancelada.'));});}finally{d.close();}}
-export const loadRoot=(id:string):Promise<DirectoryHandle|undefined>=>access('readonly',s=>s.get(id));
-export const saveRoot=(id:string,handle:DirectoryHandle)=>access('readwrite',s=>s.put(handle,id));
-export const forgetRoot=(id:string)=>access('readwrite',s=>s.delete(id));
+export const loadRoot=(id:string):Promise<DirectoryHandle|undefined>=>isAgentHandle(id)?Promise.resolve(openAgentRoot(id)):access('readonly',s=>s.get(id));
+export const saveRoot=async(id:string,handle:DirectoryHandle)=>{if(isAgentHandle(id)){if(remoteRootId(handle)!==id||!openAgentRoot(id))throw new Error('Reconecta la raíz autorizada del agente.');return;}if(remoteRootId(handle))throw new Error('Identificador de agente inválido.');await access('readwrite',s=>s.put(handle,id));};
+export const forgetRoot=async(id:string)=>{if(!isAgentHandle(id))await access('readwrite',s=>s.delete(id));};

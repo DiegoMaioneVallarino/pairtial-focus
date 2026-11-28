@@ -1,16 +1,16 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.24.3 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.25.0 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.24.3 |
+| ID | Requisito | Estado al cierre de v0.25.0 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Preparar tres documentos obligatorios: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
-| REQ-003 | Vincular y leer carpeta original con autorización, inventario y exclusiones | Vinculación autorizada de lectura (handle IndexedDB), inventario, exclusiones y explorador de lectura implementados; integración real de navegador pendiente |
+| REQ-003 | Vincular y leer carpeta original con autorización, inventario y exclusiones | Vinculación autorizada de lectura (handle IndexedDB), inventario, exclusiones y explorador de lectura implementados; agente HTTP local de lectura implementado; integración real de navegador/Windows pendiente |
 | REQ-004 | Importar entregas, normalizar rutas, comparar contenido y detectar conflictos | ZIP, archivos sueltos y carpetas con previsualización de destinos y cambios; mapeo global asistido por coincidencias de rutas; diff por líneas entre contenido local actual y entrega antes del registro; RAR directo, mapeo individual y comparación histórica pendientes |
 | REQ-005 | Versionar y restaurar contenidos de archivos y documentos sin perder historia | Revisiones de documentos y almacenamiento de snapshots implementados; exportación verificable y restauración manual planificada con respaldo, historial y comprobación; grafo de relaciones registradas implementado; persistencia real de navegador y restauración automática pendientes |
 | REQ-006 | Aplicar cambios autorizados con respaldo, verificación y recuperación | Pendiente; reemplazo manual existente |
@@ -25,7 +25,7 @@ Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto,
 - Para proyectos creados con Studio: estado inicial planificación, activación y nuevas entregas condicionadas a tres documentos presentes y revisión declarada. Un cambio de documento invalida su revisión; no borra entregas ni desactiva proyectos ya activos. Proyectos antiguos conservan su comportamiento.
 - Los documentos iniciales aceptan Markdown/TXT con límite de 256 KiB de contenido editable (entrada de hasta 4 MiB para permitir bloques generados); las plantillas con marcadores pendientes no se consideran completas. La revisión es humana, no valida la exactitud semántica.
 - No ejecutar código recibido ni reemplazar/eliminar archivos sin autorización explícita. Los archivos ausentes en entregas parciales se conservan por defecto.
-- No almacenar secretos ni binarios de snapshots en localStorage. Los bytes de snapshots se guardan en IndexedDB; almacenamiento durable fuera del navegador y agente local serán fases futuras.
+- No almacenar secretos ni binarios de snapshots en localStorage. Los bytes de snapshots se guardan en IndexedDB; el agente local v0.25.0 solo ofrece lectura; almacenamiento durable fuera del navegador sigue pendiente.
 - Las afirmaciones de una IA, la aplicación de archivos y las pruebas son eventos separados.
 
 ## Criterios de aceptación v0.22.0
@@ -105,3 +105,8 @@ El usuario puede preparar identidad, documentos y resumen, guardar un borrador o
 - Representar entregas, snapshots y restauraciones existentes con identidad estable por tipo e ID, fechas, estados declarados y relaciones explícitas. Bifurcaciones a partir de bases compartidas, sin inferir ascendencia histórica, ramas Git ni estado del código. Validar el vínculo de copia entrante y distinguir referencias ausentes de errores de consulta.
 - Canvas navegable con zoom acotado, desplazamiento por barras o arrastre derecho/central, selección, búsqueda y resaltado, inspector de relaciones y acceso a entrega. Permitir verificar y exportar copias a través del motor existente. No mutar historial ni carpeta física.
 - Mantener historial agrupado y compatibilidad con datos previos. No se crean ramas experimentales reales; su ejecución depende del agente, Git y restauración física.
+
+## Criterios de aceptación v0.25.0
+- Agente Node.js independiente, arranque con raíces absolutas autorizadas explícitamente en terminal, servicio solo loopback, token aleatorio por sesión, validación Host/origen y CORS restringido. Protocolo versionado de lectura; sin comandos ni escrituras. No persistir token.
+- Vinculación de raíz por ID estable, con confirmación del inventario. Reutilizar escaneo, hashes, exclusiones, lectura, capturas y verificación previa sin cambiar el formato de persistencia. Mantener selector de navegador como alternativa. Reconexión explícita tras recarga; no migrar automáticamente identidad de snapshots entre proveedores.
+- Proteger rutas en servidor, rechazar escapes, enlaces detectables y archivos especiales, limitar tamaños y lecturas, comprobar cambios durante lectura; no prometer aislamiento frente a procesos locales hostiles. Pruebas HTTP y adaptador Node; Chrome/Windows pendientes.

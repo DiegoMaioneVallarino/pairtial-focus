@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.24.3. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.25.0. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -94,9 +94,16 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `VersionGraph.tsx` / `version-graph.css`: canvas HTML/SVG con navegación, zoom, filtros de resaltado e inspector. Consulta IndexedDB mediante los motores existentes, conserva lista agrupada como alternativa en `DevelopmentPanel.tsx`. No introduce dependencias ni cambios de esquema.
 - `tests/version-graph.cjs`: pruebas de relaciones, estados, referencias faltantes, bifurcaciones, geometría y límites de zoom.
 
+## Local Workspace Agent (v0.25.0)
+- `agent/local-agent.mjs`: servicio HTTP de Node sin dependencias, solo 127.0.0.1, raíces autorizadas por CLI, token de sesión en memoria, protocolo GET v1, validación de rutas y lecturas. `agent/README.md`: arranque, reconexión y restricciones. El servicio se distribuye como módulo ES nativo `.mjs` para evitar configuración/compilación adicional.
+- `local-agent.ts`: cliente de protocolo y adaptador estructural `DirectoryHandle`. `workspace-binding.ts`: enruta identificadores `agent:<id>` hacia sesión activa, mantiene IndexedDB de handles de navegador para IDs previos. No guarda token ni handle remoto en IndexedDB. `WorkspaceBindingPanel.tsx` y `LocalAgentPanel.tsx`: conexión, autorización, selección y escaneo con confirmación. `DevelopmentPanel.tsx` evita reautorización por selector para raíces del agente.
+- El explorador, diff, capturas, restauración manual y verificación reutilizan la misma interfaz de lectura. Almacenamiento de snapshots permanece en navegador. No se modifica la carpeta original. `tests/local-agent.mjs`: integración HTTP y adaptador en Node.
+
 ## Inventario de archivos entregados
 
 ```text
+agent/README.md
+agent/local-agent.mjs
 src/app/App.css
 src/app/App.tsx
 src/components/layout/AppShell.css
@@ -157,6 +164,7 @@ src/features/development/ContextStudio.tsx
 src/features/development/DeliveryImporter.tsx
 src/features/development/DevelopmentPanel.tsx
 src/features/development/FileDiffStudio.tsx
+src/features/development/LocalAgentPanel.tsx
 src/features/development/RestorePanel.tsx
 src/features/development/SnapshotPanel.tsx
 src/features/development/VersionGraph.tsx
@@ -176,6 +184,8 @@ src/features/development/development.css
 src/features/development/development.store.ts
 src/features/development/file-diff.css
 src/features/development/file-diff.ts
+src/features/development/local-agent.css
+src/features/development/local-agent.ts
 src/features/development/path-mapping.ts
 src/features/development/restore-engine.css
 src/features/development/restore-engine.ts
@@ -327,6 +337,7 @@ src/styles/pearl-materials.css
 src/styles/tokens.css
 tests/delivery-import.cjs
 tests/file-diff.cjs
+tests/local-agent.mjs
 tests/path-mapping.cjs
 tests/pearl-smoke.cjs
 tests/restore-engine.cjs
