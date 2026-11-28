@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.26.0. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.26.1. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -120,10 +120,18 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `context-export.ts` y `ContextStudio.tsx`: exportación de catálogo, planes y resultados en `tests/test-records.json`; el manifiesto declara su presencia. Los datos antiguos no adquieren fechas ni criterios ficticios. `tests/test-center.cjs`: pruebas de dominio y exportación.
 - La persistencia se mantiene en localStorage por compatibilidad; no es durable ni elimina los límites globales. La ejecución automática, evidencia adjunta, comparación de regresiones y vínculo verificable a un estado físico de código se desarrollarán en versiones posteriores.
 
+## Command Runner (v0.26.1)
+- `agent/command-runner.mjs`: autorización externa de catálogo por raíz, revisión SHA-256 de definición, ejecución spawn sin shell, estado y salida acotada en memoria, cancelación y timeout. `agent/commands.example.json` es una plantilla Windows que se debe copiar fuera de las raíces y adaptar; no se lee automáticamente. `agent/local-agent.mjs` incorpora GET `/v1/commands`, POST `/v1/command/start` y `/v1/command/cancel` opcionales, con autenticación, CORS y exclusión mutua con aplicación/recuperación de la misma instancia.
+- `local-agent.ts`: catálogo y cliente de inicio/inspección/cancelación. `CommandRunner.tsx` y `command-runner.css`: interfaz en pruebas de comando, confirmación, polling, terminal, historial reciente y registro automático si se conserva asociación. El escaneo previo compara referencia y archivos entregados (o snapshot resuelto); el posterior compara inventario admitido y marca revisión requerida si difiere o no se pudo comprobar.
+- `command-runner.ts` y `test-center.ts`: guardas de última entrega aplicada, estado pendiente en resultados inciertos, metadatos de ejecución en intentos con procedencia `agent`, extracto opt-in y compatibilidad con intentos manuales. `context-export.ts` conserva exportación existente de registros.
+- `tests/command-runner.mjs` prueba HTTP real, comandos autorizados, stdout/stderr, salida, timeout, cancelación y bloqueos; `tests/command-result.cjs` prueba clasificación, procedencia y elegibilidad. Sin persistencia de procesos o logs crudos, sin aislamiento de código ni garantía de cancelación de descendientes en Windows.
+
 ## Inventario de archivos entregados
 
 ```text
 agent/README.md
+agent/command-runner.mjs
+agent/commands.example.json
 agent/implementation-recovery.mjs
 agent/local-agent.mjs
 agent/safe-apply.mjs
@@ -190,6 +198,7 @@ src/features/dashboard/components/ProjectsOverview.tsx
 src/features/dashboard/components/TodaySchedule.tsx
 src/features/dashboard/components/UpcomingReminders.tsx
 src/features/dashboard/data/dashboard.data.ts
+src/features/development/CommandRunner.tsx
 src/features/development/ConflictResolver.tsx
 src/features/development/ContextStudio.tsx
 src/features/development/DeliveryImporter.tsx
@@ -206,6 +215,8 @@ src/features/development/WorkspaceBindingPanel.tsx
 src/features/development/WorkspaceExplorer.tsx
 src/features/development/WorkspaceOverview.tsx
 src/features/development/archive.ts
+src/features/development/command-runner.css
+src/features/development/command-runner.ts
 src/features/development/conflict-resolver.css
 src/features/development/conflict-resolver.ts
 src/features/development/context-export.ts
@@ -374,6 +385,8 @@ src/styles/pearl-compact.css
 src/styles/pearl-focus.css
 src/styles/pearl-materials.css
 src/styles/tokens.css
+tests/command-result.cjs
+tests/command-runner.mjs
 tests/conflict-resolver.cjs
 tests/delivery-import.cjs
 tests/file-diff.cjs

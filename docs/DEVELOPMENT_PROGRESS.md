@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.26.0 — Test Center
-Base de esta entrega: `pairtial-focus-v0.25.3-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.26.1 — Command Runner
+Base de esta entrega: `pairtial-focus-v0.26.0-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -41,7 +41,7 @@ Base de esta entrega: `pairtial-focus-v0.25.3-src.zip`. Se conservan los documen
 | IV | 0.25.2 | Conflict Resolver | Entregada; validación de navegador pendiente |
 | IV | 0.25.3 | Implementation Recovery | Entregada; rollback de transacciones interrumpidas con propietario verificable, revisión manual de locks antiguos o recuperación interrumpida |
 | V | 0.26.0 | Test Center | Entregada; catálogo y resultados manuales, ejecución automática pendiente |
-| V | 0.26.1 | Command Runner | Pendiente |
+| V | 0.26.1 | Command Runner | Entregada; ejecución autorizada y registro, Windows/React pendientes |
 | V | 0.26.2 | Evidence Manager | Pendiente |
 | V | 0.26.3 | Regression Tracker | Pendiente |
 | VI | 0.27.0 | Requirements Registry | Pendiente |
@@ -193,3 +193,11 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Exportación de contexto incorpora `tests/test-records.json` y el manifiesto identifica su presencia. Persistencia compatible con el store existente, máximo 40 definiciones, 200 intentos por entrega, 4096 bytes de evidencia y 512 KiB de catálogo/planes por proyecto; sin poda automática. La cuota global puede ser menor. No se conservan borradores sin guardar ni adjuntos binarios.
 - Pruebas ejecutadas: 182 anteriores + 11 nuevas = 193/193, con Node.js 22/Linux. Las nuevas cubren aislamiento, revisión, archivado, planes históricos, intentos sucesivos, guardas, migración legada, validación, límites y exportación. Sintaxis de 187 TS/TSX, 53 CSS y 680 importaciones locales comprobadas. Se conserva la suite HTTP de aplicación y recuperación. No se ejecutó compilación Vite, tipado integral, React real, Chrome/Windows ni persistencia real IndexedDB/localStorage. ZIP base no contiene configuración y dependencias completas. RAR directo, ramas reales y restauración física histórica automática siguen pendientes.
 - Siguiente: v0.26.1 — Command Runner. Ejecución autorizada de comandos predefinidos mediante el agente local, captura de resultados y códigos de salida, sin ejecutar comandos recibidos de una IA automáticamente.
+
+
+## v0.26.1 — Command Runner
+- Agente opcional con `--command-config` externo a raíces, catálogo por raíz, ejecución spawn con argumentos fijos, autorización explícita, revisión de comando, consulta y cancelación. Un comando activo, hasta 40 ejecuciones recientes en memoria y 32 KiB de salida por ejecución; timeout hasta 120 s. Bloqueo mutuo con aplicación/recuperación de la misma instancia y lock persistente de la raíz. Plantilla Windows en `agent/commands.example.json`; verificar ruta npm-cli.js y scripts disponibles antes de usar.
+- Test Center: selección de comandos autorizados para pruebas de tipo comando, terminal y actualización por polling, duración, código de salida, cancelación y registro automático de procedencia y metadatos. Inventario admitido previo/posterior comprobado; si cambia, resultado pendiente y revisión del inventario requerida. La salida completa queda en memoria; extracto optativo de hasta 2000 bytes en historial y contexto. Si se modifica el workspace mientras corre el comando, se rechaza asociación automática. No se vinculan ejecuciones recuperadas tras desconexión/recarga automáticamente.
+- Seguridad: ejecutar scripts otorga permisos del usuario, no es sandbox, puede ejecutar código de la entrega, usar red, leer secretos o modificar rutas externas. Revisar código antes de autorizar. Windows cancela hijo directo, no garantiza árbol completo; POSIX intenta terminar grupo. No coordina otros agentes o procesos; escaneos no atómicos y excluyen rutas protegidas. No sustituye pruebas funcionales.
+- Pruebas ejecutadas: 193 anteriores + 10 nuevas HTTP + 5 nuevas de dominio = 208/208 (Node 22/Linux); comprobación de configuración, autenticación, argv fijo, cwd, stdout/stderr, código de salida, cancelación, timeout, límite de salida y bloqueo, elegibilidad, procedencia y extracto opcional. Sintaxis 189 TS/TSX, 54 CSS, 692 importaciones locales y sintaxis Node comprobadas. No se ejecutó build Vite, tipado integral, React real, Windows/Chrome ni IndexedDB real; ZIP base sin configuración/dependencias completas. RAR directo, ramas reales, restauración física histórica automática y recuperación interrumpida siguen pendientes.
+- Siguiente: v0.26.2 — Evidence Manager (capturas, logs, adjuntos y referencias a resultados).

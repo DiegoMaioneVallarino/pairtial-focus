@@ -1,0 +1,18 @@
+[
+  {
+    "root": "C:\\Users\\diext\\pairtial-focus",
+    "id": "build",
+    "label": "Compilación (npm run build)",
+    "executable": "node",
+    "args": ["C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js", "run", "build"],
+    "timeoutMs": 120000
+  },
+  {
+    "root": "C:\\Users\\diext\\pairtial-focus",
+    "id": "typecheck",
+    "label": "Tipado (npm run typecheck)",
+    "executable": "node",
+    "args": ["C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js", "run", "typecheck"],
+    "timeoutMs": 120000
+  }
+]
