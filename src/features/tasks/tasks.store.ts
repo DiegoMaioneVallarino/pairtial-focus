@@ -15,6 +15,7 @@ interface TasksState {
   tasks: Task[];
 
   addTask: (input: CreateTaskInput) => void;
+  setDueDate: (id: string, date: string | null) => void;
 
   updateStatus: (
     id: string,
@@ -62,6 +63,7 @@ export const useTasksStore = create<TasksState>()(
           ],
         })),
 
+      setDueDate: (id, date) => set(state => ({ tasks: state.tasks.map(t => t.id === id ? {...t, dueDate: date} : t) })),
       // Cambiar estado de tarea
       updateStatus: (id, status) =>
         set((state) => ({

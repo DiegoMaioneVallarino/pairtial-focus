@@ -1,0 +1,147 @@
+/* v0.21.8 — adaptive Pearl workspace. Interaction surfaces are not text selections. */
+body{-webkit-user-select:none;user-select:none;}
+body :is(input,textarea,[contenteditable=true],[contenteditable=plaintext-only],pre,code,.pf-dev-files){-webkit-user-select:text;user-select:text;}
+/* Keep compact minimum sizes for short windows, expand proportionally on taller screens. */
+.pf-home .sf-main{display:flex;flex-direction:column;min-height:100dvh;box-sizing:border-box;padding-bottom:clamp(12px,1.8vh,24px);}
+.pf-home .sf-page{flex:1;display:flex;flex-direction:column;min-height:0;}
+.pf-home .pf-dashboard-final{flex:1;display:flex;flex-direction:column;}
+.pf-home .pf-dashboard-final .pf-dashboard-layout{flex:1;min-height:0;}
+@media(min-width:1251px){
+ .pf-home .pf-dashboard-final .pf-dashboard-layout{grid-template-rows:minmax(225px,1.55fr) minmax(154px,1fr) minmax(130px,.85fr);}
+ .pf-home .pf-dashboard-final .pf-side{grid-template-rows:minmax(126px,.85fr) minmax(115px,.75fr) minmax(145px,1fr);align-content:stretch;}
+ .pf-home .pf-focus .sf-card{display:flex;flex-direction:column;justify-content:space-between;}
+ .pf-home .pf-focus-visual{flex:1;width:100%;min-height:0;}
+ .pf-home .pf-dial{width:min(100%,clamp(145px,21.7vh,228px));}
+ .pf-home .pf-transport .pt-pearl-round{width:clamp(34px,4.3vh,44px);height:clamp(34px,4.3vh,44px);}
+ .pf-home .pf-chart{display:flex;flex-direction:column;}
+ .pf-home .pf-chart .pf-bars{flex:1;min-height:65px;max-height:160px;}
+ .pf-home .pf-distribution{flex:1;align-content:center;}
+ .pf-home .pf-distribution .pf-ring{width:clamp(84px,13vh,138px);height:clamp(84px,13vh,138px);}
+}
+.pf-home .pf-panel-heading h3,.pf-home .pf-chart h3{font-size:clamp(13px,1vw,16px);line-height:1.3;}
+.pf-home .pf-panel-heading p,.pf-home .pf-metric span,.pf-home .pf-metric small{font-size:clamp(11px,.79vw,13px);}
+.pf-home .pf-project-mini strong,.pf-home .pf-feed-row strong,.pf-home .pf-reminder-row strong,.pf-home .pf-task-panel .pf-check-row{font-size:clamp(12px,.9vw,15px);line-height:1.25;}
+.pf-home .pf-project-mini small,.pf-home .pf-feed-row small,.pf-home .pf-reminder-row small,.pf-home .pf-feed-row time,.pf-home .pf-distribution p,.pf-home .pf-bars small,.pf-home .pf-focus-caption{font-size:clamp(10px,.76vw,12px);line-height:1.3;}
+.pf-home .pf-project-mini,.pf-home .pf-feed-row,.pf-home .pf-reminder-row{padding:clamp(5px,.8vh,10px) 0;}
+.pf-home .pf-task-panel .pf-check-row{padding:clamp(4px,.7vh,9px) 5px;min-height:26px;}
+.pf-home .pf-project-mini .pf-mini-icon{width:34px;height:34px;}
+.pf-home .pf-streak-days{margin-top:9px;}
+.pf-home .pf-streak-days span{width:clamp(21px,2.8vh,28px);height:clamp(21px,2.8vh,28px);}
+.pf-home .pf-streak-days span svg{width:15px;height:15px;}
+.pf-home .pf-streak-days small{font-size:12px;}
+.pf-home .pf-streak>p{font-size:12px;}
+.pf-home .pf-streak-days:before{inset:-13px -14px -15px;}
+.pf-home .pf-commit-card .pt-pearl-commit-mosaic{max-width:clamp(150px,25vh,238px);}
+.pf-home .pf-commit-card .pt-pearl-commit-legend{font-size:11px;}
+/* The actual route is a wider world, not a clipped slice of the stages. */
+.pf-home .pf-journey-card.pf-journey-navigable{display:flex;flex-direction:column;overflow:hidden;padding-bottom:7px!important;}
+.pf-journey-controls{display:flex;align-items:center;gap:4px;flex-shrink:0;}
+.pf-journey-controls button,.pf-month-controls button{display:grid;place-items:center;min-width:27px;min-height:27px;border-radius:9px;color:#8055bb;background:linear-gradient(145deg,#fff,#eee7fa);border:1px solid #fff;box-shadow:0 2px 5px #967bb719;cursor:pointer;}
+.pf-journey-viewport{position:relative;flex:1;min-height:145px;overflow-x:auto;overflow-y:hidden;border-radius:11px;scrollbar-width:thin;scrollbar-color:#d2bbef transparent;overscroll-behavior-x:contain;}
+.pf-journey-viewport.panning,.pf-journey-viewport.panning *{cursor:grabbing!important;}
+.pf-journey-world{height:100%;min-height:145px;position:relative;isolation:isolate;}
+.pf-journey-world>.pf-art{z-index:-1;opacity:.85;mask-image:linear-gradient(transparent,#000 22%);}
+.pf-home .pf-journey-world .pf-journey-map,.pf-journey-world .pf-journey-map{height:100%;min-height:145px;margin:0;position:absolute;inset:0;}
+.pf-journey-world .pf-journey-node>.pf-journey-label{font-size:11px;max-width:125px;top:38px;bottom:auto;}
+.pf-journey-world .pf-journey-node.available>.pf-journey-label{top:auto;bottom:40px;}
+.pf-journey-footer{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:#79668e;padding:4px 1px 0;}
+/* Quick delivery: reuse the existing project version workspace. */
+.pf-quick-delivery{position:relative;z-index:8;margin:8px 0 14px;}
+.pf-quick-delivery summary{display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;list-style:none;color:white;border-radius:13px;padding:11px 8px;font-size:12px;font-weight:750;background:radial-gradient(ellipse at 25% 0,#fff7,transparent 66%),linear-gradient(145deg,#ffb64c,#ff791b 60%,#f45b13);border:1px solid #ffc18a;box-shadow:0 0 0 2px #fff9,0 0 0 3px #ffbc8266,inset 0 1px 2px #fff8,0 4px 10px #e98a3b39;}
+.pf-quick-delivery summary::-webkit-details-marker{display:none;}
+.pf-quick-projects{position:absolute;left:0;top:calc(100% + 7px);width:max(100%,220px);max-height:300px;overflow:auto;border:1px solid white;border-radius:12px;background:#fffcf9;box-shadow:0 10px 30px #71508a33;padding:10px;display:grid;gap:5px;}
+.pf-quick-projects strong{font-size:12px;color:#70627f;padding:4px;}
+.pf-quick-projects a{display:flex;align-items:center;gap:8px;padding:8px;color:#513f73;border-radius:8px;font-size:13px;text-decoration:none;}
+.pf-quick-projects a:hover{background:#f1e6ff;}
+/* Agenda: a compact week toolbar, deeper optical list cards, month and project radials. */
+.pf-calendar-final{display:flex;flex-direction:column;gap:12px;}
+.pf-pearl .pf-calendar-final .sf-calendar-page-header{display:grid;grid-template-columns:minmax(195px,auto) minmax(240px,1fr) auto;align-items:center;gap:16px;margin-bottom:0;}
+.pf-calendar-final .sf-calendar-page-header h2{font-size:clamp(24px,2.2vw,35px);}
+.pf-agenda-timeline{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;align-items:center;padding:8px 12px;background:linear-gradient(135deg,#ffffffb8,#f2e9ff92);border-radius:16px;border:1px solid #fff;box-shadow:inset 0 0 0 1px #dfd1ee50,0 3px 12px #8a6ca810;}
+.pf-timeline-line{position:absolute;left:8%;right:8%;height:3px;top:49%;border-radius:4px;background:linear-gradient(90deg,#ffd3a7,#dfb4ff,#a879f4);}
+.pf-agenda-timeline button{position:relative;display:grid;justify-items:center;gap:3px;min-width:0;background:none;border:0;color:#625376;font:inherit;cursor:pointer;}
+.pf-agenda-timeline small{font-size:10px;}
+.pf-timeline-dot{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;font-weight:650;font-size:12px;border:1px solid #fff;background:linear-gradient(145deg,#fff,#eee6f9);box-shadow:0 0 0 1px #e1d5f1,0 3px 6px #9576b322;}
+.pf-agenda-timeline button[aria-pressed=true] .pf-timeline-dot{color:white;background:linear-gradient(145deg,#ffba68,#ff751e);box-shadow:0 0 0 2px #fff,0 0 0 3px #ffbc78,0 3px 8px #ff8f4b55;}
+.pf-timeline-indicators{display:flex;height:5px;gap:3px;}
+.pf-calendar-final i.planned,.pf-calendar-final i.session,.pf-calendar-final i.commit{display:inline-block;width:6px;height:6px;border-radius:50%;background:#9d63ee;}
+.pf-calendar-final i.session{background:#5d9cf5;}.pf-calendar-final i.commit{background:#ff8b37;}
+.pf-pearl .pf-calendar-final .pf-week-metrics{margin:0;gap:12px;}
+.pf-pearl .pf-calendar-final .sf-calendar-layout{gap:14px;align-items:stretch;}
+.pf-pearl .pf-calendar-final .sf-calendar-main,.pf-pearl .pf-calendar-final .sf-calendar-sidebar,.pf-agenda-month,.pf-agenda-project-progress{padding:15px;}
+.pf-pearl .pf-calendar-final .sf-calendar-day{min-height:clamp(235px,31vh,360px);padding:6px;background:radial-gradient(ellipse at 20% 0,#fff,transparent 70%),linear-gradient(150deg,#fff9,#f4edff8c 75%,#f9f6ff);border:1px solid #e5dcef;box-shadow:inset 0 0 0 1px #fff9;}
+.pf-pearl .pf-calendar-final .sf-calendar-day.today{background:radial-gradient(ellipse at 15% 0,#fff,transparent 65%),linear-gradient(145deg,#fff7f0,#ffe7d6 85%,#fff7f2);border-color:#ffc39a;}
+.pf-pearl .pf-calendar-final .sf-calendar-day-heading strong{font-size:16px;}
+.pf-pearl .pf-calendar-final .sf-calendar-day-heading span{font-size:12px;}
+.pf-calendar-final .pf-day-task,.pf-pearl .pf-calendar-final .sf-calendar-event{padding:8px 6px;margin:3px 0;border:1px solid #fff;background:radial-gradient(ellipse at 0 0,#fff,transparent 80%),linear-gradient(135deg,#f9f3ff,#e6d4fb);box-shadow:inset 0 0 0 1px #e1d0f457,0 2px 6px #9272b41a;border-radius:9px;font-size:12px;}
+.pf-calendar-final .pf-day-task:has(input:checked){background:radial-gradient(ellipse at 5% 0,#fff,transparent 80%),linear-gradient(145deg,#f1fbf6,#e0f2e9);}
+.pf-pearl .pf-calendar-final .sf-calendar-event.project{background:radial-gradient(ellipse at 5% 0,#fff8,transparent 75%),linear-gradient(145deg,#fff2e4,#ffd6b3);}
+.pf-pearl .pf-calendar-final .sf-calendar-event.learning{background:radial-gradient(ellipse at 5% 0,#fff9,transparent 75%),linear-gradient(145deg,#edf6ff,#ccdefd);}
+.pf-calendar-final .pf-week-tasks{display:flex;flex-direction:column;gap:7px;min-height:0;margin:13px 0;}
+.pf-calendar-final .pf-week-task-row{padding:0 8px;border:1px solid #fff;border-radius:12px;background:radial-gradient(ellipse at 12% 0,#fff,transparent 70%),linear-gradient(130deg,#f8f3ff,#ece1f9);box-shadow:inset 0 0 0 1px #e5d9f27a,0 2px 6px #9272b414;}
+.pf-calendar-final .pf-week-task-row:has(input:checked){background:linear-gradient(130deg,#fff,#e9f4ef);}
+.pf-calendar-final .pf-week-task-row label{font-size:13px;padding:9px 0;gap:9px;}
+.pf-calendar-final .pf-week-task-row select{font-size:12px;background:#ffffffb0;border-color:#dfd1ef;}
+.pf-calendar-final :is(.pf-day-task,.pf-week-task-row) input[type=checkbox]{appearance:none;width:17px;height:17px;margin:0;display:grid;place-items:center;border:1px solid #c3b6d6;border-radius:5px;background:linear-gradient(145deg,#fff,#e6dff0);box-shadow:inset 0 1px 2px white;cursor:pointer;}
+.pf-calendar-final :is(.pf-day-task,.pf-week-task-row) input[type=checkbox]:checked{background:linear-gradient(145deg,#5fd4a8,#10a374);border-color:#15ae7e;}
+.pf-calendar-final :is(.pf-day-task,.pf-week-task-row) input[type=checkbox]:checked:after{content:'';width:8px;height:5px;border-left:2px solid white;border-bottom:2px solid white;transform:rotate(-45deg) translateY(-1px);}
+.pf-agenda-month .pf-panel-heading h3 span{text-transform:capitalize;}
+.pf-month-controls{display:flex;align-items:center;gap:5px;}
+.pf-month-controls button{font-size:12px;padding:3px 8px;}
+.pf-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;}
+.pf-month-weekday{font-size:11px;text-align:center;color:#7a6b91;padding:4px;}
+.pf-month-grid button{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px 9px;min-height:30px;border:1px solid #fff;border-radius:8px;color:#302444;background:linear-gradient(145deg,#fff,#f2ebfa);box-shadow:inset 0 0 0 1px #e6ddf2;cursor:pointer;}
+.pf-month-grid button.outside{opacity:.48;}
+.pf-month-grid button.today{color:#e56718;}
+.pf-month-grid button[aria-pressed=true]{background:linear-gradient(145deg,#ffcc96,#ff933d);color:#fff;box-shadow:inset 0 0 0 1px #ffbf80,0 2px 5px #ff89364d;}
+.pf-month-grid button>span,.pf-month-legend,.pf-month-legend>span{display:flex;align-items:center;gap:4px;}
+.pf-month-legend{margin-top:8px;gap:13px;color:#79698c;font-size:11px;}
+.pf-agenda-project-progress .pf-panel-heading a{font-size:12px;color:#873cff;text-decoration:none;}
+.pf-project-radials{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:9px;max-height:230px;overflow:auto;}
+.pf-radial-project{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 5px;border:1px solid white;border-radius:13px;text-decoration:none;color:#26203d;background:radial-gradient(ellipse at 50% 0,#fff,transparent 70%),linear-gradient(145deg,#fff9,color-mix(in srgb,var(--radial-color) 11%,white));box-shadow:inset 0 0 0 1px #e6ddf2,0 3px 8px #9c84b214;min-width:0;}
+.pf-radial-project>svg{width:min(100%,83px);height:auto;}.pf-radial-project strong{font-size:12px;display:flex;align-items:center;gap:4px;max-width:100%;overflow-wrap:anywhere;}.pf-radial-project strong svg{color:var(--radial-color);}.pf-radial-project small{font-size:11px;color:#77678c;}
+.pf-agenda-project-progress .pf-calendar-hint{display:block;margin-top:8px;}
+@media(max-width:1250px){.pf-pearl .pf-calendar-final .sf-calendar-page-header{grid-template-columns:1fr auto;}.pf-agenda-timeline{grid-column:1/-1;grid-row:2;}.pf-home .pf-dashboard-final .pf-dashboard-layout{flex:none;}}
+@media(max-width:900px){.pf-quick-delivery summary span{display:none;}.pf-quick-delivery summary{padding:10px 4px;}.pf-calendar-final .sf-calendar-page-header h2{font-size:24px;}.pf-month-grid button{padding:4px;}.pf-month-grid button>span{gap:2px;}.pf-month-grid button i{width:4px!important;height:4px!important;}}
+@media(max-width:590px){.pf-pearl .pf-calendar-final .sf-calendar-page-header{grid-template-columns:1fr;}.pf-agenda-timeline{grid-row:auto;min-width:0;padding:5px;}.pf-timeline-dot{width:23px;height:23px;}.pf-agenda-timeline small{font-size:9px;}.pf-home .pf-journey-footer{font-size:10px;}.pf-journey-controls{gap:2px;}}
+@media(min-width:1251px) and (max-height:740px){.pf-home .pf-dashboard-final .pf-dashboard-layout{grid-template-rows:minmax(212px,1.55fr) minmax(148px,1fr) minmax(119px,.85fr);}.pf-home .pf-dashboard-final .pf-side{grid-template-rows:auto auto minmax(125px,1fr);}.pf-home .pf-dial{width:clamp(115px,17vh,150px);}.pf-home .pf-transport .pt-pearl-round{width:32px;height:32px;}.pf-home .pf-commit-card .pt-pearl-commit-mosaic{max-width:145px;}}
+@media(min-width:1251px){
+ .pf-home .sf-main{height:100dvh;min-height:100dvh;overflow-y:auto;}
+ .pf-home .pf-header,.pf-home .pf-metrics{flex:none;}
+ .pf-home .sf-page,.pf-home .pf-dashboard-final{min-height:0;}
+ .pf-home .pf-dashboard-final .pf-dashboard-layout{grid-template-rows:minmax(235px,1.55fr) minmax(150px,1fr) minmax(126px,.85fr);}
+ .pf-home .pf-side{min-height:0;}
+ .pf-home .pf-side>.sf-card{min-height:0;}
+ .pf-home .pf-commit-card .pt-pearl-commit-mosaic{max-width:clamp(145px,22vh,215px);}
+ .pf-home .pf-chart .pf-bars{min-height:50px;}
+ .pf-home .pf-project-mini,.pf-home .pf-feed-row,.pf-home .pf-reminder-row{padding:clamp(4px,.6vh,8px) 0;}
+ .pf-home .pf-task-panel .pf-check-row{padding:clamp(3px,.4vh,6px) 5px;min-height:24px;}
+ .pf-home .pf-streak-days{margin-top:5px;}
+ .pf-home .pf-journey-viewport{min-height:125px;}
+ .pf-home .pf-journey-world,.pf-home .pf-journey-world .pf-journey-map{min-height:125px;}
+}
+@media(min-width:1251px) and (max-height:850px){
+ .pf-home .pf-dashboard-final .pf-dashboard-layout{grid-template-rows:minmax(214px,1.55fr) minmax(144px,1fr) minmax(115px,.85fr);}
+ .pf-home .pf-dashboard-final .pf-side{grid-template-rows:auto auto minmax(124px,1fr);}
+ .pf-home .pf-dial{width:clamp(120px,18.2vh,160px);}
+ .pf-home .pf-streak-days span{width:21px;height:21px;}
+ .pf-home .pf-commit-card .pt-pearl-commit-mosaic{max-width:clamp(124px,19vh,160px);}
+ .pf-home .pf-distribution .pf-ring{width:clamp(74px,10.5vh,90px);height:clamp(74px,10.5vh,90px);}
+}
+@media(min-width:1251px) and (max-height:700px){
+ .pf-home .pf-dashboard-final .pf-dashboard-layout{grid-template-rows:minmax(198px,1.55fr) minmax(134px,1fr) minmax(105px,.85fr);}
+ .pf-home .pf-dashboard-final .pf-side{grid-template-rows:auto auto minmax(110px,1fr);}
+ .pf-home .pf-panel-heading h3,.pf-home .pf-chart h3{font-size:13px;}
+ .pf-home .pf-dial{width:116px;}
+ .pf-home .pf-commit-card .pt-pearl-commit-mosaic{max-width:125px;}
+ .pf-home .pf-streak-days span{width:19px;height:19px;}
+ .pf-home .pf-journey-viewport,.pf-home .pf-journey-world,.pf-home .pf-journey-world .pf-journey-map{min-height:112px;}
+}
+
+.pf-pearl .sf-sidebar{overflow:visible;}
+.pf-quick-projects{width:max(100%,200px);z-index:20;}
+
+.pf-pearl .pf-calendar-final .sf-calendar-day.pf-selected-date:not(.today){border-color:#b795f1;box-shadow:inset 0 0 0 1px #c9acf8,0 0 0 2px #ffffff85;}
+.pf-calendar-final .pf-day-task:has(input:checked) span{color:#618176;}
+/* Let dense content scroll inside its card on very short viewports rather than overlap adjacent rows. */
+@media(min-width:1251px){.pf-home :is(.pf-project-summary,.pf-activity,.pf-task-panel,.pf-reminders,.pf-commit-card){overflow:auto;scrollbar-width:thin;scrollbar-color:#d9c9ec transparent;}.pf-home .pf-focus-panel:has(.pf-focus-config){overflow:auto;}}

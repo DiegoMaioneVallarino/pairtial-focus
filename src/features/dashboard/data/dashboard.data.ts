@@ -104,7 +104,7 @@ export const todayActivities = [
 export const dashboardProjects = [
   {
     id: 1,
-    name: "Silvana Focus",
+    name: "Pairtial Focus",
     description: "Plataforma de productividad",
     progress: 25,
   },

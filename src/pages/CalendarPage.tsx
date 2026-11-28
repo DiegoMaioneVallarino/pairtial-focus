@@ -1,115 +1,12 @@
-
-import { useEffect, useState } from "react";
-
-import {
-  ChevronLeft,
-  ChevronRight,
-  CalendarDays,
-} from "lucide-react";
-
-import { CalendarWeek } from "../features/calendar/components/CalendarWeek";
-import { EventForm } from "../features/calendar/components/EventForm";
-
-import { useCalendarStore } from "../features/calendar/calendar.store";
-
-import {
-  reconcileCalendarEvents,
-} from "../features/planner/planner.calendar";
-
-import {
-  addDays,
-  toLocalDateKey,
-  fromLocalDateKey,
-} from "../features/calendar/calendar.utils";
-
-import "./CalendarPage.css";
-
-export function CalendarPage() {
-  const [selectedWeek, setSelectedWeek] = useState(
-    toLocalDateKey(new Date())
-  );
-
-  const events = useCalendarStore(
-    (state) => state.events
-  );
-
-  useEffect(() => {
-    reconcileCalendarEvents(events);
-  }, [events]);
-
-  function changeWeek(days: number) {
-    setSelectedWeek((current) => addDays(current, days));
-  }
-
-  return (
-    <div className="sf-calendar-page">
-      <div className="sf-calendar-page-header">
-        <div>
-          <h2>Mi calendario</h2>
-
-          <p className="sf-muted">
-            Planifica tu tiempo y organiza tus actividades.
-          </p>
-        </div>
-
-        <div className="sf-calendar-navigation">
-          <button
-            onClick={() => changeWeek(-7)}
-          >
-            <ChevronLeft size={18} />
-          </button>
-
-          <button
-            onClick={() =>
-              setSelectedWeek(
-                toLocalDateKey(new Date())
-              )
-            }
-          >
-            Hoy
-          </button>
-
-          <button
-            onClick={() => changeWeek(7)}
-          >
-            <ChevronRight size={18} />
-          </button>
-        </div>
-      </div>
-
-      <div className="sf-calendar-layout">
-        <section className="sf-card sf-calendar-main">
-          <div className="sf-calendar-title">
-            <CalendarDays
-              size={20}
-              color="#ff5a12"
-            />
-
-            <h3>
-              Semana del{" "}
-              {fromLocalDateKey(
-                selectedWeek
-              ).toLocaleDateString(
-                "es-MX",
-                {
-                  day: "numeric",
-                  month: "long",
-                }
-              )}
-            </h3>
-          </div>
-
-          <CalendarWeek
-            weekStart={fromLocalDateKey(
-              selectedWeek
-            )}
-          />
-        </section>
-
-        <aside className="sf-card sf-calendar-sidebar">
-          <EventForm />
-        </aside>
-      </div>
-    </div>
-  );
-}
+import { AgendaTimeline,AgendaMonth,AgendaProjectProgress } from '../features/calendar/components/AgendaInsights';
+import { useEffect,useState } from 'react';
+import { ChevronLeft,ChevronRight,CalendarDays,Plus,CheckSquare,Clock3,Target,GripVertical,X } from 'lucide-react';
+import { CalendarWeek } from '../features/calendar/components/CalendarWeek';
+import { EventForm } from '../features/calendar/components/EventForm';
+import { useCalendarStore } from '../features/calendar/calendar.store';
+import { reconcileCalendarEvents } from '../features/planner/planner.calendar';
+import { addDays,getWeekDates,toLocalDateKey,fromLocalDateKey } from '../features/calendar/calendar.utils';
+import { useTasksStore } from '../features/tasks/tasks.store';
+import './CalendarPage.css';
+export function CalendarPage(){const [selected,setSelected]=useState(toLocalDateKey(new Date()));const [dayOnly,setDayOnly]=useState(false);const [eventDate,setEventDate]=useState<string|null>(null);const [showTask,setShowTask]=useState(false);const [title,setTitle]=useState('');const events=useCalendarStore(s=>s.events);const tasks=useTasksStore(s=>s.tasks);const add=useTasksStore(s=>s.addTask);const update=useTasksStore(s=>s.updateStatus);const setDate=useTasksStore(s=>s.setDueDate);useEffect(()=>{reconcileCalendarEvents(events)},[events]);const dates=getWeekDates(fromLocalDateKey(selected));const weekly=tasks.filter(t=>t.dueDate&&dates.includes(t.dueDate));const unscheduled=tasks.filter(t=>!t.dueDate&&t.status!=='completed');const done=weekly.filter(t=>t.status==='completed').length;const scheduled=events.filter(e=>dates.includes(e.date));const metrics=[{label:'Tareas de la semana',value:`${done}/${weekly.length}`,Icon:CheckSquare},{label:'Enfoques programados',value:scheduled.filter(e=>e.category==='project').length,Icon:Target},{label:'Compromisos',value:scheduled.length,Icon:CalendarDays},{label:'Carga programada',value:`${Math.round(scheduled.reduce((a,e)=>a+e.durationMinutes,0)/6)/10} h`,Icon:Clock3}];const format=(d:string)=>fromLocalDateKey(d).toLocaleDateString('es-MX',{day:'numeric',month:'short'});const change=(n:number)=>setSelected(s=>addDays(s,n*(dayOnly?1:7)));
+return <div className="sf-calendar-page pf-calendar-final"><header className="sf-calendar-page-header"><div><h2>Agenda <em>semanal</em></h2><p className="sf-muted">Organiza tus tareas y visualiza tus compromisos de la semana.</p></div><AgendaTimeline selected={selected} onSelect={setSelected}/><div className="sf-calendar-navigation"><button aria-label="Anterior" onClick={()=>change(-1)}><ChevronLeft size={18}/></button><button onClick={()=>setSelected(toLocalDateKey(new Date()))}>Esta semana</button><button aria-label="Siguiente" onClick={()=>change(1)}><ChevronRight size={18}/></button></div></header><div className="pf-week-metrics">{metrics.map(({label,value,Icon},i)=><section className="sf-card pf-metric" key={label}><div className={`pf-metric-icon ${i%2?'orange':'violet'}`}><Icon size={22}/></div><div><span>{label}</span><strong>{value}</strong></div></section>)}</div><div className="sf-calendar-layout"><section className="sf-card sf-calendar-main"><header className="pf-panel-heading"><h3><CalendarDays size={20}/> {dayOnly?format(selected):`${format(dates[0])} – ${format(dates[6])}`}</h3><div className="pf-segments pt-pearl-tabs"><button aria-pressed={!dayOnly} onClick={()=>setDayOnly(false)}>Semana</button><button aria-pressed={dayOnly} onClick={()=>setDayOnly(true)}>Día</button></div></header><CalendarWeek weekStart={fromLocalDateKey(selected)} dayOnly={dayOnly?selected:undefined} selectedDate={selected} onCreate={setEventDate}/><small className="pf-calendar-hint">Arrastra actividades entre días o tareas para asignarles una fecha.</small></section><aside className="sf-card sf-calendar-sidebar"><div className="pf-week-task-header"><h3><CheckSquare size={18}/> Tareas de la semana</h3><button className="pf-orange pt-pearl-orange" onClick={()=>setShowTask(!showTask)}><Plus size={16}/> Nueva tarea</button></div>{showTask&&<form className="pf-task-create" onSubmit={e=>{e.preventDefault();if(!title.trim())return;add({title:title.trim(),description:'',priority:'medium',dueDate:selected,goalId:null});setTitle('');setShowTask(false)}}><input value={title} aria-label="Título" onChange={e=>setTitle(e.target.value)} placeholder="Nueva tarea" autoFocus/><button className="pf-orange pt-pearl-orange">Añadir</button></form>}<div className="pf-week-tasks">{[...weekly,...unscheduled].map(t=><div className="pf-week-task-row" draggable key={t.id} onDragStart={e=>{e.dataTransfer.setData('application/x-pf-task',t.id);e.dataTransfer.effectAllowed='move'}}><label><input type="checkbox" checked={t.status==='completed'} onChange={e=>update(t.id,e.target.checked?'completed':'pending')}/><span className={t.status==='completed'?'done':''}>{t.title}</span></label><select aria-label={`Fecha de ${t.title}`} value={t.dueDate??''} onChange={e=>setDate(t.id,e.target.value||null)}><option value="">Sin fecha</option>{dates.map(d=><option key={d} value={d}>{format(d)}</option>)}</select><GripVertical size={14}/></div>)}{!weekly.length&&!unscheduled.length&&<p className="sf-muted">Sin tareas. Añade una o selecciona un día.</p>}</div><small>{done} de {weekly.length} completadas esta semana</small><div className="pf-progress"><i style={{width:`${weekly.length?done/weekly.length*100:0}%`}}/></div><button className="pf-orange pt-pearl-orange" onClick={()=>setEventDate(selected)}><Plus size={16}/> Nueva actividad</button></aside><AgendaMonth selected={selected} onSelect={setSelected}/><AgendaProjectProgress/></div>{eventDate&&<div className="pf-modal-shade" onClick={()=>setEventDate(null)}><section className="sf-card pf-modal" role="dialog" aria-label="Nueva actividad" onClick={e=>e.stopPropagation()}><button className="pf-icon-button pf-close" aria-label="Cerrar" onClick={()=>setEventDate(null)}><X size={20}/></button><EventForm key={eventDate} selectedDate={eventDate}/></section></div>}</div>}

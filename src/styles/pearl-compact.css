@@ -1,0 +1,121 @@
+/* Pearl v0.21.7: compact viewport, warm landscapes and detailed optical controls. */
+.pf-pearl .pf-sidebar-art{height:58%;opacity:.92;mask-image:linear-gradient(transparent 6%,#000 39%);bottom:0;top:auto;pointer-events:none;}
+.sf-sidebar-bottom{position:relative;z-index:4;}
+.pf-secondary-nav{position:relative;}
+.pf-secondary-nav summary{display:flex;align-items:center;gap:8px;padding:9px 11px;cursor:pointer;color:#625b78;font-size:12px;border-radius:10px;list-style:none;background:#ffffff80;}
+.pf-secondary-nav summary::-webkit-details-marker{display:none;}
+.pf-secondary-nav[open] nav{position:absolute;bottom:calc(100% + 6px);left:0;right:0;max-height:min(58vh,380px);overflow:auto;background:#fffcf9;border:1px solid white;box-shadow:0 6px 24px #865a3920;border-radius:12px;padding:6px;}
+.pf-secondary-nav nav .sf-nav-item{font-size:12px;padding:9px;}
+.pf-pearl .pf-streak{background:linear-gradient(145deg,#fffaf6,#fff);}
+.pf-pearl .pf-streak>.pf-art{height:100%;top:0;bottom:0;opacity:1;}
+.pf-pearl .pf-streak-days{padding-top:5px;margin-top:8px;}
+.pf-pearl .pf-streak-days:before{inset:-10px -14px -15px;background:linear-gradient(transparent,#fffdfaee 42%,#fff 100%);}
+.pf-pearl .pf-streak-days .done{box-shadow:0 0 0 1px #fff,0 0 0 2px #ffd6a7,0 2px 6px #ff8b4940,inset 0 1px 1px #fff9;}
+/* Keep the fixed chromatic dial material; no extra progress/loading arc. */
+.pf-pearl .pf-dial:after{content:none;}
+.pf-pearl .pf-dial.running{animation:none;}
+.pf-pearl .pf-dial{box-shadow:0 0 0 1px #fff,0 0 0 3px #fff7,0 7px 18px #bd8ac446,inset 0 1px 3px #fff9;}
+.pf-pearl .pt-pearl-button.pt-pearl-ring{background:linear-gradient(145deg,#fff,#f9f3ff 30%,#d7c9ec 70%,#fff)!important;box-shadow:0 0 0 1px #fff9,0 0 0 3px #e8ddf640,0 4px 8px #76639a28!important;}
+.pf-pearl .pt-pearl-button.pt-pearl-orange{background:linear-gradient(135deg,#ffedc8,#ffba71 40%,#f07525 74%,#ffc98a)!important;box-shadow:0 0 0 1px #fff9,0 0 0 3px #ffd5ad69,0 0 0 4px #ffffffa0,0 4px 10px #ef762f46!important;}
+.pf-pearl .pt-pearl-orange>.pt-pearl-bevel{background:linear-gradient(145deg,#fff3d6,#ffd495 36%,#f5842d 78%,#ffd2a3);}
+.pf-pearl .pt-pearl-orange .pt-pearl-face{background:radial-gradient(ellipse at 23% 4%,#fff6,transparent 64%),linear-gradient(145deg,#ffb74e,#ff7c15 62%,#f4590b);}
+.pf-pearl .pf-journey-map>svg{filter:drop-shadow(0 1px 3px #fff9);}
+.pf-pearl .pf-journey-card>.pf-art{top:15%;height:85%;mask-image:linear-gradient(transparent,#000 25%);}
+/* Feed is a vertical event timeline. */
+.pf-pearl .pf-feed-row{position:relative;padding-left:1px;gap:8px;}
+.pf-pearl .pf-feed-row:not(:last-child):after{content:'';position:absolute;left:12px;top:50%;height:calc(100% + 1px);width:1px;background:linear-gradient(#c6a9ee,#e7d9f8);pointer-events:none;}
+.pf-feed-icon{display:grid;place-items:center;position:relative;z-index:1;flex-shrink:0;width:25px;height:25px;border-radius:50%;color:#873cff;background:linear-gradient(145deg,#fff,#efe2ff);border:1px solid #fff;box-shadow:0 1px 4px #a283ca21;}
+.pf-feed-row:hover{background:#f4ebff80;border-radius:8px;}
+.pf-project-logo{display:block;object-fit:contain;flex-shrink:0;}
+.pf-logo-settings{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+.pf-pearl .pf-task-panel .pf-check-row{position:relative;display:flex;align-items:center;gap:8px;padding:6px 5px;min-height:27px;border-bottom:1px solid #e8e1f1;cursor:pointer;}
+.pf-pearl .pf-task-panel .pf-check-row:hover{background:#f3eafb;border-radius:7px;}
+.pf-pearl .pf-task-panel .pf-check-row input{position:absolute;opacity:0;width:16px;height:16px;left:5px;margin:0;}
+.pf-task-checkbox{display:grid;place-items:center;flex:none;width:15px;height:15px;border:1px solid #b7aec9;border-radius:4px;background:linear-gradient(145deg,#fff,#f0edf8);box-shadow:inset 0 1px 1px #fff,0 1px 2px #76689417;color:transparent;}
+.pf-task-checkbox svg{flex-shrink:0;}
+.pf-pearl .pf-task-panel input:checked+.pf-task-checkbox{background:linear-gradient(145deg,#39d2a0,#119b72);border-color:#0eae7d;color:#fff;box-shadow:inset 0 1px 1px #ffffff8a;}
+.pf-pearl .pf-task-panel input:focus-visible+.pf-task-checkbox{outline:2px solid #873cff;outline-offset:2px;}
+.pf-task-label{flex:1;min-width:0;}
+.pf-task-panel .is-done .pf-task-label{color:#68657a;text-decoration:line-through;text-decoration-color:#aba3b5;}
+.pf-pearl .pf-distribution .pf-ring{box-shadow:0 0 0 1px #fff,0 3px 9px #a883cf34,inset 0 0 0 1px #ffffff9a;}
+/* Density applies only to the home workspace. No zoom, hidden overflow, or fixed page height. */
+.pf-home .sf-main{padding:clamp(12px,1.5vh,20px) clamp(16px,1.55vw,28px) 16px;}
+.pf-home .pf-header{margin-bottom:10px;gap:14px;}
+.pf-home .sf-header-greeting h1{font-size:clamp(24px,2vw,32px);line-height:1.08;}
+.pf-home .sf-header-greeting small,.pf-home .sf-header-greeting p{font-size:11px;margin-top:2px;}
+.pf-home .pf-dashboard-final{gap:10px;}
+.pf-home .pf-metrics{gap:10px;}
+.pf-home .pf-metric{min-height:clamp(58px,7.5vh,74px);padding:9px 12px;gap:10px;}
+.pf-home .pf-metric-icon{width:39px;height:39px;border-radius:12px;}
+.pf-home .pf-metric strong{font-size:clamp(21px,1.65vw,26px);}
+.pf-home .pf-dashboard-final .pf-dashboard-layout{gap:10px;}
+.pf-home .pf-dashboard-final .pf-dashboard-layout .sf-card{padding:10px 12px;}
+.pf-home .pf-panel-heading{margin-bottom:6px;}
+.pf-home .pf-panel-heading h3,.pf-home .pf-chart h3{font-size:13px;}
+.pf-home .pf-panel-heading h3 svg,.pf-home .pf-chart h3 svg{width:16px;height:16px;}
+.pf-home .pf-focus-visual{margin:4px auto;}
+.pf-home .pf-dial{width:min(100%,clamp(126px,19.5vh,190px));padding:8px;}
+.pf-home .pf-dial strong{font-size:clamp(31px,4.5vh,47px);}
+.pf-home .pf-transport{gap:9px;margin:8px 0 2px;}
+.pf-home .pf-transport .pt-pearl-round{width:36px;height:36px;}
+.pf-home .pf-transport .pt-pearl-round svg{width:15px;height:15px;}
+.pf-home .pf-focus-caption{margin-top:5px;font-size:10px;line-height:1.2;}
+.pf-home .pf-journey-map{min-height:155px;height:calc(100% - 42px);}
+.pf-home .pf-project-mini,.pf-home .pf-feed-row,.pf-home .pf-reminder-row{padding:6px 0;}
+.pf-home .pf-mini-icon{width:29px;height:29px;}
+.pf-home .pf-task-panel .pf-check-row{padding:4px 5px;min-height:24px;}
+.pf-home .pf-streak{min-height:0;}
+.pf-home .pf-streak-value{font-size:clamp(23px,3.2vh,31px);}
+.pf-home .pf-streak-days span{width:17px;height:17px;}
+.pf-home .pf-streak-days>div{gap:3px;}
+.pf-home .pf-streak-days small{font-size:10px;}
+.pf-home .pf-commit-card{gap:3px;}
+.pf-home .pf-commit-card .pt-pearl-commit-mosaic{width:100%;max-width:clamp(138px,24vh,220px);margin:auto;gap:2px;}
+.pf-home .pt-pearl-commit-column{gap:2px;}
+.pf-home .pt-pearl-commit-mosaic-wrap{gap:5px;}
+.pf-home .pt-pearl-commit-legend{font-size:10px;}
+.pf-home .pf-chart{min-height:0;}
+.pf-home .pf-chart h3{margin-bottom:6px;}
+.pf-home .pf-chart .pf-bars{height:clamp(70px,11vh,104px);}
+.pf-home .pf-distribution .pf-ring{width:clamp(76px,11vh,110px);height:clamp(76px,11vh,110px);flex-shrink:0;}
+.pf-home .pf-distribution p{margin:3px 0;line-height:1.1;}
+.pf-home .pf-next h2{font-size:clamp(16px,1.4vw,23px);line-height:1.2;overflow-wrap:anywhere;}
+@media(min-width:1251px){
+ .pf-home .pf-dashboard-final .pf-dashboard-layout{grid-template-rows:minmax(clamp(224px,29vh,290px),auto) minmax(clamp(143px,18.7vh,185px),auto) minmax(clamp(125px,16.7vh,165px),auto);}
+ .pf-home .pf-dashboard-final .pf-side{gap:10px;grid-template-rows:auto auto 1fr;align-content:stretch;}
+ .pf-home .pf-dashboard-final .pf-dashboard-layout>div:not(.pf-side)>.sf-card{height:100%;min-height:0;}
+ .pf-home .pf-dashboard-final .pf-dashboard-layout>.pf-chart{min-height:0;}
+}
+@media(max-width:900px){.pf-secondary-nav summary{justify-content:center;padding:9px 0;}.pf-secondary-nav summary span{display:none;}.pf-secondary-nav[open] nav .sf-nav-item{padding:9px 2px;}.pf-home .pf-journey-map{min-height:205px;}}
+@media(max-height:740px) and (min-width:1251px){.pf-home .pf-dashboard-final .pf-dashboard-layout{grid-template-rows:minmax(219px,auto) minmax(137px,auto) minmax(119px,auto);gap:8px;}.pf-home .pf-dashboard-final .pf-dashboard-layout .sf-card{padding:9px 11px;}.pf-home .pf-dashboard-final .pf-side{gap:8px;}.pf-home .pf-commit-card .pt-pearl-commit-mosaic{max-width:155px;}.pf-home .pf-chart .pf-bars{height:70px;}}
+/* Short desktop windows: preserve the three bottom charts before adding whitespace. */
+@media(min-width:1251px) and (max-height:850px){
+ .pf-home .sf-main{padding-top:10px;padding-bottom:9px;}
+ .pf-home .pf-header{margin-bottom:8px;}
+ .pf-home .pf-metric{padding:7px 10px;min-height:56px;}
+ .pf-home .pf-metric span,.pf-home .pf-metric small{line-height:1.1;}
+ .pf-home .pf-metric strong{line-height:1.1;}
+ .pf-home .pf-dashboard-final .pf-dashboard-layout{grid-template-rows:minmax(clamp(200px,28vh,240px),auto) minmax(132px,auto) minmax(112px,auto);gap:8px;}
+ .pf-home .pf-dashboard-final .pf-dashboard-layout .sf-card{padding:8px 10px;}
+ .pf-home .pf-dashboard-final .pf-side{gap:8px;}
+ .pf-home .pf-reminder-row,.pf-home .pf-feed-row,.pf-home .pf-project-mini{padding:4px 0;line-height:1.15;}
+ .pf-home .pf-dial{width:min(100%,clamp(118px,18vh,155px));}
+ .pf-home .pf-transport .pt-pearl-round{width:32px;height:32px;}
+ .pf-home .pf-streak-value{line-height:1.1;}
+ .pf-home .pf-streak-days{margin-top:5px;}
+ .pf-home .pf-commit-card .pt-pearl-commit-mosaic{max-width:clamp(135px,21vh,175px);}
+ .pf-home .pf-chart .pf-bars{height:clamp(57px,9vh,80px);}
+ .pf-home .pf-chart .pf-ring{width:clamp(70px,10vh,90px);height:clamp(70px,10vh,90px);}
+ .pf-home .pf-chart h3{margin-bottom:5px;}
+}
+@media(min-width:1251px) and (max-height:700px){
+ .pf-home .sf-main{padding-top:8px;padding-bottom:6px;}
+ .pf-home .pf-header{margin-bottom:6px;}
+ .pf-home .pf-dashboard-final,.pf-home .pf-metrics{gap:7px;}
+ .pf-home .pf-dashboard-final .pf-dashboard-layout{gap:7px;grid-template-rows:minmax(200px,auto) minmax(126px,auto) minmax(108px,auto);}
+ .pf-home .pf-dashboard-final .pf-side{gap:6px;}
+ .pf-home .pf-commit-card .pt-pearl-commit-mosaic{max-width:124px;}
+ .pf-home .pf-task-panel .pf-check-row{min-height:22px;padding:3px 5px;}
+ .pf-home .pf-dial{width:116px;}
+ .pf-home .pf-chart .pf-bars{height:55px;}
+}

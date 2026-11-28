@@ -1,22 +1,32 @@
 
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 
 import { Sidebar } from "./Sidebar";
+import { LegacyHeader } from "./LegacyHeader";
 import { Header } from "./Header";
 
 import { ProgressionSync } from "../../features/progression/components/ProgressionSync";
 
 import "./AppShell.css";
+import "../../styles/pearl-focus.css";
+import "../../styles/pearl-materials.css";
+import "../../styles/pearl-brand-bridge.css";
+import "../../styles/pearl-compact.css";
+import "../../styles/pearl-adaptive.css";
+import { PearlArt } from "../../features/pearl/PearlArt";
 
 export function AppShell() {
+  const path = useLocation().pathname;
+  const pearl = ["/","/calendar","/projects"].includes(path) || path.startsWith("/projects/");
   return (
-    <div className="sf-app">
+    <div className={`sf-app ${pearl?"pf-pearl pt-pearl-scope":""} ${path==="/"?"pf-home":""}`}>
       <ProgressionSync />
 
       <Sidebar />
 
       <main className="sf-main">
-        <Header />
+        {pearl && <PearlArt className="pf-ambient-art" color="#c5b5f4"/>}
+        {path === "/" ? <Header /> : !pearl ? <LegacyHeader /> : null}
 
         <div className="sf-page">
           <Outlet />

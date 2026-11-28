@@ -1,181 +1,19 @@
-
-import { useEffect, useState } from "react";
-import {
-  Play,
-  Pause,
-  Square,
-  RotateCcw,
-  Timer,
-} from "lucide-react";
-
-import { useStreakStore } from "../../streaks/streaks.store";
-
-
-import { useGoalsStore } from "../../goals/goals.store";
-import { useActivityStore, getElapsedSeconds } from "../activity.store";
-import { formatTimer } from "../activity.utils";
-import type { ActivityCategory } from "../activity.types";
-
-import "./FocusTimer.css";
-
-export function FocusTimer() {
-  const goals = useGoalsStore((state) => state.goals);
-  const activeGoalId = useGoalsStore((state) => state.activeGoalId);
-
-  const timer = useActivityStore((state) => state.activeTimer);
-  const startTimer = useActivityStore((state) => state.startTimer);
-  const pauseTimer = useActivityStore((state) => state.pauseTimer);
-  const resumeTimer = useActivityStore((state) => state.resumeTimer);
-  const finishTimer = useActivityStore((state) => state.finishTimer);
-  const discardTimer = useActivityStore((state) => state.discardTimer);
-
-  const [title, setTitle] = useState("");
-  const [goalId, setGoalId] = useState(activeGoalId ?? "");
-  const [category, setCategory] =
-    useState<ActivityCategory>("learning");
-  const [now, setNow] = useState(Date.now());
-const logActivity = useStreakStore(
-  (state) => state.logActivity
-);
-  useEffect(() => {
-    if (!timer?.resumedAt) return;
-
-    const interval = window.setInterval(() => {
-      setNow(Date.now());
-    }, 1000);
-
-    return () => window.clearInterval(interval);
-  }, [timer?.resumedAt]);
-
-  const elapsed = getElapsedSeconds(timer, now);
-
-  function handleStart() {
-    if (!title.trim()) return;
-
-    startTimer(
-      title.trim(),
-      goalId || null,
-      category
-    );
-  }
-
-
-function handleFinish() {
-  const session = finishTimer();
-
-  if (!session) return;
-
-  // Cinco minutos mínimos para contar
-  // como actividad significativa.
-  if (
-    session.goalId &&
-    session.durationSeconds >= 300
-  ) {
-    logActivity(session.goalId);
-  }
-}
-
-
-  return (
-    <section className="sf-card sf-focus-timer">
-      <div className="sf-focus-heading">
-        <Timer size={22} color="#ff5a12" />
-
-        <div>
-          <h3>Sesión de enfoque</h3>
-          <p>Dedica tiempo a lo que importa.</p>
-        </div>
-      </div>
-
-      <div className="sf-focus-clock">
-        <strong>{formatTimer(elapsed)}</strong>
-
-        <span>
-          {!timer
-            ? "Listo para comenzar"
-            : timer.resumedAt
-            ? "En progreso"
-            : "En pausa"}
-        </span>
-      </div>
-
-      {!timer ? (
-        <div className="sf-focus-form">
-          <input
-            placeholder="¿En qué vas a trabajar?"
-            value={title}
-            onChange={(event) =>
-              setTitle(event.target.value)
-            }
-          />
-
-          <select
-            value={goalId}
-            onChange={(event) =>
-              setGoalId(event.target.value)
-            }
-          >
-            <option value="">Sin objetivo asociado</option>
-
-            {goals.map((goal) => (
-              <option key={goal.id} value={goal.id}>
-                {goal.title}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={category}
-            onChange={(event) =>
-              setCategory(
-                event.target.value as ActivityCategory
-              )
-            }
-          >
-            <option value="learning">Aprendizaje</option>
-            <option value="project">Proyecto</option>
-            <option value="exercise">Ejercicio</option>
-            <option value="routine">Rutina</option>
-            <option value="other">Otro</option>
-          </select>
-
-          <button onClick={handleStart} disabled={!title.trim()}>
-            <Play size={17} />
-            Iniciar enfoque
-          </button>
-        </div>
-      ) : (
-        <div className="sf-focus-controls">
-          <strong>{timer.title}</strong>
-
-          <div className="sf-focus-buttons">
-            {timer.resumedAt ? (
-              <button onClick={pauseTimer}>
-                <Pause size={17} />
-                Pausar
-              </button>
-            ) : (
-              <button onClick={resumeTimer}>
-                <Play size={17} />
-                Continuar
-              </button>
-            )}
-
-            <button onClick={handleFinish}>
-              <Square size={17} />
-              Finalizar
-            </button>
-
-            <button
-              className="secondary"
-              onClick={discardTimer}
-              title="Descartar sesión"
-            >
-              <RotateCcw size={17} />
-            </button>
-          </div>
-        </div>
-      )}
-    </section>
-  );
+import { useEffect,useState } from 'react';
+import { Timer,Play,Pause,Square,RotateCcw,Settings2 } from 'lucide-react';
+import { useActivityStore,getElapsedSeconds } from '../activity.store';
+import { useGoalsStore } from '../../goals/goals.store';
+import { useProjectsStore } from '../../projects/projects.store';
+import { useSenseStore } from '../../sense/sense.store';
+import { useStreakStore } from '../../streaks/streaks.store';
+import { formatTimer } from '../activity.utils';
+import type { ActivityCategory } from '../activity.types';
+import './FocusTimer.css';
+export function FocusTimer({defaultProjectId=''}:{defaultProjectId?:string}){
+ const timer=useActivityStore(s=>s.activeTimer);const start=useActivityStore(s=>s.startTimer);const pause=useActivityStore(s=>s.pauseTimer);const resume=useActivityStore(s=>s.resumeTimer);const finish=useActivityStore(s=>s.finishTimer);const discard=useActivityStore(s=>s.discardTimer);const sense=useSenseStore(s=>s.activeSessionId);const goals=useGoalsStore(s=>s.goals);const activeGoal=useGoalsStore(s=>s.activeGoalId);const projects=useProjectsStore(s=>s.projects);const log=useStreakStore(s=>s.logActivity);
+ const [title,setTitle]=useState('');const [projectId,setProject]=useState(defaultProjectId);const [goalId,setGoal]=useState(activeGoal??'');const [category,setCategory]=useState<ActivityCategory>('project');const [target,setTarget]=useState(25);const [config,setConfig]=useState(false);const [now,setNow]=useState(Date.now());
+ useEffect(()=>{if(!timer?.resumedAt)return;const tick=()=>setNow(Date.now());tick();const id=window.setInterval(tick,1000);return()=>window.clearInterval(id);},[timer?.resumedAt]);
+ const elapsed=getElapsedSeconds(timer,now);const targetSeconds=(timer?timer.targetMinutes??0:target)*60;const display=targetSeconds?Math.max(0,targetSeconds-elapsed):elapsed;const clock=formatTimer(display);const project=projects.find(p=>p.id===projectId);
+ function begin(){if(sense)return;const label=title.trim()||project?.name||goals.find(g=>g.id===goalId)?.title||'Sesión de enfoque';setNow(Date.now());start(label,project?project.goalId:(goalId||null),project?'project':category,project?.id??null,target||null);setConfig(false);}
+ function end(){const s=finish();if(s?.goalId&&s.durationSeconds>=300)log(s.goalId);}
+ return <section className="sf-card sf-focus-timer pf-focus-panel"><header className="pf-panel-heading"><h3><Timer size={17}/> Sesión de enfoque</h3><button className="pf-icon-button" title="Configurar enfoque" aria-expanded={config} onClick={()=>setConfig(!config)}><Settings2 size={16}/></button></header><div className="pf-focus-visual"><div className={`pf-dial pt-pearl-timer ${timer?.resumedAt?'running':''}`}><div className="pf-dial-face pt-pearl-timer-face"><strong>{display<3600?clock.slice(3):clock}</strong><span>{timer?(!timer.resumedAt?'En pausa':targetSeconds&&elapsed>=targetSeconds?'Objetivo alcanzado':'Enfoque profundo'):'Enfoque profundo'}</span></div></div></div><div className="pf-transport"><button className="pf-play pt-pearl-ring pt-pearl-button pt-pearl-round pt-pearl-orange" aria-label={timer?'Continuar':'Iniciar sesión'} disabled={!!sense||!!timer?.resumedAt} onClick={timer?resume:begin}><span className="pt-pearl-bevel"><span className="pt-pearl-face"><Play size={20} fill="currentColor"/></span></span></button><button className="pt-pearl-ring pt-pearl-button pt-pearl-round" aria-label="Pausar sesión" disabled={!timer?.resumedAt} onClick={pause}><span className="pt-pearl-bevel"><span className="pt-pearl-face"><Pause size={19} fill="currentColor"/></span></span></button><button className="pt-pearl-ring pt-pearl-button pt-pearl-round" aria-label="Finalizar sesión y guardar" disabled={!timer} onClick={end}><span className="pt-pearl-bevel"><span className="pt-pearl-face"><Square size={16} fill="currentColor"/></span></span></button>{timer&&<button className="pt-pearl-ring pt-pearl-button pt-pearl-round" aria-label="Descartar sesión" onClick={()=>{if(window.confirm('¿Descartar esta sesión sin guardarla?'))discard();}}><span className="pt-pearl-bevel"><span className="pt-pearl-face"><RotateCcw size={16}/></span></span></button>}</div>{timer&&<p className="pf-focus-caption" title={timer.title}>{timer.title} · {formatTimer(elapsed)} efectivo</p>}{sense&&!timer&&<p className="pf-focus-caption">Ya hay una sesión de Sense.</p>}{config&&!timer&&<div className="sf-focus-form pf-focus-config"><input aria-label="Actividad" value={title} onChange={e=>setTitle(e.target.value)} placeholder="¿En qué vas a trabajar?"/><select aria-label="Proyecto" value={projectId} onChange={e=>setProject(e.target.value)}><option value="">Sin proyecto</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select><select aria-label="Objetivo" value={goalId} onChange={e=>setGoal(e.target.value)}><option value="">Sin objetivo</option>{goals.map(g=><option key={g.id} value={g.id}>{g.title}</option>)}</select><select aria-label="Categoría" value={category} onChange={e=>setCategory(e.target.value as ActivityCategory)}><option value="project">Proyecto</option><option value="learning">Aprendizaje</option><option value="exercise">Ejercicio</option><option value="routine">Rutina</option><option value="other">Otro</option></select><div className="pf-segments">{[0,25,50,90].map(n=><button type="button" key={n} aria-pressed={target===n} onClick={()=>setTarget(n)}>{n?`${n} min`:'Libre'}</button>)}</div></div>}</section>;
 }

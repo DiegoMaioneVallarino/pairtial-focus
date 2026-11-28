@@ -1,153 +1,22 @@
-
-import {
-  Check,
-  Gem,
-  LockKeyhole,
-  Trophy,
-  ArrowRight,
-} from "lucide-react";
-
-import { Link } from "react-router-dom";
-import { useGoalsStore } from "../../goals/goals.store";
-
-export function GoalJourneyCard() {
-  const goals = useGoalsStore((state) => state.goals);
-  const activeGoalId = useGoalsStore(
-    (state) => state.activeGoalId
-  );
-  const completeStage = useGoalsStore(
-    (state) => state.completeStage
-  );
-
-  const goal = goals.find(
-    (item) => item.id === activeGoalId
-  );
-
-  if (!goal) {
-    return (
-      <section className="sf-card sf-journey">
-        <h3>Camino de progreso</h3>
-        <p>Aún no tienes un objetivo seleccionado.</p>
-        <Link to="/goals">Crear objetivo →</Link>
-      </section>
-    );
-  }
-
-  const completed = goal.stages.filter(
-    (stage) => stage.status === "completed"
-  ).length;
-
-  const currentIndex = goal.stages.findIndex(
-    (stage) => stage.status === "available"
-  );
-
-  const focusIndex =
-    currentIndex >= 0
-      ? currentIndex
-      : Math.max(0, goal.stages.length - 1);
-
-  const startIndex = Math.max(
-    0,
-    Math.min(
-      focusIndex - 1,
-      goal.stages.length - 3
-    )
-  );
-
-  const visibleStages = goal.stages.slice(
-    startIndex,
-    startIndex + 3
-  );
-
-  return (
-    <section className="sf-card sf-journey">
-      <div className="sf-section-header">
-        <div>
-          <h3>Camino de progreso</h3>
-          <p>{goal.title}</p>
-        </div>
-
-        <span className="sf-stage-label">
-          {currentIndex >= 0
-            ? `Etapa ${currentIndex + 1} de ${goal.stages.length}`
-            : `${completed} de ${goal.stages.length} completadas`}
-        </span>
-      </div>
-
-      <div className="sf-journey-list">
-        {visibleStages.map((stage, index) => {
-          const status =
-            stage.status === "available"
-              ? "current"
-              : stage.status;
-
-          const actualIndex = startIndex + index;
-
-          return (
-            <div
-              className={`sf-journey-stage ${status}`}
-              key={stage.id}
-            >
-              <div className="sf-journey-track">
-                <div className="sf-journey-diamond">
-                  {status === "completed" && (
-                    <Check size={22} />
-                  )}
-
-                  {status === "current" && (
-                    <Gem size={22} />
-                  )}
-
-                  {status === "locked" && (
-                    <LockKeyhole size={18} />
-                  )}
-                </div>
-
-                {index < visibleStages.length - 1 && (
-                  <div className="sf-journey-line" />
-                )}
-              </div>
-
-              <div className="sf-journey-info">
-                <strong>
-                  {actualIndex + 1}. {stage.title}
-                </strong>
-
-                <p>{stage.description}</p>
-
-                {stage.status === "available" && (
-                  <button
-                    className="sf-stage-complete"
-                    onClick={() =>
-                      completeStage(goal.id, stage.id)
-                    }
-                  >
-                    Completar etapa
-                  </button>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="sf-journey-reward">
-        <Trophy size={20} />
-        <span>
-          {goal.stages.length > 0 &&
-          completed === goal.stages.length
-            ? "¡Recorrido completado!"
-            : `${completed} de ${goal.stages.length} etapas completadas`}
-        </span>
-      </div>
-
-      <Link
-        to="/goals"
-        className="sf-journey-view-all"
-      >
-        Ver recorrido completo
-        <ArrowRight size={15} />
-      </Link>
-    </section>
-  );
+import { useEffect,useLayoutEffect,useRef,useState } from 'react';
+import { Check, Gem, LockKeyhole, Flag, Network, ChevronLeft,ChevronRight, LocateFixed } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useGoalsStore } from '../../goals/goals.store';
+import { useProjectsStore } from '../../projects/projects.store';
+import { journeyPoints, journeyPath } from '../../pearl/journey-path';
+import { createDevelopmentJourney,DEVELOPMENT_GOAL_ID,DEMO_DEVELOPMENT_GOAL_ID } from '../../pearl/development-journey';
+import { PearlArt } from '../../pearl/PearlArt';
+export function GoalJourneyCard(){
+ const goals=useGoalsStore(s=>s.goals);const active=useGoalsStore(s=>s.activeGoalId);const complete=useGoalsStore(s=>s.completeStage);
+ const demo=useProjectsStore(s=>s.projects.some(p=>p.id.startsWith('pearl-demo:')));
+ useEffect(()=>{useGoalsStore.setState(s=>{const id=demo?DEMO_DEVELOPMENT_GOAL_ID:DEVELOPMENT_GOAL_ID;const next=s.goals.some(g=>g.id===id)?s.goals:[...s.goals,createDevelopmentJourney(demo)];const selected=!s.activeGoalId||s.activeGoalId==='math-goal'||(demo&&s.activeGoalId===DEVELOPMENT_GOAL_ID)||(!demo&&s.activeGoalId===DEMO_DEVELOPMENT_GOAL_ID)?id:s.activeGoalId;return {goals:next,activeGoalId:selected};});},[demo]);
+ const goal=goals.find(g=>g.id===active);const stages=goal?.stages??[];const done=stages.filter(s=>s.status==='completed').length;const current=stages.findIndex(s=>s.status==='available');
+ const viewport=useRef<HTMLDivElement>(null);const drag=useRef<{x:number;left:number}|null>(null);const [dragging,setDragging]=useState(false);
+ const points=journeyPoints(stages.length).map((p,i)=>({...p,y:58+17*Math.sin(i*1.19)-8*Math.sin(i*.44)}));
+ const worldWidth=Math.max(650,stages.length*155);const line=journeyPath(points);const progressLine=journeyPath(points.slice(0,Math.min(stages.length,Math.max(1,current<0?done:current+1))));
+ function centerCurrent(){const el=viewport.current;if(el&&points.length){const p=points[Math.max(0,current<0?stages.length-1:current)];el.scrollLeft=p.x/100*el.scrollWidth-el.clientWidth/2;}}
+ useLayoutEffect(()=>{centerCurrent();},[goal?.id,stages.length,current]);
+ return <section className="sf-card pf-journey-card pf-journey-navigable"><header className="pf-panel-heading"><div><h3><Network size={19}/> Camino de progreso</h3><p>{goal?.title??'Tu próximo objetivo empieza aquí'}</p></div><div className="pf-journey-controls"><button title="Anterior" aria-label="Desplazar ruta a la izquierda" onClick={()=>viewport.current?.scrollBy({left:-300,behavior:'smooth'})}><ChevronLeft size={16}/></button><button title="Centrar etapa actual" aria-label="Centrar etapa actual" onClick={centerCurrent}><LocateFixed size={16}/></button><button title="Siguiente" aria-label="Desplazar ruta a la derecha" onClick={()=>viewport.current?.scrollBy({left:300,behavior:'smooth'})}><ChevronRight size={16}/></button><Link to="/goals" className="pf-pill">{stages.length?Math.round(done/stages.length*100):0}%</Link></div></header>
+ {!goal||!stages.length?<div className="pf-journey-empty"><Flag size={32}/><Link to="/goals">{goal?'Añadir etapas':'Crear objetivo'}</Link></div>:<><div ref={viewport} tabIndex={0} aria-label="Ruta de desarrollo, desplazable con botón derecho o flechas" className={`pf-journey-viewport ${dragging?'panning':''}`} onContextMenu={e=>e.preventDefault()} onPointerDown={e=>{if(e.button!==2)return;e.preventDefault();drag.current={x:e.clientX,left:e.currentTarget.scrollLeft};e.currentTarget.setPointerCapture(e.pointerId);setDragging(true);}} onPointerMove={e=>{if(drag.current)e.currentTarget.scrollLeft=drag.current.left+drag.current.x-e.clientX;}} onPointerUp={()=>{drag.current=null;setDragging(false);}} onPointerCancel={()=>{drag.current=null;setDragging(false);}} onLostPointerCapture={()=>{drag.current=null;setDragging(false);}}><div className="pf-journey-world" style={{width:`max(100%, ${worldWidth}px)`}}><PearlArt color="#b5a0ee"/><div className="pf-journey-map pt-pearl-path"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={line} stroke="#fff" strokeWidth="8" strokeLinecap="round" fill="none" vectorEffect="non-scaling-stroke"/><path d={line} stroke="#d2a4f2" strokeWidth="4" strokeLinecap="round" opacity=".8" fill="none" vectorEffect="non-scaling-stroke"/><path d={progressLine} stroke="#ff9a44" strokeWidth="4" strokeLinecap="round" fill="none" vectorEffect="non-scaling-stroke"/></svg>{stages.map((stage,i)=>{const p=points[i];const Icon=stage.status==='completed'?Check:stage.status==='available'?Gem:LockKeyhole;return <div className={`pf-journey-node pt-pearl-path-step ${stage.status}`} key={stage.id} style={{left:`${p.x}%`,top:`${p.y}%`}}><button title={`${stage.title}: ${stage.description}`} aria-label={stage.status==='available'?`Completar ${stage.title}`:stage.title} onClick={()=>{if(stage.status==='available'&&goal&&window.confirm(`¿Completar ${stage.title}?`))complete(goal.id,stage.id);}} disabled={stage.status!=='available'}><span className="pt-pearl-node-glass"><span className="pt-pearl-node-clear"><span className="pt-pearl-node-light"><span className="pt-pearl-node-rim"><span className="pt-pearl-node-face"><Icon size={17}/></span></span></span></span></span></button><span className="pf-journey-label">{stage.title}</span></div>;})}</div></div></div><footer className="pf-journey-footer"><span>{done}/{stages.length} etapas</span><span>Arrastra con botón derecho para explorar</span></footer></>}
+ </section>;
 }

@@ -1,0 +1,79 @@
+/* Local adapter for the Pearl catalog contract (v0.4.13 examples).
+   The uploaded studio src imports @pairtial/style-brand but does not include its distribution.
+   Keep this file isolated so that the official CSS can replace the adapter later. */
+.pf-pearl.pt-pearl-scope {
+ --pt-pearl-rim:linear-gradient(145deg,#fff 0%,#faf6ff 36%,#d9c9f1 67%,#fff 100%);
+ --pt-pearl-bevel:linear-gradient(150deg,#fff,#ede6fa 60%,#fff);
+ --pt-pearl-face:linear-gradient(140deg,#fff,#f0ebfa);
+ --pt-pearl-warm-rim:linear-gradient(155deg,#fff2dd,#ffb86c 44%,#f56b20 80%,#ffc58d);
+ --pt-pearl-warm-bevel:linear-gradient(155deg,#fff1c5,#ffb04e 40%,#ff7020 75%,#ffca92);
+ --pt-pearl-warm-face:radial-gradient(ellipse at 22% 6%,#fff8 0%,transparent 54%),linear-gradient(150deg,#ffb648,#ff831c 49%,#f8500c);
+}
+/* The button material is three real nested surfaces, not a white outline. */
+.pf-pearl .pt-pearl-ring.pt-pearl-button {padding:2px!important;border:0!important;background:var(--pt-pearl-rim)!important;box-shadow:0 0 0 1px #fff9,0 0 0 3px #f9f6ff87,0 4px 10px #7d65a82b!important;border-radius:999px;display:inline-flex;align-items:stretch;justify-content:center;overflow:visible;}
+.pf-pearl .pt-pearl-button>.pt-pearl-bevel{display:flex;align-items:stretch;justify-content:center;padding:2px;border-radius:inherit;background:var(--pt-pearl-bevel);box-shadow:inset 0 0 0 1px #ffffffb3;width:100%;}
+.pf-pearl .pt-pearl-button .pt-pearl-face{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;border-radius:inherit;background:var(--pt-pearl-face);box-shadow:inset 0 1px 2px #fff,inset 0 -1px 2px #b6a3d328;color:inherit;padding:8px 15px;white-space:nowrap;}
+.pf-pearl .pt-pearl-button.pt-pearl-orange{background:var(--pt-pearl-warm-rim)!important;color:white;box-shadow:0 0 0 1px #ffe5cba0,0 0 0 3px #ffbc8635,0 4px 12px #ed762c40!important;}
+.pf-pearl .pt-pearl-orange>.pt-pearl-bevel{background:var(--pt-pearl-warm-bevel);box-shadow:inset 0 0 0 1px #ffe5bd;}
+.pf-pearl .pt-pearl-orange .pt-pearl-face{background:var(--pt-pearl-warm-face);box-shadow:inset 0 1px 2px #ffedb8,inset 0 -1px 2px #d75b2670;}
+.pf-pearl .pt-pearl-round{width:48px;height:48px;flex:none;border-radius:50%;}
+.pf-pearl .pt-pearl-round .pt-pearl-face{padding:0;aspect-ratio:1;}
+.pf-pearl .pf-transport{gap:12px;margin:12px 0 3px;}
+.pf-pearl .pf-transport .pt-pearl-round:disabled{opacity:.65;}
+.pf-pearl .pt-pearl-button:not(:disabled):hover{filter:brightness(1.04);transform:translateY(-1px);}
+.pf-pearl .pt-pearl-button:not(:disabled):active{transform:scale(.94);}
+/* Single-element actions use layered gradient backgrounds with the same material. */
+.pf-pearl button.pf-orange:not(.pt-pearl-ring){border:3px double transparent;background:var(--pt-pearl-warm-face) padding-box,var(--pt-pearl-warm-rim) border-box;color:white;box-shadow:0 0 0 2px #ffdcbd5e,0 4px 10px #e77c2c28,inset 0 1px 1px #fff8;}
+.pf-pearl .pf-segments button[aria-pressed=true],.pf-pearl .sf-nav-item.active{box-shadow:inset 0 0 0 1px #fff9,0 0 0 1px #e0d4f38c,0 3px 8px #7554ac18;}
+.pf-pearl .pf-icon-button,.pf-pearl .sf-header-icon{background:linear-gradient(145deg,#fff,#eee8f8) padding-box,var(--pt-pearl-rim) border-box;border:2px solid transparent;box-shadow:0 0 0 1px #fff8,0 3px 7px #70539920;}
+.pf-pearl .pf-dial{box-shadow:0 0 0 1px #fff,0 0 0 4px #faf0ffbc,0 0 0 6px #d5c3f34f,0 0 24px #d3a9f689,inset 0 0 0 2px #fff9;}
+/* Preserve the existing layout; artwork is behind controls and labels. */
+.pf-pearl .pf-sidebar-art{opacity:1;height:45%;width:100%;mask-image:linear-gradient(transparent 8%,#000 34%);bottom:0;}
+.pf-pearl .sf-sidebar-bottom{position:relative;z-index:1;}
+.pf-pearl .pf-streak{background:linear-gradient(155deg,#fffaf6,#fdf8ff);min-height:160px;}
+.pf-pearl .pf-streak .pf-art{opacity:1;top:10%;height:90%;z-index:-1;}
+.pf-pearl .pf-streak-days{position:relative;isolation:isolate;margin-top:12px;padding-top:8px;}
+.pf-pearl .pf-streak-days:before{content:'';position:absolute;inset:-22px -15px -15px;z-index:-1;background:linear-gradient(transparent,#fffdfdca 43%,#faf8ff 90%);}
+.pf-pearl .pt-pearl-day-button.done{border:1px solid #fff2d7;background:var(--pt-pearl-warm-face) padding-box,var(--pt-pearl-warm-rim) border-box;box-shadow:0 0 0 2px #ffbd7945,0 2px 5px #ff984b60,inset 0 1px 1px #fff8;}
+.pf-pearl .pt-pearl-day-button:not(.done){background:#fff9;border:1px solid #c8bfdc;box-shadow:inset 0 1px 2px #b4a4d418;}
+/* The commit mosaic follows the catalog: no borders, same orange hue, generous rounding. */
+.pf-commit-card{display:flex;flex-direction:column;min-height:0;gap:5px;}
+.pf-commit-card .pf-panel-heading{margin-bottom:4px;}
+.pf-pearl .pt-pearl-commit-mosaic-wrap{display:grid;gap:9px;min-width:0;}
+.pf-pearl .pt-pearl-commit-mosaic{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;}
+.pf-pearl .pt-pearl-commit-column{display:grid;grid-template-rows:repeat(7,minmax(0,1fr));gap:3px;}
+.pf-pearl .pt-pearl-commit-cell{display:block;aspect-ratio:1;min-width:0;border:0;border-radius:29%;background:linear-gradient(145deg,#fff2e5,#ffe9d9);transition:transform .15s,filter .15s;}
+.pf-pearl .pt-pearl-commit-cell[data-level='1']{background:linear-gradient(145deg,#ffe0c1,#ffd0a4);}
+.pf-pearl .pt-pearl-commit-cell[data-level='2']{background:linear-gradient(145deg,#ffc58e,#ffaf6c);}
+.pf-pearl .pt-pearl-commit-cell[data-level='3']{background:linear-gradient(145deg,#ffa659,#ff852c);}
+.pf-pearl .pt-pearl-commit-cell[data-level='4']{background:linear-gradient(145deg,#ff8c35,#e96010);}
+.pf-pearl .pt-pearl-commit-cell[data-future='true']{opacity:.28;}
+.pf-pearl .pt-pearl-commit-column .pt-pearl-commit-cell:hover{transform:scale(1.12);filter:saturate(1.2);}
+.pf-pearl .pt-pearl-commit-legend{display:flex;align-items:center;gap:3px;white-space:nowrap;font-size:10px;color:#7b6c91;}
+.pf-pearl .pt-pearl-commit-legend .pt-pearl-commit-cell{width:10px;flex:none;}
+.pf-mosaic-spacer{flex:1;}
+.pf-demo-control{display:inline-flex;gap:5px;align-items:center;border-radius:12px;padding:6px 8px;background:#fff9;color:#6a588b;border:1px solid #fff;font-size:10px;white-space:nowrap;}
+.pf-demo-control.is-demo{background:#fff0df;color:#ab581c;border-color:#ffddbe;}
+.pf-pearl .pt-pearl-project{border:1px solid #fff;box-shadow:0 0 0 1px #e6def2,0 6px 20px #6b4c9718,inset 0 0 0 2px #fff9;}
+.pf-pearl .pt-pearl-project .pt-pearl-icon{border:2px solid #fff8;box-shadow:0 0 0 2px #ffffff42,0 5px 14px #7562a13b,inset 0 1px 3px #fff8;}
+.pf-pearl .pt-pearl-progress{box-shadow:inset 0 1px 3px #8c75b11c,0 1px 0 #fff9;}
+@media(min-width:1251px){.pf-dashboard-final .pf-side{align-content:stretch;grid-template-rows:auto auto 1fr;}.pf-commit-card .pt-pearl-commit-mosaic{max-width:270px;width:100%;margin:auto;}}
+@media(min-width:901px) and (max-width:1250px){.pf-dashboard-final .pf-side{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:900px){.pf-demo-control{white-space:normal;}.pf-pearl .pf-sidebar-art{opacity:.8;}.pf-dashboard-final .pf-side{grid-template-columns:1fr;}}
+@media(prefers-reduced-motion:reduce){.pf-pearl *{animation:none!important;transition:none!important;}}
+/* Milestone nodes use the catalog's glass / clear / light / rim / face stack. */
+.pf-pearl .pf-journey-node button{padding:0!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible;width:35px;height:35px;}
+.pf-pearl .pf-journey-node button span{display:grid;place-items:center;width:100%;height:100%;max-width:none;padding:0;margin:0;border-radius:50%;font-size:inherit;box-shadow:none;overflow:visible;}
+.pf-pearl .pf-journey-node button .pt-pearl-node-glass{padding:2px;background:linear-gradient(145deg,#ffffff85,#ffffff26);box-shadow:0 0 0 1px #fff9,0 4px 12px #7a5ca334;}
+.pf-pearl .pf-journey-node button .pt-pearl-node-clear{padding:1px;background:linear-gradient(135deg,#fff,#ffffff27,#fff9);}
+.pf-pearl .pf-journey-node button .pt-pearl-node-light{padding:1px;background:linear-gradient(145deg,#e9e1ff,#bba9e1,#fff);}
+.pf-pearl .pf-journey-node button .pt-pearl-node-rim{padding:1px;background:linear-gradient(145deg,#fff,#d2c0ec,#fff);}
+.pf-pearl .pf-journey-node button .pt-pearl-node-face{background:linear-gradient(145deg,#fdfbff,#c4b6e6);color:#74649e;box-shadow:inset 0 1px 1px #fff;}
+.pf-pearl .pf-journey-node.completed button .pt-pearl-node-light,.pf-pearl .pf-journey-node.available button .pt-pearl-node-light{background:linear-gradient(145deg,#fff5d7,#ffb568,#f37320);}
+.pf-pearl .pf-journey-node.completed button .pt-pearl-node-rim,.pf-pearl .pf-journey-node.available button .pt-pearl-node-rim{background:var(--pt-pearl-warm-rim);}
+.pf-pearl .pf-journey-node.completed button .pt-pearl-node-face,.pf-pearl .pf-journey-node.available button .pt-pearl-node-face{background:var(--pt-pearl-warm-face);color:#fff;}
+.pf-pearl .pf-journey-node.available button .pt-pearl-node-glass{box-shadow:0 0 0 2px #fff8,0 0 15px #ffac66b0;}
+.pf-pearl .pf-journey-node button:disabled{opacity:1;}
+.pf-pearl .pf-journey-node.locked button:disabled{opacity:.85;}
+/* Legacy milestone labels are absolutely positioned; nested optical layers are not labels. */
+.pf-pearl .pf-journey-node button span{position:relative;inset:auto;box-sizing:border-box;}

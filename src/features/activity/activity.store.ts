@@ -15,7 +15,8 @@ interface ActivityState {
   startTimer: (
     title: string,
     goalId: string | null,
-    category: ActivityCategory
+    category: ActivityCategory,
+    projectId?: string | null, targetMinutes?: number | null
   ) => void;
 
   pauseTimer: () => void;
@@ -50,7 +51,7 @@ export const useActivityStore = create<ActivityState>()(
       sessions: [],
       activeTimer: null,
 
-      startTimer: (title, goalId, category) => {
+      startTimer: (title, goalId, category, projectId, targetMinutes) => {
         if (get().activeTimer) return;
 
         const now = new Date().toISOString();
@@ -58,6 +59,7 @@ export const useActivityStore = create<ActivityState>()(
         set({
           activeTimer: {
             title,
+            projectId, targetMinutes,
             goalId,
             category,
             startedAt: now,
@@ -104,8 +106,9 @@ export const useActivityStore = create<ActivityState>()(
         }
 
         const session: ActivitySession = {
-          id: crypto.randomUUID(),
+          id: (timer.demo ? "pearl-demo:" : "") + crypto.randomUUID(),
           goalId: timer.goalId,
+          projectId: timer.projectId,
           title: timer.title,
           category: timer.category,
           startedAt: timer.startedAt,

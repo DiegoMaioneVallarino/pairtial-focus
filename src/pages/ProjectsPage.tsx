@@ -1,12 +1,13 @@
 
 import { useState } from "react";
-import { Plus, X } from "lucide-react";
+import { Plus, X, Search, LayoutGrid, List } from "lucide-react";
 
 import { useProjectsStore } from "../features/projects/projects.store";
 import { ProjectCard } from "../features/projects/components/ProjectCard";
 import { ProjectForm } from "../features/projects/components/ProjectForm";
 
 import "./ProjectsPage.css";
+import { useDevelopmentStore } from "../features/development/development.store";
 
 export function ProjectsPage() {
   const projects = useProjectsStore(
@@ -15,25 +16,31 @@ export function ProjectsPage() {
 
   const [showForm, setShowForm] = useState(false);
 
+  const [query,setQuery] = useState("");
+  const [filter,setFilter] = useState("Todos");
+  const [list,setList] = useState(false);
+  const workspaces = useDevelopmentStore(s=>s.projects);
+  const visible = projects.filter(p=>`${p.name} ${p.description}`.toLowerCase().includes(query.toLowerCase()) && (filter==="Todos" || (filter==="Activos" && p.status==="active") || (filter==="En pausa" && p.status==="paused") || (filter==="Por verificar" && !!workspaces[p.id]?.deliveries.length && ![...(workspaces[p.id]?.deliveries ?? [])].sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0]?.verifiedAt && p.status!=="paused") || (filter==="Validados" && p.status!=="paused" && !![...(workspaces[p.id]?.deliveries ?? [])].sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0]?.verifiedAt)));
   return (
     <div className="sf-projects-page">
       <header className="sf-projects-header">
         <div>
-          <h2>Mis proyectos</h2>
+          <h2>Mis <em>proyectos</em></h2>
           <p className="sf-muted">
-            Convierte tus ideas en resultados concretos.
+            Tu universo de desarrollo. Gestiona y explora el progreso de tus aplicaciones.
           </p>
         </div>
 
         <button
-          className="sf-project-primary-btn"
+          className="sf-project-primary-btn pt-pearl-ring pt-pearl-button pt-pearl-orange"
           onClick={() => setShowForm(!showForm)}
         >
-          {showForm ? <X size={17} /> : <Plus size={17} />}
-          {showForm ? "Cerrar" : "Nuevo proyecto"}
+          <span className="pt-pearl-bevel"><span className="pt-pearl-face">{showForm ? <X size={17} /> : <Plus size={17} />}{showForm ? "Cerrar" : "Nuevo proyecto"}</span></span>
         </button>
       </header>
 
+      <div className="pf-search pt-pearl-search"><Search size={18}/><input aria-label="Buscar proyecto" placeholder="Buscar proyecto..." value={query} onChange={e=>setQuery(e.target.value)}/></div>
+      <div className="pf-project-tools"><div className="pf-segments pt-pearl-tabs">{["Todos","Activos","Por verificar","Validados","En pausa"].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}</button>)}</div><div className="pf-segments pt-pearl-tabs"><button aria-label="Cuadrícula" aria-pressed={!list} onClick={()=>setList(false)}><LayoutGrid size={18}/></button><button aria-label="Lista" aria-pressed={list} onClick={()=>setList(true)}><List size={18}/></button></div></div>
       {showForm && (
         <section className="sf-card sf-project-form-panel">
           <h3>Crear proyecto</h3>
@@ -41,6 +48,7 @@ export function ProjectsPage() {
         </section>
       )}
 
+      {visible.length === 0 && projects.length > 0 && <p>No hay proyectos que coincidan.</p>}
       {projects.length === 0 ? (
         <section className="sf-card sf-project-empty">
           <h3>Tu próximo gran proyecto comienza aquí.</h3>
@@ -50,8 +58,8 @@ export function ProjectsPage() {
           </p>
         </section>
       ) : (
-        <div className="sf-projects-grid">
-          {projects.map((project) => (
+        <div className={`sf-projects-grid ${list?"pf-list":""}`}>
+          {visible.map((project) => (
             <ProjectCard
               key={project.id}
               project={project}

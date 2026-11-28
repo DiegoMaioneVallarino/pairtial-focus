@@ -7,6 +7,7 @@ export type ActivityCategory =
   | "other";
 
 export interface ActivitySession {
+  projectId?: string | null;
   id: string;
   goalId: string | null;
   title: string;
@@ -18,6 +19,9 @@ export interface ActivitySession {
 }
 
 export interface ActiveTimer {
+  demo?: boolean;
+  projectId?: string | null;
+  targetMinutes?: number | null;
   title: string;
   goalId: string | null;
   category: ActivityCategory;

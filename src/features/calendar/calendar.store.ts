@@ -23,6 +23,7 @@ interface CalendarState {
   ) => CalendarActionResult;
 
   removeEvent: (id: string) => void;
+  moveEvent: (id: string, date: string) => CalendarActionResult;
 
   toggleCompleted: (id: string) => void;
 }
@@ -59,6 +60,15 @@ export const useCalendarStore = create<CalendarState>()(
         };
       },
 
+      moveEvent: (id, date) => {
+        const event = get().events.find(e => e.id === id);
+        if (!event || event.completed) return {success:false,error:"Actividad no disponible."};
+        const updated = {...event, date};
+        const result = syncCalendarEvent(updated);
+        if (!result.success) return {success:false,error:result.error};
+        set(state => ({events:state.events.map(e=>e.id===id?updated:e)}));
+        return {success:true,eventId:id};
+      },
       removeEvent: (id) => {
         set((state) => ({
           events: state.events.filter(

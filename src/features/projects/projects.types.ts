@@ -8,6 +8,7 @@ export type ProjectStatus =
 export interface Project {
   id: string;
   name: string;
+  logoSvg?: string | null;
   description: string;
   color: string;
   status: ProjectStatus;
@@ -25,6 +26,6 @@ export type CreateProjectInput = Pick<
 export type UpdateProjectInput = Partial<
   Pick<
     Project,
-    "name" | "description" | "color" | "status" | "goalId" | "dueDate"
+    "name" | "description" | "color" | "logoSvg" | "status" | "goalId" | "dueDate"
   >
 >;

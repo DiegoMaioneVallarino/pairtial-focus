@@ -106,10 +106,11 @@ export function ProjectForm({ project }: ProjectFormProps) {
                 color === option ? "selected" : ""
               }
               style={{ background: option }}
-              onClick={() => setColor(option)}
+              onClick={() => { setColor(option); if (project) updateProject(project.id, { color: option }); }}
             />
           ))}
         </div>
+        {project && <small>El color se guarda y aplica inmediatamente.</small>}
       </label>
 
       <label>

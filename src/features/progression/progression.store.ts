@@ -54,11 +54,11 @@ interface RewardCandidate {
 function collectRewards(): RewardCandidate[] {
   const candidates: RewardCandidate[] = [];
 
-  const tasks = useTasksStore.getState().tasks;
+  const tasks = useTasksStore.getState().tasks.filter(t => !t.id.startsWith("pearl-demo:"));
   const habits = useHabitsStore.getState().habits;
-  const projects = useProjectsStore.getState().projects;
+  const projects = useProjectsStore.getState().projects.filter(p => !p.id.startsWith("pearl-demo:"));
   const goals = useGoalsStore.getState().goals;
-  const sessions = getLedgerEntries();
+  const sessions = getLedgerEntries().filter(s => !s.id.startsWith("pearl-demo:"));
 
   for (const task of tasks) {
     if (
@@ -156,11 +156,11 @@ for (const courseProgress of Object.values(academyProgress)) {
 function collectUnlockedAchievements(): AchievementId[] {
   const unlocked: AchievementId[] = [];
 
-  const tasks = useTasksStore.getState().tasks;
+  const tasks = useTasksStore.getState().tasks.filter(t => !t.id.startsWith("pearl-demo:"));
   const habits = useHabitsStore.getState().habits;
-  const projects = useProjectsStore.getState().projects;
+  const projects = useProjectsStore.getState().projects.filter(p => !p.id.startsWith("pearl-demo:"));
   const goals = useGoalsStore.getState().goals;
-  const sessions = getLedgerEntries();
+  const sessions = getLedgerEntries().filter(s => !s.id.startsWith("pearl-demo:"));
 
   if (tasks.some((task) => task.status === "completed")) {
     unlocked.push("first_task");

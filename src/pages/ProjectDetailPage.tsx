@@ -1,6 +1,15 @@
+import { ProjectLogo, readProjectLogo } from "../features/projects/components/ProjectLogo";
+import { PearlArt } from "../features/pearl/PearlArt";
+import { ProjectEvidence } from "../features/pearl/ProjectEvidence";
+import { DevelopmentActivity } from "../features/pearl/DevelopmentActivity";
+import { FocusTimer } from "../features/activity/components/FocusTimer";
+import { useDevelopmentStore,emptyWorkspace } from "../features/development/development.store";
+import { useLedgerEntries } from "../features/ledger/ledger";
+import { formatDuration } from "../features/activity/activity.utils";
+import { DevelopmentPanel } from "../features/development/DevelopmentPanel";
 
-import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useEffect,useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
 
 import { useProjectsStore } from "../features/projects/projects.store";
@@ -26,6 +35,7 @@ const statuses: {
 export function ProjectDetailPage() {
   const { projectId } = useParams();
   const navigate = useNavigate();
+  const [searchParams,setSearchParams]=useSearchParams();
 
   const projects = useProjectsStore(
     (state) => state.projects
@@ -43,6 +53,12 @@ export function ProjectDetailPage() {
   );
 
   const [editing, setEditing] = useState(false);
+  const [logoError,setLogoError]=useState("");
+  const [tab,setTab]=useState<"overview"|"versions"|"docs"|"files"|"tasks"|"git">(searchParams.get("tab")==="versions"?"versions":"overview");
+  useEffect(()=>{if(searchParams.get("tab")==="versions"){setTab("versions");setSearchParams(params=>{const next=new URLSearchParams(params);next.delete("tab");return next;},{replace:true});}},[searchParams,setSearchParams]);
+  const workspace=useDevelopmentStore(s=>s.projects[projectId??""]??emptyWorkspace);
+  const updateWorkspace=useDevelopmentStore(s=>s.update);
+  const entries=useLedgerEntries();
 
   const project = projects.find(
     (item) => item.id === projectId
@@ -80,16 +96,18 @@ export function ProjectDetailPage() {
   }
 
   return (
-    <div className="sf-projects-page">
+    <div className="sf-projects-page pf-project-workspace">
       <Link to="/projects" className="sf-project-back">
         <ArrowLeft size={17} />
         Todos los proyectos
       </Link>
 
-      <header className="sf-projects-header">
+      <header className="sf-projects-header pf-project-hero">
+        <PearlArt color={project.color} variant={workspace.coverVariant??Array.from(project.name).reduce((a,c)=>a+c.charCodeAt(0),0)%3}/>
         <div>
           <h2>{project.name}</h2>
           <p className="sf-muted">{project.description}</p>
+          <small>{workspace.deliveries[workspace.deliveries.length-1]?.version??"Sin entrega registrada"}</small>
         </div>
 
         <div className="sf-project-header-actions">
@@ -113,6 +131,7 @@ export function ProjectDetailPage() {
         <section className="sf-card sf-project-form-panel">
           <h3>Editar proyecto</h3>
           <ProjectForm project={project} />
+          <h4>Logo del proyecto</h4><div className="pf-logo-settings"><span className="pf-mini-icon" style={{color:project.color}}><ProjectLogo project={project}/></span><label className="pf-file-button">Importar SVG<input type="file" accept=".svg,image/svg+xml" onChange={async e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value='';if(!file)return;try{updateProject(project.id,{logoSvg:await readProjectLogo(file)});setLogoError('');}catch(error){setLogoError(error instanceof Error?error.message:'No se pudo importar el SVG.');}}}/></label>{project.logoSvg&&<button type="button" onClick={()=>updateProject(project.id,{logoSvg:null})}>Restablecer</button>}</div>{logoError&&<p role="alert" className="pf-error">{logoError}</p>}<h4>Estilo de portada</h4><div className="pf-cover-picker">{[0,1,2].map(n=><button type="button" key={n} aria-label={["Montañas","Geometría","Esfera"][n]} aria-pressed={(workspace.coverVariant??Array.from(project.name).reduce((a,c)=>a+c.charCodeAt(0),0)%3)===n} onClick={()=>updateWorkspace(project.id,w=>({...w,coverVariant:n}))}><PearlArt color={project.color} variant={n}/><span>{["Montañas","Geometría","Esfera"][n]}</span></button>)}</div>
           <button
             type="button"
             onClick={() => setEditing(false)}
@@ -122,10 +141,11 @@ export function ProjectDetailPage() {
         </section>
       )}
 
-      <section className="sf-card sf-project-detail-summary">
+      <nav className="pf-segments pf-workspace-tabs">{([ ["overview","Resumen"],["versions","Versiones"],["docs","Documentos"],["files","Archivos"],["tasks","Tareas"],["git","Git y evidencias"] ] as const).map(([key,label])=><button key={key} aria-pressed={tab===key} onClick={()=>setTab(key)}>{label}</button>)}</nav>
+      {tab==="overview"&&<div className="pf-workspace-grid"><section className="sf-card sf-project-detail-summary">
         <div className="sf-project-detail-top">
           <div>
-            <span className="sf-muted">Progreso general</span>
+            <span className="sf-muted">Progreso de tareas</span>
             <h3>{progress.percentage}%</h3>
           </div>
 
@@ -187,14 +207,15 @@ export function ProjectDetailPage() {
             Fecha límite: {project.dueDate}
           </p>
         )}
-      </section>
-
-      <section className="sf-card sf-project-tasks-panel">
+      </section><FocusTimer key={project.id} defaultProjectId={project.id}/><section className="sf-card pf-version-path"><h3>Ruta de desarrollo</h3><div className="pf-release-path">{workspace.deliveries.slice(-6).map(d=><button key={d.id} onClick={()=>setTab("versions")} className={d.verifiedAt?"verified":d.appliedAt?"applied":"received"}><span>{d.verifiedAt?"Validada":d.appliedAt?"Aplicada":"Recibida"}</span><strong>{d.version}</strong></button>)}</div>{!workspace.deliveries.length&&<p className="sf-muted">Registra la primera entrega para construir tu historial.</p>}<button className="pf-orange" onClick={()=>setTab("versions")}>Nueva implementación</button><p className="sf-muted">Tiempo vinculado: {formatDuration(entries.filter(e=>e.projectId===project.id).reduce((a,e)=>a+e.durationSeconds,0))}</p></section><DevelopmentActivity projectId={project.id}/></div>}
+      {(tab==="versions"||tab==="docs"||tab==="files")&&<DevelopmentPanel key={project.id+tab} projectId={project.id} initialTab={tab}/>}
+      {tab==="git"&&<ProjectEvidence projectId={project.id}/>}
+      {tab==="tasks"&&<section className="sf-card sf-project-tasks-panel">
         <ProjectTasks
           projectId={project.id}
           goalId={project.goalId}
         />
-      </section>
+      </section>}
     </div>
   );
 }

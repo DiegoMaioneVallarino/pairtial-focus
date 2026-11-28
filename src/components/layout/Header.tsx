@@ -1,54 +1,7 @@
-
-import {
-  Bell,
-  CalendarDays,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
-
-import "./Header.css";
-
-export function Header() {
-  const hour = new Date().getHours();
-
-  const greeting =
-    hour < 12
-      ? "Buenos días"
-      : hour < 19
-      ? "Buenas tardes"
-      : "Buenas noches";
-
-  return (
-    <header className="sf-header">
-      <div className="sf-header-greeting">
-        <h1>
-          {greeting}, <span>Diego</span>
-        </h1>
-
-        <p>Esta semana estás avanzando.</p>
-
-        <small>
-          Disciplina hoy, la vida que quieres mañana.
-        </small>
-      </div>
-
-      <div className="sf-header-actions">
-        <div className="sf-week-selector">
-          <CalendarDays size={18} />
-          <span>Esta semana</span>
-          <ChevronLeft size={16} />
-          <ChevronRight size={16} />
-        </div>
-
-        <button
-          className="sf-header-icon"
-          aria-label="Notificaciones"
-        >
-          <Bell size={20} />
-        </button>
-
-        <div className="sf-avatar">D</div>
-      </div>
-    </header>
-  );
-}
+import { DemoControl } from '../../features/pearl/DemoControl';
+import { useState } from 'react';
+import { Bell,Search } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useProjectsStore } from '../../features/projects/projects.store';
+import './Header.css';
+export function Header(){const [query,setQuery]=useState('');const projects=useProjectsStore(s=>s.projects);return <header className="sf-header pf-header"><div className="sf-header-greeting"><small>{new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})}</small><h1>Buen enfoque<span>.</span></h1><p>Continúa construyendo tu progreso.</p></div><div className="sf-header-actions"><DemoControl/><div className="pf-header-search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar proyecto…" aria-label="Buscar proyecto"/>{query.trim()&&<div className="pf-search-results">{projects.filter(p=>p.name.toLowerCase().includes(query.toLowerCase())).slice(0,6).map(p=><Link key={p.id} to={`/projects/${p.id}`} onClick={()=>setQuery('')}>{p.name}</Link>)}{!projects.some(p=>p.name.toLowerCase().includes(query.toLowerCase()))&&<p>Sin resultados</p>}</div>}</div><Link className="sf-header-icon" aria-label="Recordatorios y agenda" to="/calendar"><Bell size={19}/></Link><div className="sf-avatar" title="Perfil local">PF</div></div></header>}
