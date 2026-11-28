@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.29.0 — Development Event Engine
-Base de esta entrega: `pairtial-focus-v0.28.3-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.29.1 — Development Analytics
+Base de esta entrega: `pairtial-focus-v0.29.0-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -53,7 +53,7 @@ Base de esta entrega: `pairtial-focus-v0.28.3-src.zip`. Se conservan los documen
 | VII | 0.28.2 | AI Context Builder | Entregada; selección explícita y exportación local; navegador pendiente |
 | VII | 0.28.3 | Pairtial Delivery Protocol | Entregada; protocolo v1 local, autenticación de origen y navegador pendientes |
 | VIII | 0.29.0 | Development Event Engine | Entregada; proyección de registros, correlación local de contexto, navegador pendiente |
-| VIII | 0.29.1 | Development Analytics | Pendiente |
+| VIII | 0.29.1 | Development Analytics | Entregada; analítica de registros, navegador pendiente |
 | VIII | 0.29.2 | Sense Development | Pendiente |
 | VIII | 0.29.3 | Causal Development Model | Pendiente |
 
@@ -305,3 +305,11 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - La proyección no sustituye las fuentes de verdad ni constituye una auditoría inmutable: la validación vigente puede desaparecer tras un nuevo intento; comandos no registrados, journals físicos del agente, operaciones Git no importadas y sesiones sin vínculo explícito no se incorporan. Los metadatos de adjuntos no verifican sus bytes. Sin captura durable de todos los eventos de transición, ni envío automático, ni análisis causal. Exportación separada no contiene bytes de adjuntos, notas de pruebas, logs ni contenido de documentos, aunque títulos/metadatos pueden contener información sensible. No altera el ZIP de contexto anterior.
 - Validación: 337 pruebas (325 anteriores + 12 nuevas), 30 suites Node ejecutadas secuencialmente; 12 nuevas reejecutadas tras añadir metadatos estructurados y navegación inversa. Sintaxis de 208 TS/TSX, 63 CSS, 811 importaciones locales comprobadas. Node 22.16 Linux. Pendientes: build Vite, tipado integral, renderizado React y persistencia real del navegador por ZIP base sin configuración/dependencias. No se ejecutaron comprobadores de navegador.
 - Siguiente: v0.29.1 — Development Analytics.
+
+## v0.29.1 — Development Analytics
+- Analítica en Eventos: ventanas UTC de 7/30/90 días, actividad diaria, entregas, correcciones explícitas, mediana de recepción a aplicación, resultados de intentos, sesiones y comparaciones de regresión por base explícita. Exportación JSON independiente.
+- 11/11 pruebas nuevas; sintaxis de 210 TS/TSX, 64 CSS y 820 importaciones locales.
+- Sin medición causal ni productividad; fechas desconocidas excluidas, sesiones atribuidas a su finalización, resultados históricos no acreditan estado actual. Pendientes build Vite, tipado integral, navegador e IndexedDB.
+- Siguiente: v0.29.2 — Sense Development.
+
+- Suite acumulada: 31 suites Node ejecutadas correctamente (337 pruebas anteriores + 11 nuevas); comprobadores de navegador excluidos.

@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.29.0. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.29.1. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -181,6 +181,11 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `DevelopmentEvents.tsx` / `development-events.css`: pestaña Eventos en `ProjectDetailPage`, consultas independientes de snapshots/restores/evidence mediante Promise.allSettled, recarga explícita, filtros, paginación, inspector de enlaces y exportación independiente. No consulta journals físicos del agente ni adjuntos binarios.
 - `AIContextBuilder.tsx` registra un recibo de preparación antes de iniciar descarga; `Workspace.contextDispatches` opcional en el store persistente existente. Hash de manifiesto y UUID permiten correlación declarada, no autenticación. Sin datos de código en recibos. `tests/development-events.cjs` valida la proyección y el registro.
 
+## Development Analytics (v0.29.1)
+- `development-analytics.ts`: proyección agregada pura de Development Event Engine y comparaciones de Regression Tracker. No modifica registros.
+- `DevelopmentAnalytics.tsx` y `development-analytics.css`: pestaña Analítica dentro de Eventos, gráficos SVG, tabla accesible, filtros temporales y exportación JSON. Reutiliza las fuentes consultadas por `DevelopmentEvents.tsx`.
+- `tests/development-analytics.cjs`: límites temporales, muestras, regresiones y reconciliación de agregados.
+
 ## Inventario de archivos entregados
 
 ```text
@@ -256,6 +261,7 @@ src/features/development/ConflictResolver.tsx
 src/features/development/ContextStudio.tsx
 src/features/development/CoverageMatrix.tsx
 src/features/development/DeliveryImporter.tsx
+src/features/development/DevelopmentAnalytics.tsx
 src/features/development/DevelopmentEvents.tsx
 src/features/development/DevelopmentPanel.tsx
 src/features/development/EvidenceManager.tsx
@@ -295,6 +301,8 @@ src/features/development/coverage-matrix.ts
 src/features/development/delivery-import.css
 src/features/development/delivery-import.ts
 src/features/development/delivery-protocol.ts
+src/features/development/development-analytics.css
+src/features/development/development-analytics.ts
 src/features/development/development-events.css
 src/features/development/development-events.ts
 src/features/development/development.css
@@ -472,6 +480,7 @@ tests/conflict-resolver.cjs
 tests/coverage-matrix.cjs
 tests/delivery-import.cjs
 tests/delivery-protocol.cjs
+tests/development-analytics.cjs
 tests/development-events.cjs
 tests/evidence-browser.cjs
 tests/evidence-manager.cjs

@@ -1,12 +1,12 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.29.0 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.29.1 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.29.0 |
+| ID | Requisito | Estado al cierre de v0.29.1 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Preparar tres documentos obligatorios: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
@@ -222,3 +222,9 @@ El usuario puede activar explícitamente Git en el agente con ejecutable autoriz
 - Exponer fuentes ausentes y referencias no resueltas, permitir filtros, paginación, inspección, navegación y exportación JSON explícita.
 - Registrar solo metadatos de paquetes preparados para descarga y correlacionar por ID/proyecto declarado, sin inferir envío ni autenticidad. Límite 1000 recibos por proyecto sin descarte automático.
 - Reconocer el carácter de proyección no inmutable; no atribuir causas ni afirmar que se han registrado todas las operaciones del agente o Git. No modificar código ni los tres documentos del usuario al consultar eventos.
+
+## Criterios de aceptación v0.29.1 — Development Analytics
+- Ventanas de días UTC con límites explícitos; excluir fechas desconocidas e indicar fuentes no disponibles.
+- Contar intentos concluyentes por separado de pendientes; no duplicar comandos. No producir tasas o medianas sin muestras.
+- Comparar regresiones exclusivamente entre base registrada y entrega aplicada posterior; distinguir criterios incompatibles.
+- No inferir tiempo de trabajo a partir de latencias; exportar agregados y datos diarios sin código, logs ni adjuntos.
