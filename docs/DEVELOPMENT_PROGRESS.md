@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.27.1 — Capability Map
-Base de esta entrega: `pairtial-focus-v0.27.0-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.27.2 — Coverage Matrix
+Base de esta entrega: `pairtial-focus-v0.27.1-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -46,7 +46,7 @@ Base de esta entrega: `pairtial-focus-v0.27.0-src.zip`. Se conservan los documen
 | V | 0.26.3 | Regression Tracker | Entregada; UI y persistencia real pendientes |
 | VI | 0.27.0 | Requirements Registry | Entregada; UI y persistencia real pendientes |
 | VI | 0.27.1 | Capability Map | Entregada; UI y persistencia real pendientes |
-| VI | 0.27.2 | Coverage Matrix | Pendiente |
+| VI | 0.27.2 | Coverage Matrix | Entregada; navegador y tipado integral pendientes |
 | VI | 0.27.3 | Architecture Synchronizer | Pendiente |
 | VII | 0.28.0 | Git Integration | Pendiente |
 | VII | 0.28.1 | Git Operations | Pendiente |
@@ -236,3 +236,12 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Archivos nuevos: capability-map.ts, CapabilityMap.tsx, capability-map.css, tests/capability-map.cjs. Campo opcional del store existente. Sin dependencias nuevas ni cambios al agente. Límites: 300 capacidades, 80 requisitos directos y 40 dependencias por revisión, 512 KiB serializados por proyecto; cuota global del navegador puede ser menor.
 - Validación ejecutada: suite de Node.js/Linux, 242 anteriores + 12 nuevas = 254/254; incluye pruebas HTTP anteriores. Sintaxis de 197 TS/TSX, 58 CSS y 734 importaciones locales comprobadas. Pruebas del motor: revisiones, referencias, ciclos, archivo/reactivación, separación de relaciones, agregación, plegado, geometría, presupuesto y exportación. No se ejecutaron los generadores de pruebas de navegador. Build Vite, tipado integral, renderizado React, gestos, rendimiento y persistencia real del navegador pendientes (base sin package.json, configuración ni dependencias).
 - Siguiente: v0.27.2 — Coverage Matrix.
+
+
+## v0.27.2 — Coverage Matrix
+- Nueva pestaña Cobertura (`tab=coverage`), matriz paginada por requisito vigente, selector de entrega aplicada, filtros por capacidad/estado, búsqueda, inspector de referencias y resumen por subárbol con deduplicación. Excluye archivados del denominador e indica requisitos sin capacidad.
+- Cruza vínculos explícitos de archivo con el hash del inventario registrado actual (no escaneo vivo ni inventario histórico), entregas aplicadas y último intento de la definición histórica exacta en la entrega seleccionada. Pruebas pendientes, heredadas sin intento, incompatibles o de otra entrega no acreditan resultado correcto; resultados del agente requieren inventario coincidente y salida exitosa. No infiere que una prueba cubre semánticamente todos los criterios.
+- Respaldo documental registrado exige implementación declarada, criterios no vacíos, fuente manual o título importado coincidente, hashes coincidentes, vínculo a entrega y todos los intentos asociados de esa entrega correctos. No acredita respaldo actual si hay restauración posterior, revisión pendiente, escaneo de referencia posterior o entrega histórica. No implica validación funcional independiente ni identidad de archivos vivos.
+- Evidencias: consulta separada de metadatos de IndexedDB por proyecto, entrega, caso e intento exacto (jobId para agente); distinguir consulta no disponible de cero adjuntos. Inspección y comprobación de integridad individual mediante readEvidence; no modifica el estado de pruebas. Informe JSON explícito sin bytes de adjuntos; contexto habitual incluye informe predeterminado sin consultar IndexedDB y marca evidencias desconocidas. No cambia store, agente ni documentos del proyecto.
+- Archivos nuevos: coverage-matrix.ts, CoverageMatrix.tsx, coverage-matrix.css y tests/coverage-matrix.cjs. Validación ejecutada: 254 anteriores + 12 nuevas = 266 pruebas superadas (una desconexión ECONNRESET del test HTTP local-agent en paralelo; suite local-agent 11/11 al repetir aislada). Sintaxis de 199 TS/TSX, 59 CSS, 748 importaciones locales. No se ejecutaron generadores de navegador; build Vite, tipado completo, React e IndexedDB real pendientes por base incompleta. No se infiere cobertura de líneas ni se reconstruyen snapshots históricos.
+- Siguiente: v0.27.3 — Architecture Synchronizer.

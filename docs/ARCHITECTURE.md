@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.27.1. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.27.2. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -144,6 +144,10 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `capability-map.ts`: modelo de capacidades versionadas, validación de pertenencia y ciclos por relación, archivado/reactivación, presupuestos, agregación de requisitos activos únicos por subárbol, layout determinista y reporte sin inferencia de cobertura. La jerarquía organiza capacidades; las dependencias son aristas distintas, declaradas por el usuario.
 - `CapabilityMap.tsx` / `capability-map.css`: canvas con botones nativos, SVG de aristas, desplazamiento, zoom, búsqueda, plegado, edición y consulta de revisiones. `ProjectDetailPage.tsx` y `workspace-view.ts`: pestaña Capacidades y navegación URL. `development.store.ts`: campo opcional capabilities, clave existente; `context-export.ts`: mapa JSON opcional. `tests/capability-map.cjs`: doce pruebas de dominio. No se añaden dependencias ni se modifica el agente.
 
+## Coverage Matrix (v0.27.2)
+- `coverage-matrix.ts`: motor de consulta puro sobre registro, capacidades, inventario de referencia, entregas, planes e intentos; distingue respaldo documental, histórico, fallos y ausencia de vínculos. No altera datos ni importa Evidence Manager en runtime; acepta metadatos opcionales, no bytes. Agrega requisitos activos únicos por subárbol.
+- `CoverageMatrix.tsx` / `coverage-matrix.css`: pestaña Cobertura (`tab=coverage`), selector, búsqueda, filtros, paginación, inspector, consulta de metadatos IndexedDB y verificación individual mediante Evidence Manager. `context-export.ts`: reporte sin consulta asíncrona de evidencias; no incluye adjuntos. Sin campos nuevos en el store ni cambios al agente. `tests/coverage-matrix.cjs`: doce pruebas de dominio.
+
 ## Inventario de archivos entregados
 
 ```text
@@ -220,6 +224,7 @@ src/features/development/CapabilityMap.tsx
 src/features/development/CommandRunner.tsx
 src/features/development/ConflictResolver.tsx
 src/features/development/ContextStudio.tsx
+src/features/development/CoverageMatrix.tsx
 src/features/development/DeliveryImporter.tsx
 src/features/development/DevelopmentPanel.tsx
 src/features/development/EvidenceManager.tsx
@@ -248,6 +253,8 @@ src/features/development/context-format.ts
 src/features/development/context-history.ts
 src/features/development/context-setup.ts
 src/features/development/context-studio.css
+src/features/development/coverage-matrix.css
+src/features/development/coverage-matrix.ts
 src/features/development/delivery-import.css
 src/features/development/delivery-import.ts
 src/features/development/development.css
@@ -419,6 +426,7 @@ tests/capability-map.cjs
 tests/command-result.cjs
 tests/command-runner.mjs
 tests/conflict-resolver.cjs
+tests/coverage-matrix.cjs
 tests/delivery-import.cjs
 tests/evidence-browser.cjs
 tests/evidence-manager.cjs

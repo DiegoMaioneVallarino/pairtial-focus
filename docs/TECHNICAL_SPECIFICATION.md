@@ -1,12 +1,12 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.27.1 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.27.2 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.27.1 |
+| ID | Requisito | Estado al cierre de v0.27.2 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Preparar tres documentos obligatorios: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
@@ -15,7 +15,7 @@ Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto,
 | REQ-005 | Versionar y restaurar contenidos de archivos y documentos sin perder historia | Revisiones de documentos y almacenamiento de snapshots implementados; exportación verificable y restauración manual planificada con respaldo, historial y comprobación; grafo de relaciones registradas implementado; persistencia real de navegador y restauración automática pendientes |
 | REQ-006 | Aplicar cambios autorizados con respaldo, verificación y recuperación | Aplicación asistida de creación/reemplazo implementada con respaldo previo y hashes; resolución selectiva de conflictos con conservación local, aceptación entrante o edición manual; recuperación de aplicaciones interrumpidas con journal y propietario verificables implementada; restauración histórica automática y recuperación interrumpida pendientes |
 | REQ-007 | Registrar pruebas, resultados y evidencias asociadas a versiones | Catálogo por proyecto, definiciones fijadas por entrega, historial de intentos manuales y comandos autorizados, captura acotada de resultados y validación explícita implementados; evidencias adjuntas por entrega e intento implementadas, regresiones históricas implementadas; persistencia real en navegador pendiente |
-| REQ-008 | Relacionar requisitos, capacidades, archivos y pruebas | Registro versionado con IDs, criterios y vínculos explícitos a entregas, archivos y pruebas implementado; mapa jerárquico de capacidades y dependencias declaradas implementado; matriz de cobertura pendiente |
+| REQ-008 | Relacionar requisitos, capacidades, archivos y pruebas | Registro versionado con IDs, criterios y vínculos explícitos a entregas, archivos y pruebas implementado; mapa jerárquico de capacidades y dependencias declaradas implementado; matriz de cobertura documental implementada; sincronización arquitectónica pendiente |
 | REQ-009 | Integrar Git, exportar contexto y definir protocolo de entregas | Importación Git manual previa; paquete de contexto de documentos implementado; contexto selectivo con código y protocolo pendientes |
 | REQ-010 | Analizar eventos y sesiones sin confundir commits con tiempo efectivo | Registro y visualizaciones previas; integración causal pendiente |
 
@@ -176,3 +176,10 @@ El usuario puede preparar identidad, documentos y resumen, guardar un borrador o
 - Asociar requisitos existentes del mismo proyecto. Conservar vínculos históricos a requisitos archivados sin añadir otros nuevos archivados. Mostrar requisitos ausentes/archivados y deduplicar requisitos activos por subárbol; no contar prerrequisitos como descendientes ni inferir resultados de pruebas. Sin requisitos activos no se declara implementación. El avance es declarado, no cobertura verificada.
 - Canvas navegable con zoom, arrastre, ajuste, expansión/contracción, búsqueda, inspector, dependencias diferenciadas y edición explícita. Exportar mapa con revisiones y resúmenes declarados en el contexto cuando existan capacidades. Mantener compatibilidad con workspaces sin mapa, no modificar archivos fuente o documentos.
 - Presupuesto de 300 capacidades, 512 KiB serializados, 80 requisitos y 40 dependencias directos por revisión, sujeto a cuota global. Validación del motor y sintaxis ejecutadas; navegador, build completo, persistencia y usabilidad pendientes. No incluye generación automática de jerarquías, cobertura ni análisis causal.
+
+
+## Criterios de aceptación v0.27.2 — Coverage Matrix
+- Mostrar requisitos vigentes con estado declarado separado de coincidencia de archivos por ruta/hash en la referencia registrada, vínculo explícito a entrega aplicada y resultados de intentos de la revisión exacta de prueba en dicha entrega. No reutilizar resultados de otras entregas, ni tratar pruebas heredadas sin intento como acreditadas. Mostrar fallos, pendientes, ausencia e incompatibilidad. No inferir cobertura de líneas o funcionamiento semántico.
+- Respaldo registrado requiere criterios, declaración de implementación, fuente consistente cuando importada, archivos coincidentes, entrega vinculada y todos los intentos asociados de la entrega correctos con nota; no afirmar actualidad tras restauración, escaneo posterior, referencia pendiente o selección histórica. La referencia no es un escaneo del disco en vivo.
+- Consultar metadatos de evidencias exactas por proyecto/entrega/caso/intento, comprobar jobId si proviene del agente. Mostrar estado desconocido si no se consulta IndexedDB. Verificación individual de integridad a petición, no alterar resultados. Separar metadatos de bytes; contexto sin adjuntos ni consulta de IDB, informe explícito de cobertura documental.
+- Búsqueda, filtros, paginación, inspector y resumen por capacidades sin duplicar requisitos ni incluir dependencias como descendientes. No modificar store, definiciones, archivos ni documentos; UI y persistencia real pendientes de pruebas integrales.
