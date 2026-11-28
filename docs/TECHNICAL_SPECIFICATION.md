@@ -1,17 +1,17 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.23.2 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.23.3 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.23.2 |
+| ID | Requisito | Estado al cierre de v0.23.3 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Preparar tres documentos obligatorios: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
 | REQ-003 | Vincular y leer carpeta original con autorización, inventario y exclusiones | Vinculación autorizada de lectura (handle IndexedDB), inventario, exclusiones y explorador de lectura implementados; integración real de navegador pendiente |
-| REQ-004 | Importar entregas, normalizar rutas, comparar contenido y detectar conflictos | ZIP, archivos sueltos y carpetas con previsualización de destinos y cambios; mapeo global asistido por coincidencias de rutas; RAR directo, mapeo individual y diff por líneas pendientes |
+| REQ-004 | Importar entregas, normalizar rutas, comparar contenido y detectar conflictos | ZIP, archivos sueltos y carpetas con previsualización de destinos y cambios; mapeo global asistido por coincidencias de rutas; diff por líneas entre contenido local actual y entrega antes del registro; RAR directo, mapeo individual y comparación histórica pendientes |
 | REQ-005 | Versionar y restaurar contenidos de archivos y documentos sin perder historia | Revisiones de documentos implementadas; snapshots de código pendientes |
 | REQ-006 | Aplicar cambios autorizados con respaldo, verificación y recuperación | Pendiente; reemplazo manual existente |
 | REQ-007 | Registrar pruebas, resultados y evidencias asociadas a versiones | Registro manual previo; ejecución y regresiones pendientes |
@@ -72,3 +72,9 @@ El usuario puede preparar identidad, documentos y resumen, guardar un borrador o
 - Permitir quitar niveles de carpetas envolventes comunes (hasta 16), añadir un prefijo relativo o mantener rutas originales. No aplanar ramas distintas. Entregas completas deben destinarse a la raíz. Mostrar ejemplos inmediatos origen/destino y lista completa de cambios mapeados tras análisis.
 - Revalidar rutas, exclusiones de origen/destino, colisiones, límites e integridad del contenido. Invalidar la vista previa cuando el mapeo cambie; registrar prefijo y niveles retirados junto a la entrega solo tras confirmación. No modificar archivos físicos ni eliminar ausencias.
 - Las sugerencias usan una muestra inicial de hasta 80 rutas, comprueban hasta 24 candidatos sobre el conjunto admitido y presentan hasta seis alternativas. Si superan 2500 rutas admitidas no se calculan sugerencias, pero se mantiene el mapeo manual sujeto a los límites del análisis. No se implementan renombres por archivo, resolución de conflictos de contenido ni snapshots.
+
+## Criterios de aceptación v0.23.3
+- Abrir un archivo de la vista previa de entrega y leer bajo demanda su contenido entrante y el local autorizado. Aplicar el mismo mapeo y exclusiones; comprobar SHA-256 entrante contra el análisis. El inventario de referencia no es una copia del código anterior.
+- Mostrar diferencias por líneas en paralelo o unificadas, numeración, filtro de cambios y paginación de 150 filas. Distinguir finales LF, CRLF, CR y falta de terminador. Límite de 512 KiB por lado y 10.000 líneas; LCS acotado a un millón de celdas, fallback explícitamente aproximado.
+- Distinguir archivo ausente, binario, grande, acceso no disponible y cambios locales respecto a referencia. Una ausencia de la entrega no constituye eliminación. Mostrar contenido unilateral cuando la otra parte no se puede leer.
+- No conservar bytes después del registro ni editar, ejecutar, fusionar o reemplazar código. No añadir dependencias. La validación real de React y permisos continúa pendiente.

@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.23.2 — Intelligent Path Mapping
-Base de esta entrega: `pairtial-focus-v0.23.1-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.23.3 — File Diff Studio
+Base de esta entrega: `pairtial-focus-v0.23.2-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -31,7 +31,7 @@ Base de esta entrega: `pairtial-focus-v0.23.1-src.zip`. Se conservan los documen
 | II | 0.23.0 | Workspace Explorer | Entregada; validación React pendiente |
 | II | 0.23.1 | Universal Delivery Importer | Entregada parcial (RAR directo pendiente); validación React pendiente |
 | II | 0.23.2 | Intelligent Path Mapping | Entregada; validación React pendiente |
-| II | 0.23.3 | File Diff Studio | Pendiente |
+| II | 0.23.3 | File Diff Studio | Entregada; validación React pendiente |
 | III | 0.24.0 | Snapshot Storage | Pendiente |
 | III | 0.24.1 | Version History | Pendiente |
 | III | 0.24.2 | Restore Engine | Pendiente |
@@ -117,3 +117,9 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Pruebas ejecutadas: 65 anteriores + 10 nuevas = 75 pruebas de dominio. Nuevas pruebas de envolturas, src/src, carpeta src elegida, destinos ambiguos, protección de origen/destino, ramas distintas, entregas completas, colisiones, rutas inválidas y separación entre inspección y CRC. Tipado estricto de los motores de importación y mapeo superado.
 - Pendientes: build Vite, tipos de React completos y comprobación de interfaz/navegador; no se incluye package.json, tsconfig ni dependencias. Sugerencias heurísticas y globales, no renombres por archivo ni comparación semántica. RAR/7z directo, snapshots, escritura segura y restauración siguen pendientes. No se guardan bytes de las entregas. Se conserva el bloqueo de versiones duplicadas y entregas pendientes.
 - Siguiente: v0.23.3 — File Diff Studio.
+
+## v0.23.3 — File Diff Studio
+- Comparación de código antes de registrar la entrega, lectura selectiva ZIP/archivos sueltos/carpeta con hash y mapeo, contenido local autorizado y advertencia si diverge de referencia. Dos modos, filtro de cambios, paginación y finales de línea visibles. Las ausencias no se interpretan como eliminación.
+- Pruebas ejecutadas: 75 anteriores + 10 nuevas = 85 pruebas de dominio. Las nuevas verifican reconstrucción de las dos secuencias, finales de línea, límite LCS, mapeo ZIP, validación de hash, exclusiones, binarios/grandes, cambios locales, ausencia y errores de acceso. Tipado estricto del motor `file-diff.ts` y dependencias superado.
+- Pendientes: compilación Vite y tipado React completos (base sin package.json, tsconfig ni dependencias), permisos reales, renderizado y rendimiento en navegador. Sin bytes persistidos ni fusión, RAR directo pendiente. Comparación local actual, no snapshot histórico.
+- Siguiente: v0.24.0 — Snapshot Storage. Segunda fase entregada salvo compatibilidad RAR directa; no equivale a validación integral.

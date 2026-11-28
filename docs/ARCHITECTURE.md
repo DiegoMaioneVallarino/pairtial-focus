@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.23.2. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.23.3. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -62,6 +62,14 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `archive.ts`: `inspectZipPaths` reutiliza inspección del directorio central; no verifica bytes/CRC hasta `scanZip`. El análisis admite una transformación de rutas y protege tanto origen como destino. `delivery-import.ts` aplica el mismo mapa a ZIP, carpetas y archivos sueltos, comprobando envoltura compartida.
 - `DeliveryImporter.tsx` / `delivery-import.css`: mapeo global editable, sugerencias, vista previa de origen/destino; estado temporal React, sin clave persistente nueva. `Delivery.strippedLevels` opcional junto al prefijo. `DevelopmentPanel.tsx` conserva rutas mapeadas en cambios y metadatos; verifica aplicación manual como antes.
 - `tests/path-mapping.cjs`: diez pruebas de dominio. Sin operaciones de escritura, renombres individuales ni dependencia nueva.
+
+## File Diff Studio (v0.23.3)
+- `file-diff.ts`: lectura entrante bajo demanda, comprobación contra hash de análisis, lectura local, estados de referencia y LCS acotado con alineación de filas y finales de línea.
+- `archive.ts`: `readZipEntry` comparte parser, mapeo y exclusiones; verifica estructura del ZIP y descomprime únicamente la entrada solicitada, comprobando tamaño y CRC. El análisis inicial sigue verificando todas las entradas admitidas.
+- `workspace-explorer.ts`: diferencia ruta ausente de error de lectura o estructura y conserva BOM en la vista UTF-8.
+- `FileDiffStudio.tsx` / `file-diff.css`: lectura explícita, dos vistas, filtro, paginación y estados de acceso. `DeliveryImporter.tsx`: selección desde cambios analizados, invalida selección con nuevo análisis y no muestra comparación obsoleta si cambia referencia.
+- El contenido solo reside temporalmente en memoria. No hay snapshot ni comparación histórica después del registro, escritura de archivos o fusión.
+- `tests/file-diff.cjs`: diez pruebas de dominio con archivos y carpetas simulados.
 
 ## Inventario de archivos entregados
 
@@ -132,6 +140,7 @@ src/features/dashboard/data/dashboard.data.ts
 src/features/development/ContextStudio.tsx
 src/features/development/DeliveryImporter.tsx
 src/features/development/DevelopmentPanel.tsx
+src/features/development/FileDiffStudio.tsx
 src/features/development/WorkspaceBindingPanel.tsx
 src/features/development/WorkspaceExplorer.tsx
 src/features/development/WorkspaceOverview.tsx
@@ -145,6 +154,8 @@ src/features/development/delivery-import.css
 src/features/development/delivery-import.ts
 src/features/development/development.css
 src/features/development/development.store.ts
+src/features/development/file-diff.css
+src/features/development/file-diff.ts
 src/features/development/path-mapping.ts
 src/features/development/workspace-binding.css
 src/features/development/workspace-binding.ts
@@ -287,6 +298,7 @@ src/styles/pearl-focus.css
 src/styles/pearl-materials.css
 src/styles/tokens.css
 tests/delivery-import.cjs
+tests/file-diff.cjs
 tests/path-mapping.cjs
 tests/pearl-smoke.cjs
 tests/workspace-binding.cjs
