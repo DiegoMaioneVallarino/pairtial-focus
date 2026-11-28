@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.23.3. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.24.0. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -70,6 +70,14 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `FileDiffStudio.tsx` / `file-diff.css`: lectura explícita, dos vistas, filtro, paginación y estados de acceso. `DeliveryImporter.tsx`: selección desde cambios analizados, invalida selección con nuevo análisis y no muestra comparación obsoleta si cambia referencia.
 - El contenido solo reside temporalmente en memoria. No hay snapshot ni comparación histórica después del registro, escritura de archivos o fusión.
 - `tests/file-diff.cjs`: diez pruebas de dominio con archivos y carpetas simulados.
+
+## Snapshot Storage (v0.24.0)
+- `snapshot-storage.ts`: manifiesto schema 1 con ID, proyecto, ámbito (`workspace` o `delivery`), fecha, etiqueta, exclusiones, inventario SHA-256 y referencias opcionales de raíz/entrega. La captura utiliza callbacks de `scanDirectory` y `analyzeDelivery`/`scanZip`; los bytes capturados son los mismos usados para generar el hash. Relectura de entrega al registrar y comparación con vista previa.
+- IndexedDB `pairtial-snapshot-storage` v1: `manifests` con índice `projectId` y clave `id`; `blobs` con clave compuesta `[projectId, sha256]`. Validación previa de contenido, transacción conjunta de ambos stores y `add` para manifiestos inmutables. `put` de contenido verificado sobre la misma clave no genera una segunda referencia física y permite reparar un blob con bytes válidos. No es cifrado ni una copia externa. No hay GC ni política de borrado de snapshots todavía.
+- `SnapshotPanel.tsx` / `snapshot-storage.css`: panel Copias recuperables en Archivos, captura explícita de raíz autorizada, aviso de diferencias con inventario, historial, búsqueda, deduplicación lógica, verificación SHA-256 y descarga por archivo o ZIP. El ZIP lleva manifiesto separado y árbol `files/`; `context-export.ts` generaliza el escritor STORE a bytes binarios y CRC32. No modifica disco ni baseline.
+- `DeliveryImporter.tsx` y `DevelopmentPanel.tsx`: registro asíncrono captura y guarda contenido antes de añadir entrega con `snapshotId` opcional. La referencia y contexto se revalidan antes y después de persistir. IndexedDB y Zustand/localStorage no comparten transacción; si falla el registro, la captura queda accesible como entrega sin registro asociado. Las entregas antiguas solo tienen metadatos. Sin cambios en Dashboard ni Agenda.
+- Las capturas de workspace son observaciones secuenciales, no snapshots atómicos del filesystem. Las entregas son conjuntos parciales o completos de archivos entrantes y nunca se consideran por sí solas el estado instalado. La creación de snapshot de carpeta antes de aplicar manualmente es explícita; no se hace backup automático de la carpeta. Los archivos excluidos, permisos, symlinks y estructura de carpetas vacías no se restauran. El agente local, restauración, historial de versiones y reconciliación siguen pendientes.
+- `tests/snapshot-storage.cjs`: 11 pruebas de dominio; `tests/snapshot-browser.cjs`: generador de harness HTML para comprobación real de IndexedDB en Chromium (ejecución local bloqueada en el entorno de construcción).
 
 ## Inventario de archivos entregados
 
@@ -141,6 +149,7 @@ src/features/development/ContextStudio.tsx
 src/features/development/DeliveryImporter.tsx
 src/features/development/DevelopmentPanel.tsx
 src/features/development/FileDiffStudio.tsx
+src/features/development/SnapshotPanel.tsx
 src/features/development/WorkspaceBindingPanel.tsx
 src/features/development/WorkspaceExplorer.tsx
 src/features/development/WorkspaceOverview.tsx
@@ -157,6 +166,8 @@ src/features/development/development.store.ts
 src/features/development/file-diff.css
 src/features/development/file-diff.ts
 src/features/development/path-mapping.ts
+src/features/development/snapshot-storage.css
+src/features/development/snapshot-storage.ts
 src/features/development/workspace-binding.css
 src/features/development/workspace-binding.ts
 src/features/development/workspace-explorer.css
@@ -301,6 +312,8 @@ tests/delivery-import.cjs
 tests/file-diff.cjs
 tests/path-mapping.cjs
 tests/pearl-smoke.cjs
+tests/snapshot-browser.cjs
+tests/snapshot-storage.cjs
 tests/workspace-binding.cjs
 tests/workspace-explorer.cjs
 tests/workspace-view.cjs

@@ -1,18 +1,18 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.23.3 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.24.0 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.23.3 |
+| ID | Requisito | Estado al cierre de v0.24.0 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Preparar tres documentos obligatorios: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
 | REQ-003 | Vincular y leer carpeta original con autorización, inventario y exclusiones | Vinculación autorizada de lectura (handle IndexedDB), inventario, exclusiones y explorador de lectura implementados; integración real de navegador pendiente |
 | REQ-004 | Importar entregas, normalizar rutas, comparar contenido y detectar conflictos | ZIP, archivos sueltos y carpetas con previsualización de destinos y cambios; mapeo global asistido por coincidencias de rutas; diff por líneas entre contenido local actual y entrega antes del registro; RAR directo, mapeo individual y comparación histórica pendientes |
-| REQ-005 | Versionar y restaurar contenidos de archivos y documentos sin perder historia | Revisiones de documentos implementadas; snapshots de código pendientes |
+| REQ-005 | Versionar y restaurar contenidos de archivos y documentos sin perder historia | Revisiones de documentos y almacenamiento de snapshots implementados; exportación verificable; persistencia real de navegador y restauración automática pendientes |
 | REQ-006 | Aplicar cambios autorizados con respaldo, verificación y recuperación | Pendiente; reemplazo manual existente |
 | REQ-007 | Registrar pruebas, resultados y evidencias asociadas a versiones | Registro manual previo; ejecución y regresiones pendientes |
 | REQ-008 | Relacionar requisitos, capacidades, archivos y pruebas | Pendiente |
@@ -25,7 +25,7 @@ Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto,
 - Para proyectos creados con Studio: estado inicial planificación, activación y nuevas entregas condicionadas a tres documentos presentes y revisión declarada. Un cambio de documento invalida su revisión; no borra entregas ni desactiva proyectos ya activos. Proyectos antiguos conservan su comportamiento.
 - Los documentos iniciales aceptan Markdown/TXT con límite de 256 KiB de contenido editable (entrada de hasta 4 MiB para permitir bloques generados); las plantillas con marcadores pendientes no se consideran completas. La revisión es humana, no valida la exactitud semántica.
 - No ejecutar código recibido ni reemplazar/eliminar archivos sin autorización explícita. Los archivos ausentes en entregas parciales se conservan por defecto.
-- No almacenar secretos ni binarios de snapshots en localStorage. Agente local y almacenamiento durable serán fases futuras.
+- No almacenar secretos ni binarios de snapshots en localStorage. Los bytes de snapshots se guardan en IndexedDB; almacenamiento durable fuera del navegador y agente local serán fases futuras.
 - Las afirmaciones de una IA, la aplicación de archivos y las pruebas son eventos separados.
 
 ## Criterios de aceptación v0.22.0
@@ -78,3 +78,11 @@ El usuario puede preparar identidad, documentos y resumen, guardar un borrador o
 - Mostrar diferencias por líneas en paralelo o unificadas, numeración, filtro de cambios y paginación de 150 filas. Distinguir finales LF, CRLF, CR y falta de terminador. Límite de 512 KiB por lado y 10.000 líneas; LCS acotado a un millón de celdas, fallback explícitamente aproximado.
 - Distinguir archivo ausente, binario, grande, acceso no disponible y cambios locales respecto a referencia. Una ausencia de la entrega no constituye eliminación. Mostrar contenido unilateral cuando la otra parte no se puede leer.
 - No conservar bytes después del registro ni editar, ejecutar, fusionar o reemplazar código. No añadir dependencias. La validación real de React y permisos continúa pendiente.
+
+## Criterios de aceptación v0.24.0
+- Conservar bytes de cada nueva entrega admitida, usando las mismas reglas de mapeo y exclusión; volver a comprobar el inventario contra el análisis revisado antes de registrar. Entregas antiguas sin bytes no adquieren copias ficticias.
+- Capturar explícitamente el estado observado de una carpeta vinculada y autorizada, incluso vacía. Advertir divergencias respecto a la referencia, sin actualizarla ni modificar el disco. La captura de workspace es de archivos admitidos, no de dependencias, rutas excluidas, carpetas vacías ni metadatos del sistema. No es atómica respecto a escrituras externas; detener ediciones durante la captura.
+- Manifiestos inmutables por ID y blobs deduplicados por proyecto y SHA-256; escritura conjunta en transacción IndexedDB. Comprobar tamaño y hash, rechazar rutas inválidas y archivos excluidos. Un fallo de registro Zustand posterior puede dejar una captura entrante sin entrega asociada; la interfaz la identifica.
+- Consultar inventarios históricos, métricas lógicas de deduplicación y verificar/exportar los archivos exactos como ZIP (snapshot-manifest.json + files/) o individualmente. Sin importación de backups ni restauración automática en esta versión.
+- Límites existentes: 2500 archivos, 50 MiB por archivo, 200 MiB de contenido lógico por captura; límite de metadatos 600 KiB. ZIP de entrada hasta 100 MiB. Cuotas y memoria del navegador pueden reducir capacidad efectiva. No almacenar blobs en localStorage ni eliminar capturas automáticamente.
+- Advertir que borrar datos del sitio puede eliminar las copias y que las exclusiones no son detección exhaustiva de secretos. El usuario debe exportar copias externas y crear una captura de la carpeta antes de aplicar manualmente.

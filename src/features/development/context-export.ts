@@ -19,13 +19,19 @@ export function contextEntries(w:Workspace, project:{id:string;name:string}, inc
 export function downloadContextFile(name:string, data:Blob){const url=URL.createObjectURL(data);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
 // ZIP STORE (method 0); fixed, UTF-8 paths and standard CRC32. No runtime dependency.
-function crc32(bytes:Uint8Array):number {let c=0xffffffff;for(const b of bytes){c^=b;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;}
+const zipCrcTable=Uint32Array.from({length:256},(_,n)=>{let c=n;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);return c>>>0;});
+function crc32(bytes:Uint8Array):number {let c=0xffffffff;for(const b of bytes)c=(c>>>8)^zipCrcTable[(c^b)&255];return (c^0xffffffff)>>>0;}
 export function makeContextZip(entries:ExportEntry[]):ArrayBuffer {
   const encoder=new TextEncoder();
-  const records=entries.map(e=>({name:encoder.encode(e.path),data:encoder.encode(e.content),offset:0,crc:0}));
+  return makeBinaryZip(entries.map(e=>({path:e.path,data:encoder.encode(e.content)})),32*1024*1024);
+}
+export function makeBinaryZip(entries:{path:string;data:Uint8Array}[],maxBytes:number):ArrayBuffer {
+  const encoder=new TextEncoder();
+  const records=entries.map(e=>({name:encoder.encode(e.path),data:e.data,offset:0,crc:0}));
+  if(records.some(r=>r.name.length>65535))throw new Error("Ruta ZIP demasiado larga.");
   let size=0;for(const r of records){r.offset=size;r.crc=crc32(r.data);size+=30+r.name.length+r.data.length;}
   const centralOffset=size;const centralSize=records.reduce((n,r)=>n+46+r.name.length,0);
-  if(records.length>65534 || size+centralSize+22>32*1024*1024)throw new Error('Paquete de contexto demasiado grande.');
+  if(records.length>65534 || size+centralSize+22>maxBytes)throw new Error('Paquete de contexto demasiado grande.');
   const out=new Uint8Array(size+centralSize+22);const v=new DataView(out.buffer);
   const u16=(p:number,n:number)=>v.setUint16(p,n,true),u32=(p:number,n:number)=>v.setUint32(p,n,true);
   for(const r of records){const p=r.offset;u32(p,0x04034b50);u16(p+4,20);u16(p+6,0x800);u16(p+12,33);u32(p+14,r.crc);u32(p+18,r.data.length);u32(p+22,r.data.length);u16(p+26,r.name.length);out.set(r.name,p+30);out.set(r.data,p+30+r.name.length);}

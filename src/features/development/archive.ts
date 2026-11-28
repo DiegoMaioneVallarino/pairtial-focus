@@ -1,5 +1,6 @@
 import { excludedPath, defaultExclusions, validateInventory, workspaceLimits } from './workspace-policy';
 export interface FileRecord { path: string; size: number; sha256: string }
+export type CaptureFile = (meta:FileRecord,bytes:ArrayBuffer)=>void;
 export type Change = { path: string; kind: 'added' | 'modified' | 'unchanged' | 'missing'; before?: FileRecord; after?: FileRecord };
 export function safePath(path: string) {
   if (!path || /[\\:\x00-\x1f]/.test(path) || path.startsWith('/') || path.split('/').some(p => !p || p === '.' || p === '..')) throw new Error(`Ruta no válida: ${path}`);
@@ -22,8 +23,8 @@ export async function scanFolder(files: File[], rules:readonly string[]=defaultE
 }
 const crcTable=Uint32Array.from({length:256},(_,n)=>{let c=n;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);return c>>>0;});
 function crc32(bytes:Uint8Array){let c=0xffffffff;for(const b of bytes)c=(c>>>8)^crcTable[(c^b)&255];return (c^0xffffffff)>>>0;}
-export function scanZip(file:File,prefix:string,rules:readonly string[]=defaultExclusions,onExcluded?:(path:string)=>void,mapPath?:(path:string)=>string):Promise<FileRecord[]> {
-  return scanZipInternal(file,prefix,rules,onExcluded,mapPath);
+export function scanZip(file:File,prefix:string,rules:readonly string[]=defaultExclusions,onExcluded?:(path:string)=>void,mapPath?:(path:string)=>string,capture?:CaptureFile):Promise<FileRecord[]> {
+  return scanZipInternal(file,prefix,rules,onExcluded,mapPath,undefined,undefined,capture);
 }
 /** Inspect central directory names only. Payload/CRC checks still required at analysis. */
 export async function inspectZipPaths(file:File):Promise<string[]> {
@@ -38,7 +39,7 @@ export async function readZipEntry(file:File,path:string,rules:readonly string[]
   if(!data)throw new Error('Archivo no encontrado en la entrega.');
   return data;
 }
-async function scanZipInternal(file: File, prefix: string, rules:readonly string[], onExcluded?:(path:string)=>void,mapPath?:(path:string)=>string, inspectPaths?:string[], selection?:{path:string;maxBytes:number;receive:(bytes:ArrayBuffer)=>void}): Promise<FileRecord[]> {
+async function scanZipInternal(file: File, prefix: string, rules:readonly string[], onExcluded?:(path:string)=>void,mapPath?:(path:string)=>string, inspectPaths?:string[], selection?:{path:string;maxBytes:number;receive:(bytes:ArrayBuffer)=>void},capture?:CaptureFile): Promise<FileRecord[]> {
   if (file.size < 22) throw new Error('ZIP inválido.');
   if (file.size > 100 * 1024 * 1024) throw new Error('ZIP superior a 100 MB.');
   const buffer = await file.arrayBuffer(); const v = new DataView(buffer); const u = new Uint8Array(buffer);
@@ -78,7 +79,7 @@ async function scanZipInternal(file: File, prefix: string, rules:readonly string
       try { while(true){const part=await reader.read(); if(part.done) break; if(written+part.value.length>size) throw new Error('Tamaño ZIP inconsistente.'); out.set(part.value,written); written+=part.value.length;} } finally { await reader.cancel(); }
       if(written!==size) throw new Error('Tamaño ZIP inconsistente.'); bytes=out.buffer;
     } else throw new Error('Compresión ZIP no admitida.');
-    if(bytes.byteLength!==size) throw new Error('Tamaño ZIP inconsistente.'); if(crc32(new Uint8Array(bytes))!==expectedCrc)throw new Error(`CRC ZIP incorrecto: ${path}`); result.push(await record(path,bytes)); selection?.receive(bytes);
+    if(bytes.byteLength!==size) throw new Error('Tamaño ZIP inconsistente.'); if(crc32(new Uint8Array(bytes))!==expectedCrc)throw new Error(`CRC ZIP incorrecto: ${path}`); const meta=await record(path,bytes);result.push(meta);capture?.(meta,bytes); selection?.receive(bytes);
   }
   if(pos!==centralEnd)throw new Error('Directorio ZIP inconsistente.');
   if(inspectPaths)return [];

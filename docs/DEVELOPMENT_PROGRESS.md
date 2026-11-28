@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.23.3 — File Diff Studio
-Base de esta entrega: `pairtial-focus-v0.23.2-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.24.0 — Snapshot Storage
+Base de esta entrega: `pairtial-focus-v0.23.3-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -32,7 +32,7 @@ Base de esta entrega: `pairtial-focus-v0.23.2-src.zip`. Se conservan los documen
 | II | 0.23.1 | Universal Delivery Importer | Entregada parcial (RAR directo pendiente); validación React pendiente |
 | II | 0.23.2 | Intelligent Path Mapping | Entregada; validación React pendiente |
 | II | 0.23.3 | File Diff Studio | Entregada; validación React pendiente |
-| III | 0.24.0 | Snapshot Storage | Pendiente |
+| III | 0.24.0 | Snapshot Storage | Entregada; persistencia real y React pendientes |
 | III | 0.24.1 | Version History | Pendiente |
 | III | 0.24.2 | Restore Engine | Pendiente |
 | III | 0.24.3 | Version Graph | Pendiente |
@@ -123,3 +123,10 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Pruebas ejecutadas: 75 anteriores + 10 nuevas = 85 pruebas de dominio. Las nuevas verifican reconstrucción de las dos secuencias, finales de línea, límite LCS, mapeo ZIP, validación de hash, exclusiones, binarios/grandes, cambios locales, ausencia y errores de acceso. Tipado estricto del motor `file-diff.ts` y dependencias superado.
 - Pendientes: compilación Vite y tipado React completos (base sin package.json, tsconfig ni dependencias), permisos reales, renderizado y rendimiento en navegador. Sin bytes persistidos ni fusión, RAR directo pendiente. Comparación local actual, no snapshot histórico.
 - Siguiente: v0.24.0 — Snapshot Storage. Segunda fase entregada salvo compatibilidad RAR directa; no equivale a validación integral.
+
+## v0.24.0 — Snapshot Storage
+- Captura de bytes del workspace autorizado y de nuevas entregas, con mapeo/exclusiones existentes; nueva base IndexedDB de manifiestos y blobs deduplicados por proyecto/hash. Guardado del contenido entrante antes del registro de entrega, con revalidación de hashes; `snapshotId` opcional.
+- Panel Copias recuperables: captura de carpeta original bajo demanda (también vacía), historial con etiqueta y alcance, métricas lógicas, búsqueda, verificación y exportación de archivos/ZIP. ZIP binario con manifiesto y árbol files/. No se escribe en la carpeta original.
+- Pruebas ejecutadas: 85 anteriores + 11 nuevas = 96 de dominio; sintaxis de 173 TS/TSX y 46 CSS, 597 importaciones locales resueltas. Pruebas nuevas: captura y exclusiones, deduplicación lógica, raíz vacía, binarios, ZIP mapeado, discrepancias, manifiestos, rutas/hash/tamaño, verificación de blobs, comparación de inventarios, errores de lectura. El harness `tests/snapshot-browser.cjs` se generó correctamente, pero la ejecución de Chromium fue bloqueada por política de navegación del entorno (ERR_BLOCKED_BY_ADMINISTRATOR). No se cuenta como prueba superada.
+- Pendientes: integración real de IndexedDB, persistencia tras recarga, cuota, transacciones y deduplicación física en navegador; Vite y React completos (base sin package.json/tsconfig/dependencias). El snapshot de carpeta es manual y no atómico frente a ediciones externas. Las copias dependen del origen del navegador; exportación externa recomendada, sin importador de backups, borrado, GC ni restauración directa todavía. Las entregas anteriores no son recuperables salvo que el usuario tenga sus archivos originales. Continúa pendiente RAR/7z directo.
+- Siguiente: v0.24.1 — Version History: separar versiones objetivo, entregas y estados instalados; relacionar snapshots con historial y permitir múltiples entregas por versión.

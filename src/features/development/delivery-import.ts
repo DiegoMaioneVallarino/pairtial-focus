@@ -1,4 +1,4 @@
-import { compare, record, scanZip, inspectZipPaths, type Change, type FileRecord } from './archive';
+import { compare, record, scanZip, inspectZipPaths, type Change, type FileRecord, type CaptureFile } from './archive';
 import { defaultExclusions, excludedPath, validateInventory, workspaceLimits } from './workspace-policy';
 
 import { deliveryPath, validateDeliveryPaths, mapDeliveryPath, normalizeMapping, validateWrapper } from './path-mapping';
@@ -39,16 +39,16 @@ export async function inspectDeliveryPaths(source:DeliverySource):Promise<string
  const paths=source.kind==='zip'?await inspectZipPaths(source.file):source.files.map(f=>f.path);
  return paths.map(deliveryPath);
 }
-export async function analyzeDelivery(source:DeliverySource,baseline:FileRecord[],prefix:string,full:boolean,rules:readonly string[]=defaultExclusions,strip=0):Promise<DeliveryPreview>{
+export async function analyzeDelivery(source:DeliverySource,baseline:FileRecord[],prefix:string,full:boolean,rules:readonly string[]=defaultExclusions,strip=0,capture?:CaptureFile):Promise<DeliveryPreview>{
  const mapping=normalizeMapping({prefix,strip});const base=mapping.prefix;
  if(full&&base)throw new Error('Una entrega completa debe tener como destino la raíz del proyecto.');
  if(strip)validateWrapper((await inspectDeliveryPaths(source)).filter(p=>!excludedPath(p,rules)),mapping);
  const excluded:string[]=[];let files:FileRecord[]=[];let total=0;
- if(source.kind==='zip'){files=await scanZip(source.file,base,rules,path=>excluded.push(path),path=>mapDeliveryPath(path,mapping));}
+ if(source.kind==='zip'){files=await scanZip(source.file,base,rules,path=>excluded.push(path),path=>mapDeliveryPath(path,mapping),capture);}
  else {
   if(source.files.length>maxEntries)throw new Error('Demasiadas entradas en la entrega.');
   const seen=new Set<string>();
-  for(const entry of source.files){const relative=deliveryPath(entry.path);let path:string;if(excludedPath(relative,rules)){try{path=mapDeliveryPath(relative,mapping);}catch{path=relative;}excluded.push(path);continue;}path=mapDeliveryPath(relative,mapping);if(excludedPath(path,rules)){excluded.push(path);continue;}const key=path.toLowerCase();if(seen.has(key))throw new Error(`Ruta duplicada: ${path}`);seen.add(key);total+=entry.file.size;if(files.length>=workspaceLimits.files||entry.file.size>workspaceLimits.fileBytes||total>workspaceLimits.totalBytes)throw new Error('Límite de entrega excedido.');files.push(await record(path,await entry.file.arrayBuffer()));}
+  for(const entry of source.files){const relative=deliveryPath(entry.path);let path:string;if(excludedPath(relative,rules)){try{path=mapDeliveryPath(relative,mapping);}catch{path=relative;}excluded.push(path);continue;}path=mapDeliveryPath(relative,mapping);if(excludedPath(path,rules)){excluded.push(path);continue;}const key=path.toLowerCase();if(seen.has(key))throw new Error(`Ruta duplicada: ${path}`);seen.add(key);total+=entry.file.size;if(files.length>=workspaceLimits.files||entry.file.size>workspaceLimits.fileBytes||total>workspaceLimits.totalBytes)throw new Error('Límite de entrega excedido.');const bytes=await entry.file.arrayBuffer();if(bytes.byteLength!==entry.file.size)throw new Error("El archivo cambió durante la lectura.");const meta=await record(path,bytes);files.push(meta);capture?.(meta,bytes);}
  }
  if(!files.length)throw new Error('La entrega no contiene archivos admitidos.');
  validateInventory(files);validateDeliveryPaths(files,baseline);files.sort((a,b)=>a.path.localeCompare(b.path));

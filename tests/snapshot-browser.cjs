@@ -1,0 +1,23 @@
+// Optional browser harness: NODE_PATH=$(npm root -g) node tests/snapshot-browser.cjs > snapshot-browser.html
+// Serve the HTML on localhost and open it in Chromium; body reports PASS or FAIL.
+const fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
+const root=path.resolve(__dirname,'../src/features/development'),modules={};
+function add(name){if(modules[name])return;const source=fs.readFileSync(path.join(root,name+'.ts'),'utf8');const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;modules[name]=js;for(const m of js.matchAll(/require\("\.\/([^"/]+)"\)/g))add(m[1]);}
+add('snapshot-storage');
+const test=String.raw`async()=>{
+ const S=load('snapshot-storage'),A=load('archive');const assert=(x,m)=>{if(!x)throw Error(m);};
+ const dbname='pairtial-snapshot-storage';const project=crypto.randomUUID();let checks=0;const pass=(x,m)=>{assert(x,m);checks++;};
+ const entry=(name,body)=>({kind:'file',name,getFile:async()=>new File([body],name)});const root=entries=>({kind:'directory',async *values(){yield* entries;}});
+ const c=await S.captureWorkspace(root([entry('a.ts','same'),entry('b.bin',new Uint8Array([0,255,7]))]),[]);const m=S.createSnapshot(project,'workspace','first',c.files,[]);await S.saveSnapshot(m,c);
+ const c2=await S.captureWorkspace(root([entry('renamed.ts','same'),entry('b.bin',new Uint8Array([0,255,7]))]),[]);const m2=S.createSnapshot(project,'workspace','second',c2.files,[]);await S.saveSnapshot(m2,c2);
+ pass((await S.listSnapshots(project)).length===2,'manifests persisted');pass((await S.listSnapshots('other')).length===0,'project isolation');pass(!await S.getSnapshot('other',m.id),'wrong project lookup');
+ const count=await new Promise((ok,fail)=>{const req=indexedDB.open(dbname,1);req.onerror=()=>fail(req.error);req.onsuccess=()=>{const db=req.result;const tx=db.transaction('blobs');const r=tx.objectStore('blobs').count(IDBKeyRange.bound([project,''],[project,'\uffff']));r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error);tx.oncomplete=()=>db.close();};});pass(count===2,'actual deduplication across manifests');
+ pass(await (await S.readSnapshotFile(m,'a.ts')).text()==='same','historic bytes read');pass(await S.verifySnapshot(m2)===2,'hash verification');
+ const zip=await S.exportSnapshot(m);const files=await A.scanZip(new File([zip],'snapshot.zip'),'',[]);pass(files.some(x=>x.path==='files/b.bin'&&x.sha256===m.files.find(x=>x.path==='b.bin').sha256),'binary ZIP round trip');
+ const extra=await S.captureWorkspace(root([entry('new.ts','new')]),[]);let failed=false;try{await S.saveSnapshot({...m,files:extra.files},extra);}catch{failed=true;}pass(failed,'duplicate immutable manifest rejected');pass((await S.listSnapshots(project)).length===2,'failed transaction leaves manifests unchanged');
+ const extraHash=extra.files[0].sha256;const orphan=await new Promise((ok,fail)=>{const req=indexedDB.open(dbname,1);req.onerror=()=>fail(req.error);req.onsuccess=()=>{const db=req.result;const tx=db.transaction('blobs');const r=tx.objectStore('blobs').get([project,extraHash]);r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error);tx.oncomplete=()=>db.close();};});pass(orphan===undefined,'aborted transaction leaves no new blob');
+ const empty=await S.captureWorkspace(root([]),[]);const em=S.createSnapshot(project,'workspace','empty',[],[]);await S.saveSnapshot(em,empty);pass((await S.getSnapshot(project,em.id)).files.length===0,'empty manifest durable');
+ // Check read after real document reload via a second phase stored in sessionStorage.
+ sessionStorage.setItem('snapshot-browser-project',JSON.stringify({project,id:m.id,checks}));document.body.textContent='RELOAD '+checks;location.reload();
+}`;
+console.log(`<!doctype html><meta charset=utf-8><body>RUNNING</body><script>const sources=${JSON.stringify(modules).replace(/</g,'\\u003c')};const cache={};function load(n){if(cache[n])return cache[n].exports;const m={exports:{}};cache[n]=m;new Function('require','module','exports',sources[n])(p=>load(p.replace(/^\\.\\//,'')),m,m.exports);return m.exports;}const run=${test};(async()=>{const saved=sessionStorage.getItem('snapshot-browser-project');if(saved){sessionStorage.removeItem('snapshot-browser-project');const p=JSON.parse(saved),S=load('snapshot-storage'),m=await S.getSnapshot(p.project,p.id);if(!m||await (await S.readSnapshotFile(m,'a.ts')).text()!=='same')throw Error('reload persistence');document.body.textContent='PASS '+(p.checks+1)+' browser checks';}else await run();})().catch(e=>{document.body.textContent='FAIL '+e.stack;});</script>`);
