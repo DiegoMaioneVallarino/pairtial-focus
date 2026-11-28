@@ -1,12 +1,12 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.27.2 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.27.3 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.27.2 |
+| ID | Requisito | Estado al cierre de v0.27.3 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Preparar tres documentos obligatorios: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
@@ -15,7 +15,7 @@ Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto,
 | REQ-005 | Versionar y restaurar contenidos de archivos y documentos sin perder historia | Revisiones de documentos y almacenamiento de snapshots implementados; exportación verificable y restauración manual planificada con respaldo, historial y comprobación; grafo de relaciones registradas implementado; persistencia real de navegador y restauración automática pendientes |
 | REQ-006 | Aplicar cambios autorizados con respaldo, verificación y recuperación | Aplicación asistida de creación/reemplazo implementada con respaldo previo y hashes; resolución selectiva de conflictos con conservación local, aceptación entrante o edición manual; recuperación de aplicaciones interrumpidas con journal y propietario verificables implementada; restauración histórica automática y recuperación interrumpida pendientes |
 | REQ-007 | Registrar pruebas, resultados y evidencias asociadas a versiones | Catálogo por proyecto, definiciones fijadas por entrega, historial de intentos manuales y comandos autorizados, captura acotada de resultados y validación explícita implementados; evidencias adjuntas por entrega e intento implementadas, regresiones históricas implementadas; persistencia real en navegador pendiente |
-| REQ-008 | Relacionar requisitos, capacidades, archivos y pruebas | Registro versionado con IDs, criterios y vínculos explícitos a entregas, archivos y pruebas implementado; mapa jerárquico de capacidades y dependencias declaradas implementado; matriz de cobertura documental implementada; sincronización arquitectónica pendiente |
+| REQ-008 | Relacionar requisitos, capacidades, archivos y pruebas | Registro versionado con IDs, criterios y vínculos explícitos a entregas, archivos y pruebas implementado; mapa jerárquico de capacidades y dependencias declaradas implementado; matriz de cobertura documental implementada; sincronización arquitectónica de inventarios y auditoría de referencias implementadas; interpretación semántica pendiente |
 | REQ-009 | Integrar Git, exportar contexto y definir protocolo de entregas | Importación Git manual previa; paquete de contexto de documentos implementado; contexto selectivo con código y protocolo pendientes |
 | REQ-010 | Analizar eventos y sesiones sin confundir commits con tiempo efectivo | Registro y visualizaciones previas; integración causal pendiente |
 
@@ -183,3 +183,10 @@ El usuario puede preparar identidad, documentos y resumen, guardar un borrador o
 - Respaldo registrado requiere criterios, declaración de implementación, fuente consistente cuando importada, archivos coincidentes, entrega vinculada y todos los intentos asociados de la entrega correctos con nota; no afirmar actualidad tras restauración, escaneo posterior, referencia pendiente o selección histórica. La referencia no es un escaneo del disco en vivo.
 - Consultar metadatos de evidencias exactas por proyecto/entrega/caso/intento, comprobar jobId si proviene del agente. Mostrar estado desconocido si no se consulta IndexedDB. Verificación individual de integridad a petición, no alterar resultados. Separar metadatos de bytes; contexto sin adjuntos ni consulta de IDB, informe explícito de cobertura documental.
 - Búsqueda, filtros, paginación, inspector y resumen por capacidades sin duplicar requisitos ni incluir dependencias como descendientes. No modificar store, definiciones, archivos ni documentos; UI y persistencia real pendientes de pruebas integrales.
+
+
+## Criterios de aceptación v0.27.3 — Architecture Synchronizer
+- Comparar rutas exactas, tamaños y SHA-256 del inventario registrado con el último bloque arquitectónico revisado. No inferir renombres ni comparar como altas/bajas ámbitos distintos. Una referencia inexistente no equivale a un inventario vacío.
+- Detectar referencias explícitas a archivos/directorios en Markdown sin ejecutar código ni deducir responsabilidades; distinguir exclusiones y ausencia de referencia. Permitir escaneo explícito de solo lectura, sin sustituir automáticamente el inventario.
+- Previsualizar y aprobar una propuesta limitada al bloque revisado, sin alterar texto manual; rechazar propuestas obsoletas, bloque inválido, referencia pendiente de revisión y documentos fuera de límites. Guardar nueva revisión con invalidación de revisión de contexto, conservando historial.
+- Exportar informe JSON de referencia independiente y en contexto; no incluir bytes de código ni credenciales de sesión. La comprobación física no acredita comportamiento ni constituye escaneo atómico.

@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.27.2. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.27.3. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -148,6 +148,11 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `coverage-matrix.ts`: motor de consulta puro sobre registro, capacidades, inventario de referencia, entregas, planes e intentos; distingue respaldo documental, histórico, fallos y ausencia de vínculos. No altera datos ni importa Evidence Manager en runtime; acepta metadatos opcionales, no bytes. Agrega requisitos activos únicos por subárbol.
 - `CoverageMatrix.tsx` / `coverage-matrix.css`: pestaña Cobertura (`tab=coverage`), selector, búsqueda, filtros, paginación, inspector, consulta de metadatos IndexedDB y verificación individual mediante Evidence Manager. `context-export.ts`: reporte sin consulta asíncrona de evidencias; no incluye adjuntos. Sin campos nuevos en el store ni cambios al agente. `tests/coverage-matrix.cjs`: doce pruebas de dominio.
 
+## Architecture Synchronizer (v0.27.3)
+- `features/development/architecture-sync.ts`: auditoría pura de inventario, lectura/validación estricta del bloque revisado, comparación de ámbito, referencias Markdown explícitas, construcción y revalidación de propuestas. El bloque PAIRTIAL:ARCHITECTURE es contenido editable versionado, distinto de PAIRTIAL:GENERATED (solo exportación). No deduce semántica, no escribe disco.
+- `ArchitectureSynchronizer.tsx` / `architecture-sync.css`: vista dentro de ContextStudio en Arquitectura; métricas, búsqueda, filtros, paginación, informe y propuesta explícita. Lectura de carpeta con `loadRoot`, `ensureReadPermission`, `scanDirectory`; conserva diferencias en memoria y no modifica baseline. Usa `useDevelopmentStore.update` para crear revisión con nota y preservar historial. Sin campos persistentes nuevos.
+- `context-export.ts`: `architecture/sync-report.json` cuando existe documento; fuente registrada, no resultados del escaneo opcional. `tests/architecture-sync.cjs`: doce pruebas puras, incluyendo round-trip y límites; `pearl-smoke.cjs` comprueba nuevo contenido del contexto.
+
 ## Inventario de archivos entregados
 
 ```text
@@ -220,6 +225,7 @@ src/features/dashboard/components/ProjectsOverview.tsx
 src/features/dashboard/components/TodaySchedule.tsx
 src/features/dashboard/components/UpcomingReminders.tsx
 src/features/dashboard/data/dashboard.data.ts
+src/features/development/ArchitectureSynchronizer.tsx
 src/features/development/CapabilityMap.tsx
 src/features/development/CommandRunner.tsx
 src/features/development/ConflictResolver.tsx
@@ -241,6 +247,8 @@ src/features/development/VersionHistory.tsx
 src/features/development/WorkspaceBindingPanel.tsx
 src/features/development/WorkspaceExplorer.tsx
 src/features/development/WorkspaceOverview.tsx
+src/features/development/architecture-sync.css
+src/features/development/architecture-sync.ts
 src/features/development/archive.ts
 src/features/development/capability-map.css
 src/features/development/capability-map.ts
@@ -422,6 +430,7 @@ src/styles/pearl-compact.css
 src/styles/pearl-focus.css
 src/styles/pearl-materials.css
 src/styles/tokens.css
+tests/architecture-sync.cjs
 tests/capability-map.cjs
 tests/command-result.cjs
 tests/command-runner.mjs

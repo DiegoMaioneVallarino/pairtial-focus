@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.27.2 — Coverage Matrix
-Base de esta entrega: `pairtial-focus-v0.27.1-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.27.3 — Architecture Synchronizer
+Base de esta entrega: `pairtial-focus-v0.27.2-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -47,7 +47,7 @@ Base de esta entrega: `pairtial-focus-v0.27.1-src.zip`. Se conservan los documen
 | VI | 0.27.0 | Requirements Registry | Entregada; UI y persistencia real pendientes |
 | VI | 0.27.1 | Capability Map | Entregada; UI y persistencia real pendientes |
 | VI | 0.27.2 | Coverage Matrix | Entregada; navegador y tipado integral pendientes |
-| VI | 0.27.3 | Architecture Synchronizer | Pendiente |
+| VI | 0.27.3 | Architecture Synchronizer | Entregada; navegador y tipado integral pendientes |
 | VII | 0.28.0 | Git Integration | Pendiente |
 | VII | 0.28.1 | Git Operations | Pendiente |
 | VII | 0.28.2 | AI Context Builder | Pendiente |
@@ -245,3 +245,14 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Evidencias: consulta separada de metadatos de IndexedDB por proyecto, entrega, caso e intento exacto (jobId para agente); distinguir consulta no disponible de cero adjuntos. Inspección y comprobación de integridad individual mediante readEvidence; no modifica el estado de pruebas. Informe JSON explícito sin bytes de adjuntos; contexto habitual incluye informe predeterminado sin consultar IndexedDB y marca evidencias desconocidas. No cambia store, agente ni documentos del proyecto.
 - Archivos nuevos: coverage-matrix.ts, CoverageMatrix.tsx, coverage-matrix.css y tests/coverage-matrix.cjs. Validación ejecutada: 254 anteriores + 12 nuevas = 266 pruebas superadas (una desconexión ECONNRESET del test HTTP local-agent en paralelo; suite local-agent 11/11 al repetir aislada). Sintaxis de 199 TS/TSX, 59 CSS, 748 importaciones locales. No se ejecutaron generadores de navegador; build Vite, tipado completo, React e IndexedDB real pendientes por base incompleta. No se infiere cobertura de líneas ni se reconstruyen snapshots históricos.
 - Siguiente: v0.27.3 — Architecture Synchronizer.
+
+
+## v0.27.3 — Architecture Synchronizer
+- Nueva vista Documentos → Arquitectura → Sincronizar arquitectura. Compara el inventario de la última revisión aceptada con la referencia registrada: altas, ausencias y modificaciones por ruta, tamaño y SHA-256. Primera revisión y cambios de raíz/exclusiones no generan diferencias históricas inventadas.
+- Auditoría conservadora de rutas relativas explícitas en código inline Markdown; distingue presentes, no encontradas, excluidas y sin referencia. No interpreta árboles en bloques de código ni responsabilidades de módulos.
+- Lectura opcional de carpeta vinculada (agente o handle), con exclusiones y verificación de hashes; no modifica la referencia. Si se detectan diferencias físicas, se requiere registrar la referencia correcta antes de aprobar desde el panel. Lectura no atómica ni seguimiento continuo.
+- Propuesta revisable que incorpora o sustituye exclusivamente el bloque PAIRTIAL:ARCHITECTURE, conservando texto manual antes y después. Guardado mediante Context Studio, historial existente e invalidación de revisión humana; rechazo de propuestas obsoletas, bloques manipulados y límites excedidos. Sin cambios en store, agente o dependencias.
+- Exportación JSON independiente y `architecture/sync-report.json` en el contexto para IA; informe de referencia, no escaneo en vivo ni análisis semántico.
+- Validación: 278 pruebas de dominio/HTTP (266 anteriores y 12 nuevas); se actualizó la expectativa del número de archivos del contexto en la prueba smoke. Suite anterior ejecutada secuencialmente; comprobaciones nuevas de referencias, diferencias, cambio de ámbito, límites, integridad del bloque, CRLF, historial y exportación. Sintaxis de 201 TS/TSX, 60 CSS y 761 importaciones locales comprobadas. Pendientes build Vite, tipado integral, React, permisos reales de navegador/Windows e IndexedDB. No se incluyen configuración raíz ni dependencias.
+- Límites heredados: 256 KiB por documento, 1 MiB de historial por proyecto. Los inventarios demasiado grandes se rechazan; no se truncan ni se descartan revisiones. No se deducen renombres, importaciones, responsabilidades o dependencias semánticas.
+- Siguiente: v0.28.0 — Git Integration.
