@@ -1,0 +1,240 @@
+# Pairtial Focus — Arquitectura
+
+Revisión: v0.22.1. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+
+## Capas y responsabilidades
+- `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
+- `src/pages`: páginas React; Dashboard, Agenda y Proyectos conservan su distribución Pearl.
+- `src/components/layout`: navegación y shell.
+- `src/features/projects`: identidad, tareas vinculadas y asistente Studio. `project-creation.ts` coordina creación en los stores existentes; `ProjectCreationStudio` administra datos temporales antes de crear.
+- `src/features/development`: documentos, preparación (`context-setup.ts`), inventario, ZIP, entregas y comprobaciones. `development.store.ts` guarda documentos y metadatos opcionales de preparación.
+- `src/features/pearl`: componentes visuales, demo, jornada, evidencia Git y actividad.
+- `src/features/sense`, `activity`, `ledger`, `actions`: temporización, historial y modelo causal.
+- `src/styles`: tokens y capas Pearl. Los estilos del Studio quedan acotados a sus componentes.
+- `tests/pearl-smoke.cjs`: pruebas de dominio con adaptador en memoria.
+
+## Rutas de navegación actuales
+`/`, `/goals`, `/calendar`, `/habits`, `/tasks`, `/projects`, `/projects/:projectId`, `/progress`, `/statistics`, `/finances`, `/planner`, `/academy`, `/academy/:courseId`, `/activity-explorer`.
+
+## Flujo de creación
+`ProjectsPage` → `ProjectCreationStudio` → `createStudioProject` → `useProjectsStore` + `useDevelopmentStore` → `ProjectDetailPage`.
+Contexto y metadatos se mantienen en un único workspace por proyecto; no se copia a un store separado. La lógica de preparación se comparte mediante `context-setup.ts`. La futura vinculación física, snapshots y escritura segura se implementarán en fases independientes.
+
+## Context Foundation (v0.22.1)
+- `ContextStudio.tsx` y `context-studio.css`: editor, historial y diferencias, exportación. Borradores en estado React hasta guardar explícitamente.
+- `context-history.ts`: historial por documento, fuente y nota, restauración no destructiva, diff LCS con límite y fallback señalado.
+- `context-format.ts`: marcadores de secciones generadas; separa texto manual al importar.
+- `context-export.ts`: proyección del workspace en Markdown + manifiesto; serialización ZIP STORE y CRC32.
+- `development.store.ts`: único punto de actualización de workspace, captura cambios de texto y conserva revisión humana únicamente si los documentos no cambian. Campo opcional `contextHistory` en clave persistente existente.
+- Inventario y entregas son fuentes de verdad para los bloques generados; no son copias editables. Historial de documentos no equivale a snapshots de código.
+
+## Inventario de archivos entregados
+```text
+docs/ARCHITECTURE.md
+docs/DEVELOPMENT_PROGRESS.md
+docs/PEARL_EXPERIENCE_v0.21.5.md
+docs/PEARL_REFINEMENT_v0.21.6.md
+docs/PEARL_REFINEMENT_v0.21.7.md
+docs/PEARL_REFINEMENT_v0.21.8.md
+docs/TECHNICAL_SPECIFICATION.md
+src/app/App.css
+src/app/App.tsx
+src/components/layout/AppShell.css
+src/components/layout/AppShell.tsx
+src/components/layout/Header.css
+src/components/layout/Header.tsx
+src/components/layout/LegacyHeader.tsx
+src/components/layout/Sidebar.css
+src/components/layout/Sidebar.tsx
+src/components/ui/Card.tsx
+src/components/ui/ProgressBar.tsx
+src/components/ui/StatCard.tsx
+src/features/academy/academy.data.ts
+src/features/academy/academy.mastery.ts
+src/features/academy/academy.store.ts
+src/features/academy/academy.types.ts
+src/features/academy/academy.utils.ts
+src/features/academy/components/CourseCard.tsx
+src/features/academy/components/CourseContentEditor.tsx
+src/features/academy/components/CourseForm.tsx
+src/features/academy/components/CourseMastery.tsx
+src/features/academy/components/LearningPath.tsx
+src/features/academy/components/LessonEditor.tsx
+src/features/academy/components/LessonViewer.tsx
+src/features/academy/components/QuestionEditor.tsx
+src/features/academy/components/QuizViewer.tsx
+src/features/actions/action.store.ts
+src/features/actions/action.types.ts
+src/features/activity/activity.store.ts
+src/features/activity/activity.types.ts
+src/features/activity/activity.utils.ts
+src/features/activity/components/ActivityHistory.tsx
+src/features/activity/components/FocusTimer.css
+src/features/activity/components/FocusTimer.tsx
+src/features/calendar/calendar.store.ts
+src/features/calendar/calendar.types.ts
+src/features/calendar/calendar.utils.ts
+src/features/calendar/components/AgendaInsights.tsx
+src/features/calendar/components/CalendarWeek.tsx
+src/features/calendar/components/EventForm.tsx
+src/features/dashboard/DashboardPage.css
+src/features/dashboard/components/DailyOverview.tsx
+src/features/dashboard/components/DailyStreakCard.css
+src/features/dashboard/components/DailyStreakCard.tsx
+src/features/dashboard/components/DashboardAcademyCard.tsx
+src/features/dashboard/components/DashboardFinanceCard.tsx
+src/features/dashboard/components/DashboardHabitsCard.tsx
+src/features/dashboard/components/DashboardPage.css
+src/features/dashboard/components/DashboardProgressCard.tsx
+src/features/dashboard/components/DashboardTasksCard.tsx
+src/features/dashboard/components/DevelopmentCharts.tsx
+src/features/dashboard/components/GoalJourneyCard.tsx
+src/features/dashboard/components/ProjectsOverview.tsx
+src/features/dashboard/components/TodaySchedule.tsx
+src/features/dashboard/components/UpcomingReminders.tsx
+src/features/dashboard/data/dashboard.data.ts
+src/features/development/ContextStudio.tsx
+src/features/development/DevelopmentPanel.tsx
+src/features/development/archive.ts
+src/features/development/context-export.ts
+src/features/development/context-format.ts
+src/features/development/context-history.ts
+src/features/development/context-setup.ts
+src/features/development/context-studio.css
+src/features/development/development.css
+src/features/development/development.store.ts
+src/features/finances/components/BudgetPanel.tsx
+src/features/finances/components/ExpenseBreakdown.tsx
+src/features/finances/components/FinanceOverview.tsx
+src/features/finances/components/FinancialGoalCard.tsx
+src/features/finances/components/FinancialGoalForm.tsx
+src/features/finances/components/FinancialGoalsPanel.tsx
+src/features/finances/components/TransactionForm.tsx
+src/features/finances/components/TransactionList.tsx
+src/features/finances/finances.store.ts
+src/features/finances/finances.types.ts
+src/features/finances/finances.utils.ts
+src/features/finances/financial-goals.store.ts
+src/features/finances/financial-goals.types.ts
+src/features/finances/financial-goals.utils.ts
+src/features/goals/goals.store.ts
+src/features/goals/goals.types.ts
+src/features/habits/components/HabitCard.tsx
+src/features/habits/components/HabitForm.tsx
+src/features/habits/components/HabitScheduleButton.css
+src/features/habits/components/HabitScheduleButton.tsx
+src/features/habits/components/HabitWeek.tsx
+src/features/habits/habits.store.ts
+src/features/habits/habits.types.ts
+src/features/habits/habits.utils.ts
+src/features/ledger/ledger.ts
+src/features/pearl/CommitMosaic.tsx
+src/features/pearl/DemoControl.tsx
+src/features/pearl/DevelopmentActivity.tsx
+src/features/pearl/PearlArt.tsx
+src/features/pearl/ProjectEvidence.tsx
+src/features/pearl/development-journey.ts
+src/features/pearl/journey-path.ts
+src/features/pearl/pearl-data.ts
+src/features/pearl/pearl-demo.ts
+src/features/planner/components/AcademyScheduleButton.css
+src/features/planner/components/AcademyScheduleButton.tsx
+src/features/planner/components/PlannerAvailability.css
+src/features/planner/components/PlannerAvailability.tsx
+src/features/planner/components/PlannerPreferencesPanel.css
+src/features/planner/components/PlannerPreferencesPanel.tsx
+src/features/planner/components/PlannerPriorityPreview.css
+src/features/planner/components/PlannerPriorityPreview.tsx
+src/features/planner/components/PlannerSchedulePreview.css
+src/features/planner/components/PlannerSchedulePreview.tsx
+src/features/planner/components/TaskScheduleButton.css
+src/features/planner/components/TaskScheduleButton.tsx
+src/features/planner/planner.academy.ts
+src/features/planner/planner.availability.ts
+src/features/planner/planner.calendar.ts
+src/features/planner/planner.candidates.ts
+src/features/planner/planner.confirm.ts
+src/features/planner/planner.preferences.store.ts
+src/features/planner/planner.priorities.ts
+src/features/planner/planner.recurrence.ts
+src/features/planner/planner.scheduler.ts
+src/features/planner/planner.store.ts
+src/features/planner/planner.sync.ts
+src/features/planner/planner.types.ts
+src/features/planner/planner.utils.ts
+src/features/progression/components/AchievementCard.tsx
+src/features/progression/components/LevelCard.tsx
+src/features/progression/components/ProgressionSync.tsx
+src/features/progression/components/XPHistory.tsx
+src/features/progression/progression.config.ts
+src/features/progression/progression.store.ts
+src/features/progression/progression.types.ts
+src/features/progression/progression.utils.ts
+src/features/projects/components/ProjectCard.tsx
+src/features/projects/components/ProjectCreationStudio.css
+src/features/projects/components/ProjectCreationStudio.tsx
+src/features/projects/components/ProjectForm.tsx
+src/features/projects/components/ProjectLogo.tsx
+src/features/projects/components/ProjectTasks.tsx
+src/features/projects/project-creation.ts
+src/features/projects/projects.store.ts
+src/features/projects/projects.types.ts
+src/features/projects/projects.utils.ts
+src/features/sense/components/SenseBubble.css
+src/features/sense/components/SenseBubble.tsx
+src/features/sense/components/SensePlannerBridge.tsx
+src/features/sense/components/SenseSessionPanel.css
+src/features/sense/components/SenseSessionPanel.tsx
+src/features/sense/sense.constraints.ts
+src/features/sense/sense.engine.ts
+src/features/sense/sense.recovery.ts
+src/features/sense/sense.store.ts
+src/features/sense/sense.types.ts
+src/features/statistics/components/FocusChart.tsx
+src/features/statistics/components/ProductivityBreakdown.tsx
+src/features/statistics/components/StatisticsOverview.tsx
+src/features/statistics/statistics.types.ts
+src/features/statistics/statistics.utils.ts
+src/features/streaks/streaks.store.ts
+src/features/streaks/streaks.types.ts
+src/features/streaks/streaks.utils.ts
+src/features/tasks/components/TaskBoard.tsx
+src/features/tasks/tasks.store.ts
+src/features/tasks/tasks.types.ts
+src/index.css
+src/main.tsx
+src/pages/AcademyPage.css
+src/pages/AcademyPage.tsx
+src/pages/ActivityExplorerPage.css
+src/pages/ActivityExplorerPage.tsx
+src/pages/CalendarPage.css
+src/pages/CalendarPage.tsx
+src/pages/CoursePage.tsx
+src/pages/DashboardPage.css
+src/pages/DashboardPage.tsx
+src/pages/FinancesPage.css
+src/pages/FinancesPage.tsx
+src/pages/GoalsPage.css
+src/pages/GoalsPage.tsx
+src/pages/HabitsPage.css
+src/pages/HabitsPage.tsx
+src/pages/PlannerPage.css
+src/pages/PlannerPage.tsx
+src/pages/ProgressPage.css
+src/pages/ProgressPage.tsx
+src/pages/ProjectDetailPage.tsx
+src/pages/ProjectsPage.css
+src/pages/ProjectsPage.tsx
+src/pages/StatisticsPage.css
+src/pages/StatisticsPage.tsx
+src/pages/TasksPage.css
+src/pages/TasksPage.tsx
+src/styles/global.css
+src/styles/pearl-adaptive.css
+src/styles/pearl-brand-bridge.css
+src/styles/pearl-compact.css
+src/styles/pearl-focus.css
+src/styles/pearl-materials.css
+src/styles/tokens.css
+tests/pearl-smoke.cjs
+```

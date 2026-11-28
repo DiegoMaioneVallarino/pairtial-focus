@@ -20,7 +20,7 @@ export interface Project {
 
 export type CreateProjectInput = Pick<
   Project,
-  "name" | "description" | "color" | "goalId" | "dueDate"
+  "name" | "description" | "color" | "goalId" | "dueDate" | "logoSvg"
 >;
 
 export type UpdateProjectInput = Partial<

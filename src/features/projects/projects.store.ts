@@ -1,6 +1,8 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { useDevelopmentStore } from "../development/development.store";
+import { isContextReady } from "../development/context-setup";
 
 import type {
   Project,
@@ -48,6 +50,8 @@ export const useProjectsStore = create<ProjectsState>()(
           projects: state.projects.map((project) => {
             if (project.id !== id) return project;
 
+            const workspace = useDevelopmentStore.getState().projects[id];
+            if (changes.status === "active" && project.status !== "active" && workspace?.setup && !isContextReady(workspace)) return project;
             const status = changes.status ?? project.status;
 
             return {

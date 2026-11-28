@@ -1,10 +1,10 @@
 
 import { useState } from "react";
-import { Plus, X, Search, LayoutGrid, List } from "lucide-react";
+import { Plus, Search, LayoutGrid, List } from "lucide-react";
 
 import { useProjectsStore } from "../features/projects/projects.store";
 import { ProjectCard } from "../features/projects/components/ProjectCard";
-import { ProjectForm } from "../features/projects/components/ProjectForm";
+import { ProjectCreationStudio } from "../features/projects/components/ProjectCreationStudio";
 
 import "./ProjectsPage.css";
 import { useDevelopmentStore } from "../features/development/development.store";
@@ -33,19 +33,17 @@ export function ProjectsPage() {
 
         <button
           className="sf-project-primary-btn pt-pearl-ring pt-pearl-button pt-pearl-orange"
-          onClick={() => setShowForm(!showForm)}
+          disabled={showForm}
+          onClick={() => setShowForm(true)}
         >
-          <span className="pt-pearl-bevel"><span className="pt-pearl-face">{showForm ? <X size={17} /> : <Plus size={17} />}{showForm ? "Cerrar" : "Nuevo proyecto"}</span></span>
+          <span className="pt-pearl-bevel"><span className="pt-pearl-face">{<Plus size={17} />}Nuevo proyecto</span></span>
         </button>
       </header>
 
       <div className="pf-search pt-pearl-search"><Search size={18}/><input aria-label="Buscar proyecto" placeholder="Buscar proyecto..." value={query} onChange={e=>setQuery(e.target.value)}/></div>
       <div className="pf-project-tools"><div className="pf-segments pt-pearl-tabs">{["Todos","Activos","Por verificar","Validados","En pausa"].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}</button>)}</div><div className="pf-segments pt-pearl-tabs"><button aria-label="Cuadrícula" aria-pressed={!list} onClick={()=>setList(false)}><LayoutGrid size={18}/></button><button aria-label="Lista" aria-pressed={list} onClick={()=>setList(true)}><List size={18}/></button></div></div>
       {showForm && (
-        <section className="sf-card sf-project-form-panel">
-          <h3>Crear proyecto</h3>
-          <ProjectForm />
-        </section>
+        <ProjectCreationStudio onClose={()=>setShowForm(false)}/>
       )}
 
       {visible.length === 0 && projects.length > 0 && <p>No hay proyectos que coincidan.</p>}

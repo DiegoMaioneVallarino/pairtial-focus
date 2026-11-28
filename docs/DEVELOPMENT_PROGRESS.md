@@ -1,0 +1,75 @@
+# Pairtial Focus — Manual maestro de implementaciones
+
+## Estado actual: v0.22.1 — Context Foundation
+Base de esta entrega: `pairtial-focus-v0.22.0-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+
+## Histórico de referencia
+- v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
+- v0.21.6: [Refinement](PEARL_REFINEMENT_v0.21.6.md)
+- v0.21.7: [Compact Pearl](PEARL_REFINEMENT_v0.21.7.md)
+- v0.21.8: [Adaptive Pearl](PEARL_REFINEMENT_v0.21.8.md)
+
+## v0.22.0 — Cambios entregados
+- Studio de tres pasos: identidad, contexto, preparación. Origen nuevo/existente, tipo, tecnologías, color personalizado, portada y logo SVG con validación reutilizada; objetivo y fecha límite opcionales.
+- Documentos maestros: importación Markdown/TXT, plantillas editables, borrador, progreso 0–3 y confirmación explícita.
+- Metadatos opcionales `Workspace.setup` y `reviewedAt`. Se reutilizan `silvana-projects` y `pairtial-development-v1`; no se sobrescriben los proyectos antiguos.
+- Creación de proyecto en planificación, acceso a preparación desde detalle, bloqueo de activación y nuevas entregas si el contexto Studio no está confirmado. Edición de documento invalida revisión previa.
+- La creación no crea ni escribe carpetas físicas. La vinculación de carpetas se realizará en v0.22.2; las entregas conservan el proceso manual anterior.
+
+### Validación ejecutada
+- 23/23 pruebas de lógica en `tests/pearl-smoke.cjs`, con adaptador Zustand en memoria. Incluye plantillas, normalización de tecnologías, límites UTF-8, borrador, confirmación inválida, activación y revisión invalidada, compatibilidad antigua.
+- Sintaxis TS/TSX, importaciones locales y sintaxis CSS inspeccionadas (155 TS/TSX, 39 CSS).
+- Pendientes: build Vite, comprobación semántica completa TypeScript, React en navegador, hidratación real y pruebas de cuota/recuperación de localStorage. El ZIP base no contiene package.json, configuración ni dependencias. El guardado en dos stores no es una transacción durable; recuperación ante fallos de disco se aborda posteriormente.
+
+## Roadmap vigente
+| Fase | Versión | Implementación | Estado |
+|---|---|---|---|
+| I | 0.22.0 | Project Creation Studio | Entregada; validación completa pendiente |
+| I | 0.22.1 | Context Foundation | Entregada; validación completa pendiente |
+| I | 0.22.2 | Workspace Binding | Pendiente |
+| I | 0.22.3 | Project Workspace UI | Pendiente |
+| II | 0.23.0 | Workspace Explorer | Pendiente |
+| II | 0.23.1 | Universal Delivery Importer | Pendiente |
+| II | 0.23.2 | Intelligent Path Mapping | Pendiente |
+| II | 0.23.3 | File Diff Studio | Pendiente |
+| III | 0.24.0 | Snapshot Storage | Pendiente |
+| III | 0.24.1 | Version History | Pendiente |
+| III | 0.24.2 | Restore Engine | Pendiente |
+| III | 0.24.3 | Version Graph | Pendiente |
+| IV | 0.25.0 | Local Workspace Agent | Pendiente |
+| IV | 0.25.1 | Safe Apply Engine | Pendiente |
+| IV | 0.25.2 | Conflict Resolver | Pendiente |
+| IV | 0.25.3 | Implementation Recovery | Pendiente |
+| V | 0.26.0 | Test Center | Pendiente |
+| V | 0.26.1 | Command Runner | Pendiente |
+| V | 0.26.2 | Evidence Manager | Pendiente |
+| V | 0.26.3 | Regression Tracker | Pendiente |
+| VI | 0.27.0 | Requirements Registry | Pendiente |
+| VI | 0.27.1 | Capability Map | Pendiente |
+| VI | 0.27.2 | Coverage Matrix | Pendiente |
+| VI | 0.27.3 | Architecture Synchronizer | Pendiente |
+| VII | 0.28.0 | Git Integration | Pendiente |
+| VII | 0.28.1 | Git Operations | Pendiente |
+| VII | 0.28.2 | AI Context Builder | Pendiente |
+| VII | 0.28.3 | Pairtial Delivery Protocol | Pendiente |
+| VIII | 0.29.0 | Development Event Engine | Pendiente |
+| VIII | 0.29.1 | Development Analytics | Pendiente |
+| VIII | 0.29.2 | Sense Development | Pendiente |
+| VIII | 0.29.3 | Causal Development Model | Pendiente |
+
+## v0.22.1 — Cambios entregados
+- `ContextStudio` sustituye el editor que guardaba cada pulsación por un borrador con guardado explícito, importación, plantilla y notas de revisión.
+- `context-history.ts` registra revisiones inmutables por documento en `Workspace.contextHistory`, conserva contenido legado sin fecha inventada, compara líneas con LCS acotado y permite restaurar como nueva revisión.
+- `context-format.ts` delimita bloques generados; el inventario observado y el historial de entregas se muestran separados y no se sobrescriben con importaciones de documentos. Los antiguos exportados sin marcadores no se pueden identificar automáticamente.
+- `context-export.ts` exporta ZIP sin dependencias con CONTEXT.md, manifest.json, los tres documentos vigentes y opcionalmente historial JSON. No incluye archivos fuente, no inspecciona secretos, ni automatiza sincronización física.
+- Se conserva la clave `pairtial-development-v1`, con campos opcionales; al editar por primera vez un documento antiguo se registra el texto anterior. Se conserva la invalidación de la revisión humana.
+- Nuevo CSS acotado al Context Studio, sin modificar Dashboard o Agenda. Sidebar actualizado a v0.22.1.
+
+### Validación ejecutada
+- 31/31 pruebas de dominio con adaptador Zustand en memoria (23 previas + 8 nuevas: legado, no-op, restauración, límite de historia, bloques generados, diff, diff grande, exportación).
+- ZIP de contexto generado y abierto mediante Python zipfile: CRC correcto, rutas esperadas y texto UTF-8 conservado.
+- 159 TS/TSX y 40 CSS revisados sintácticamente; importaciones locales resueltas.
+- Pendiente: build Vite, comprobación semántica completa y React en navegador; no se incluye package.json ni dependencias. Persistencia real, cuota global y navegación de borradores no se han probado. El borrador no guardado no constituye una revisión y puede perderse al salir de la sección. Historial limitado a 1 MiB por proyecto; no se descartan revisiones automáticamente. Exportar no libera espacio. Al alcanzar límite se requiere migración de almacenamiento.
+
+## Próxima versión
+v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proyecto vacío/importar existente, inventario inicial y exclusiones. No se implementa escritura automática ni restauración de código todavía.

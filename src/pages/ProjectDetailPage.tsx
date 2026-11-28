@@ -10,7 +10,7 @@ import { DevelopmentPanel } from "../features/development/DevelopmentPanel";
 
 import { useEffect,useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, Pencil, Trash2, CheckCircle, Circle, FileText } from "lucide-react";
 
 import { useProjectsStore } from "../features/projects/projects.store";
 import { useTasksStore } from "../features/tasks/tasks.store";
@@ -21,6 +21,8 @@ import { ProjectTasks } from "../features/projects/components/ProjectTasks";
 import type { ProjectStatus } from "../features/projects/projects.types";
 
 import "./ProjectsPage.css";
+import "../features/projects/components/ProjectCreationStudio.css";
+import { contextDocuments, contextCount, hasDocument, isContextReady } from "../features/development/context-setup";
 
 const statuses: {
   value: ProjectStatus;
@@ -74,6 +76,7 @@ export function ProjectDetailPage() {
   }
 
   const progress = getProjectProgress(tasks, project.id);
+  const contextReady = isContextReady(workspace);
 
   function handleDelete() {
     if (!project) return;
@@ -142,6 +145,11 @@ export function ProjectDetailPage() {
       )}
 
       <nav className="pf-segments pf-workspace-tabs">{([ ["overview","Resumen"],["versions","Versiones"],["docs","Documentos"],["files","Archivos"],["tasks","Tareas"],["git","Git y evidencias"] ] as const).map(([key,label])=><button key={key} aria-pressed={tab===key} onClick={()=>setTab(key)}>{label}</button>)}</nav>
+      {workspace.setup&&<section className="pf-context-setup" aria-label="Preparación del proyecto">
+        <div><FileText size={19}/><strong>Contexto inicial · {contextCount(workspace)}/3</strong><small>{contextReady?"Revisado por el usuario":"Preparación pendiente"} · {workspace.setup.origin==='new'?"Desde cero":"Proyecto existente"} · {workspace.setup.technologies.join(', ')||"Tecnologías por definir"}</small></div>
+        <div>{contextDocuments.map(d=><span className="pf-context-item" key={d.key}>{hasDocument(workspace[d.key])?<CheckCircle size={15}/>:<Circle size={15}/>} {d.name}</span>)}</div>
+        <div><button type="button" onClick={()=>setTab('docs')}>Editar documentos</button><button type="button" disabled={contextReady||contextCount(workspace)!==3} onClick={()=>{if(window.confirm('¿Confirmas que revisaste el contenido de los tres documentos maestros?'))updateWorkspace(project.id,w=>w.setup?{...w,setup:{...w.setup,reviewedAt:new Date().toISOString()}}:w);}}>Confirmar contexto</button>{project.status==='planning'&&<button type="button" disabled={!contextReady} onClick={()=>updateProject(project.id,{status:'active'})}>Activar proyecto</button>}</div>
+      </section>}
       {tab==="overview"&&<div className="pf-workspace-grid"><section className="sf-card sf-project-detail-summary">
         <div className="sf-project-detail-top">
           <div>
@@ -163,6 +171,7 @@ export function ProjectDetailPage() {
                 <option
                   key={status.value}
                   value={status.value}
+                  disabled={status.value==="active"&&!!workspace.setup&&!contextReady&&project.status!=="active"}
                 >
                   {status.label}
                 </option>

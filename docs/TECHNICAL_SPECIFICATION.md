@@ -1,0 +1,39 @@
+# Pairtial Focus — Especificación técnica
+
+Revisión vigente: v0.22.1 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+
+## Propósito
+Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
+
+## Requisitos funcionales
+| ID | Requisito | Estado al cierre de v0.22.1 |
+|---|---|---|
+| REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
+| REQ-002 | Preparar tres documentos obligatorios: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
+| REQ-003 | Vincular y leer carpeta original con autorización, inventario y exclusiones | Inventario manual por hashes previo; vinculación permanente pendiente |
+| REQ-004 | Importar entregas, normalizar rutas, comparar contenido y detectar conflictos | ZIP y comparación por hash previos; RAR y diff por líneas pendientes |
+| REQ-005 | Versionar y restaurar contenidos de archivos y documentos sin perder historia | Revisiones de documentos implementadas; snapshots de código pendientes |
+| REQ-006 | Aplicar cambios autorizados con respaldo, verificación y recuperación | Pendiente; reemplazo manual existente |
+| REQ-007 | Registrar pruebas, resultados y evidencias asociadas a versiones | Registro manual previo; ejecución y regresiones pendientes |
+| REQ-008 | Relacionar requisitos, capacidades, archivos y pruebas | Pendiente |
+| REQ-009 | Integrar Git, exportar contexto y definir protocolo de entregas | Importación Git manual previa; paquete de contexto de documentos implementado; contexto selectivo con código y protocolo pendientes |
+| REQ-010 | Analizar eventos y sesiones sin confundir commits con tiempo efectivo | Registro y visualizaciones previas; integración causal pendiente |
+
+## Restricciones y criterios
+- React + TypeScript, interfaz Vite y estado Zustand. Mantener las claves persistentes existentes. No incorporar nuevas dependencias sin necesidad.
+- Identidad visual Pearl: superficies claras, acentos naranja y violeta, controles multicapa y jerarquía compacta.
+- Para proyectos creados con Studio: estado inicial planificación, activación y nuevas entregas condicionadas a tres documentos presentes y revisión declarada. Un cambio de documento invalida su revisión; no borra entregas ni desactiva proyectos ya activos. Proyectos antiguos conservan su comportamiento.
+- Los documentos iniciales aceptan Markdown/TXT con límite de 256 KiB de contenido editable (entrada de hasta 4 MiB para permitir bloques generados); las plantillas con marcadores pendientes no se consideran completas. La revisión es humana, no valida la exactitud semántica.
+- No ejecutar código recibido ni reemplazar/eliminar archivos sin autorización explícita. Los archivos ausentes en entregas parciales se conservan por defecto.
+- No almacenar secretos ni binarios de snapshots en localStorage. Agente local y almacenamiento durable serán fases futuras.
+- Las afirmaciones de una IA, la aplicación de archivos y las pruebas son eventos separados.
+
+## Criterios de aceptación v0.22.0
+El usuario puede preparar identidad, documentos y resumen, guardar un borrador o confirmar los tres documentos, y abrir el proyecto recién creado. El color y portada cambian en vista previa; documentos y preferencias quedan en los stores existentes. La activación de un nuevo proyecto incompleto se rechaza. No se cambia el código de Dashboard ni Agenda.
+
+## Criterios de aceptación v0.22.1
+- Guardado explícito de cada revisión de documento; conservar contenido anterior, fuente, nota y fecha conocida. El contenido anterior sin fecha se identifica como legado. No crear revisiones por cada pulsación ni por cambios de identidad del proyecto.
+- Comparar una revisión con el texto vigente por líneas, identificar añadidos/eliminados, restaurar creando otra revisión sin destruir historia. Si cambia el contexto de un proyecto Studio se invalida la revisión humana.
+- El inventario de arquitectura y el historial de entregas se generan desde los registros existentes y se muestran como solo lectura; importar un documento exportado separa el bloque generado delimitado. No se reemplazan entregas ni evidencias al editar el manual.
+- Exportar ZIP con los tres documentos, CONTEXT.md y manifest.json; historial de documentos opcional y desactivado inicialmente. Distinguir última entrega, aplicación comprobada y validación declarada. No incluye código fuente ni detecta secretos automáticamente.
+- Se mantiene almacenamiento local anterior con historial de hasta 1 MiB serializado por proyecto; el límite rechaza cambios nuevos sin eliminar revisiones. La cuota global del navegador puede ser menor. No es un backup durable. Migración a almacenamiento ampliado pendiente.
