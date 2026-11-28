@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.25.0. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.25.2. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -99,11 +99,29 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `local-agent.ts`: cliente de protocolo y adaptador estructural `DirectoryHandle`. `workspace-binding.ts`: enruta identificadores `agent:<id>` hacia sesión activa, mantiene IndexedDB de handles de navegador para IDs previos. No guarda token ni handle remoto en IndexedDB. `WorkspaceBindingPanel.tsx` y `LocalAgentPanel.tsx`: conexión, autorización, selección y escaneo con confirmación. `DevelopmentPanel.tsx` evita reautorización por selector para raíces del agente.
 - El explorador, diff, capturas, restauración manual y verificación reutilizan la misma interfaz de lectura. Almacenamiento de snapshots permanece en navegador. No se modifica la carpeta original. `tests/local-agent.mjs`: integración HTTP y adaptador en Node.
 
+## Safe Apply Engine (v0.25.1)
+- `src/features/development/safe-apply.ts`: plan de creación/reemplazo conservador basado en referencia, captura actual y manifiesto de entrega; inventario esperado y límite de bytes. `DevelopmentPanel.tsx`: confirmación, snapshot previo, reescaneo, envío, comprobación posterior y registro. `local-agent.ts`: cliente POST y comprobación de recibo. `Delivery.applyReceipt` opcional, exportado en contexto; sin nuevas claves de persistencia.
+- `agent/safe-apply.mjs`: autorización de directorio de respaldos externo, validación del payload, bloqueo por raíz, originales afectados, journal con progreso, temporales y verificación de hashes. `local-agent.mjs`: opt-in `--backup-dir`, POST `/v1/apply` autenticado; lectura por defecto. Lock persistente en la carpeta de respaldo si se interrumpe; revisión manual hasta v0.25.3.
+- No elimina archivos del proyecto, no ejecuta comandos ni implementa rollback automático. Las exclusiones personalizadas se aplican en frontend; servidor aplica protecciones permanentes. No es una transacción conjunta disco/IndexedDB/Zustand; si se pierde respuesta, verificar disco y respaldos. Requiere evitar concurrencia externa. Pruebas `tests/safe-apply.mjs` (HTTP real) y `tests/safe-apply-plan.cjs` (dominio).
+
+## Conflict Resolver (v0.25.2)
+- `conflict-resolver.ts`: clasificación y planificación por ruta/hash/tamaño de referencia, local y entrega; decisiones por conflicto, contenido manual UTF-8 y resultado esperado; no usa IA ni realiza escritura. `ConflictResolver.tsx` / `conflict-resolver.css`: comparación de tres estados, filtros, selección, edición y autorización. Borradores y captura de análisis en memoria.
+- `snapshot-storage.ts`: consulta de contenido histórico verificado por hash limitado al proyecto. `DevelopmentPanel.tsx`: relectura del workspace, comprobación del plan revisado, reutilización de respaldo y agente, captura de resultado resuelto. `Delivery.resolution`: decisiones, hashes y snapshot resultante; se exporta en contexto sin alterar el snapshot entrante. Protocolo HTTP y permisos del agente sin cambios. Escritura no atómica a nivel global; la recuperación de interrupciones queda pendiente.
+- `tests/conflict-resolver.cjs`: dominio; `tests/safe-apply.mjs`: integración HTTP adicional del plan resuelto con archivos reales.
+
 ## Inventario de archivos entregados
 
 ```text
 agent/README.md
 agent/local-agent.mjs
+agent/safe-apply.mjs
+docs/ARCHITECTURE.md
+docs/DEVELOPMENT_PROGRESS.md
+docs/PEARL_EXPERIENCE_v0.21.5.md
+docs/PEARL_REFINEMENT_v0.21.6.md
+docs/PEARL_REFINEMENT_v0.21.7.md
+docs/PEARL_REFINEMENT_v0.21.8.md
+docs/TECHNICAL_SPECIFICATION.md
 src/app/App.css
 src/app/App.tsx
 src/components/layout/AppShell.css
@@ -160,6 +178,7 @@ src/features/dashboard/components/ProjectsOverview.tsx
 src/features/dashboard/components/TodaySchedule.tsx
 src/features/dashboard/components/UpcomingReminders.tsx
 src/features/dashboard/data/dashboard.data.ts
+src/features/development/ConflictResolver.tsx
 src/features/development/ContextStudio.tsx
 src/features/development/DeliveryImporter.tsx
 src/features/development/DevelopmentPanel.tsx
@@ -173,6 +192,8 @@ src/features/development/WorkspaceBindingPanel.tsx
 src/features/development/WorkspaceExplorer.tsx
 src/features/development/WorkspaceOverview.tsx
 src/features/development/archive.ts
+src/features/development/conflict-resolver.css
+src/features/development/conflict-resolver.ts
 src/features/development/context-export.ts
 src/features/development/context-format.ts
 src/features/development/context-history.ts
@@ -189,6 +210,7 @@ src/features/development/local-agent.ts
 src/features/development/path-mapping.ts
 src/features/development/restore-engine.css
 src/features/development/restore-engine.ts
+src/features/development/safe-apply.ts
 src/features/development/snapshot-storage.css
 src/features/development/snapshot-storage.ts
 src/features/development/version-graph.css
@@ -335,12 +357,15 @@ src/styles/pearl-compact.css
 src/styles/pearl-focus.css
 src/styles/pearl-materials.css
 src/styles/tokens.css
+tests/conflict-resolver.cjs
 tests/delivery-import.cjs
 tests/file-diff.cjs
 tests/local-agent.mjs
 tests/path-mapping.cjs
 tests/pearl-smoke.cjs
 tests/restore-engine.cjs
+tests/safe-apply-plan.cjs
+tests/safe-apply.mjs
 tests/snapshot-browser.cjs
 tests/snapshot-storage.cjs
 tests/version-graph.cjs

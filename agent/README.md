@@ -1,6 +1,6 @@
-# Pairtial Local Agent — v0.25.0
+# Pairtial Local Agent — v0.25.1
 
-Requiere Node.js 20+ (pruebas ejecutadas con Node.js 22). Sin dependencias adicionales. No es un servicio remoto ni un agente de IA. Solo ofrece lectura; no hay comandos de shell, escritura, borrado ni instalación automática.
+Requiere Node.js 20+ (pruebas ejecutadas con Node.js 22). Sin dependencias adicionales. No es un servicio remoto ni un agente de IA. Solo ofrece lectura por defecto; `--backup-dir` habilita creación y reemplazo de archivos mediante el flujo de aplicación. No hay comandos de shell, borrado de archivos del proyecto ni ejecución automática de código.
 
 ## Windows CMD
 
@@ -18,14 +18,29 @@ El token solo permanece en memoria de la interfaz. Tras recargar o reiniciar el 
 
 Por defecto se aceptan los orígenes exactos `http://localhost:5173` y `http://127.0.0.1:5173`. Si Vite inicia en otro puerto, reinicia el agente añadiendo `--origin http://localhost:5174` (ajusta al origen exacto que muestra Vite). `--port 47832` cambia el puerto del agente; introdúcelo en la interfaz. No habilites exposición por LAN, túneles o proxies. El navegador puede pedir acceso a la red local; si rechaza la conexión, conserva el flujo anterior con el selector de carpetas.
 
-## API v1 (solo GET autenticado)
+## API v1 (GET autenticado; POST de aplicación opcional)
 
 - `/v1/roots`: protocolo, modo y raíces autorizadas (ID y nombre, sin ruta absoluta).
 - `/v1/entries?root=<id>&path=<ruta relativa>`: directorio; `path=` corresponde a la raíz.
 - `/v1/file?root=<id>&path=<ruta relativa>`: bytes, tamaño y fecha de modificación.
 
-El cliente utiliza `Authorization: Bearer <token>`, sin cookies, redirecciones ni caché. Escucha exclusivamente en `127.0.0.1`. Host y orígenes permitidos se validan. Las protecciones permanentes se comprueban en servidor; las exclusiones personalizadas del proyecto se aplican en el cliente antes de descargar cada archivo. No es un detector exhaustivo de secretos. Se rechazan rutas inválidas, nombres incompatibles, enlaces simbólicos/junctions detectables y archivos con múltiples hardlinks. Las lecturas comprueban identidad y cambios; no son un aislamiento contra procesos locales hostiles ni una captura atómica. Archivos de hasta 50 MiB; 10.000 entradas por directorio; el inventario mantiene sus límites de 2.500 archivos y 200 MiB. Los archivos leídos por el agente se transfieren completos (incluso si el visor después los clasifica como grandes). No se guardan snapshots en el agente: se mantienen en IndexedDB.
+El cliente utiliza `Authorization: Bearer <token>`, sin cookies, redirecciones ni caché. Escucha exclusivamente en `127.0.0.1`. Host y orígenes permitidos se validan. Las protecciones permanentes se comprueban en servidor; las exclusiones personalizadas del proyecto se aplican en el cliente antes de descargar cada archivo. No es un detector exhaustivo de secretos. Se rechazan rutas inválidas, nombres incompatibles, enlaces simbólicos/junctions detectables y archivos con múltiples hardlinks. Las lecturas comprueban identidad y cambios; no son un aislamiento contra procesos locales hostiles ni una captura atómica. Archivos de hasta 50 MiB; 10.000 entradas por directorio; el inventario mantiene sus límites de 2.500 archivos y 200 MiB. Los archivos leídos por el agente se transfieren completos (incluso si el visor después los clasifica como grandes). Los snapshots completos siguen en IndexedDB; la aplicación asistida conserva además los originales afectados y el diario en la carpeta externa de respaldo.
 
 ## Pruebas
 
 `node tests/local-agent.mjs` utiliza TypeScript instalado en el proyecto (como las pruebas existentes). Comprueba el servicio HTTP real y el adaptador de frontend en Node. No equivale a validación de Chrome o de Windows. El ZIP fuente no incluye package.json ni dependencias del frontend.
+
+## Aplicación asistida (opt-in)
+
+Primero crea una carpeta de respaldos fuera de todas las raíces que autorices. No uses una carpeta padre de las raíces ni una unidad completa. En CMD:
+
+```cmd
+if not exist "C:\Users\diext\pairtial-backups" mkdir "C:\Users\diext\pairtial-backups"
+node agent/local-agent.mjs --root "C:\Users\diext\pairtial-focus" --backup-dir "C:\Users\diext\pairtial-backups"
+```
+
+El modo `safe-apply` solo se habilita con ese argumento. Vincula la raíz del agente y confirma su inventario. Importa una entrega con snapshot; en Versiones pulsa **Respaldar y aplicar entrega**. Se compara todo el inventario admitido con la referencia, se solicita confirmación, se guarda snapshot previo en IndexedDB y se envían únicamente archivos nuevos/modificados (máximo 32 MiB de contenido entrante). No se eliminan ausentes. El servicio autentica POST `/v1/apply`, comprueba los bytes SHA-256, vuelve a verificar precondiciones por archivo, guarda originales y journal, crea/reemplaza archivos con temporales y comprueba hashes posteriores. La interfaz reescanea y registra aplicación solo si todo el inventario admitido coincide. Las pruebas funcionales siguen pendientes. Evita ediciones concurrentes, sincronizadores y procesos que cambien el código. Prueba primero en una copia de un proyecto; aplicar al propio Focus mientras Vite lo observa puede recargar la interfaz.
+
+Cada operación crea `apply-<uuid>/journal.json` y los `original-N.bin` necesarios en la carpeta externa. El journal identifica qué ruta corresponde a cada original, hashes antes/después, archivos creados y progreso. El bloqueo `<root-id>.lock` impide otra aplicación sobre esa raíz usando esa misma carpeta de respaldo. Si falla tras preparar el respaldo, el bloqueo se conserva; no lo elimines ni cambies la carpeta de respaldo para eludirlo. Detén el agente, inspecciona el journal y los hashes actuales, recupera manualmente los originales en sus rutas si corresponde (los nuevos archivos/directorios requieren revisión explícita), y conserva los respaldos. Solo después de resolver y verificar manualmente el estado se puede retirar ese bloqueo con el agente detenido. Un cierre inesperado puede dejar un bloqueo y temporales aunque no haya journal completo. No hay reanudación ni rollback automático todavía (v0.25.3). Si se pierde la respuesta HTTP, no reintentes sin comprobar el disco. Las operaciones no son transaccionales en conjunto ni resistentes a un proceso hostil local; solo se respalda contenido y modo básico, no ACL/propietarios ni fechas. No se migra IndexedDB. En Windows quedan pendientes las pruebas de renombrado, hardlinks NTFS, archivos bloqueados y permisos reales.
+
+Pruebas adicionales: `node tests/safe-apply.mjs` y `node tests/safe-apply-plan.cjs`.

@@ -1,15 +1,15 @@
 import type {DirectoryHandle} from './workspace-binding';
 import {safePath} from './archive';
 export interface AgentRoot {id:string;name:string}
-interface Connection {port:number;token:string;roots:AgentRoot[]}
+interface Connection {port:number;token:string;roots:AgentRoot[];mode:'read-only'|'safe-apply'}
 let connection:Connection|undefined;
 const prefix='agent:';
 export const isAgentHandle=(id?:string)=>!!id?.startsWith(prefix);
 export const agentHandleId=(id:string)=>prefix+id;
-export function agentConnection(){return connection?{port:connection.port,roots:connection.roots.map(r=>({...r}))}:undefined;}
+export function agentConnection(){return connection?{port:connection.port,mode:connection.mode,roots:connection.roots.map(r=>({...r}))}:undefined;}
 export function disconnectAgent(){connection=undefined;}
 async function request(c:Pick<Connection,'port'|'token'>,route:string,query?:Record<string,string>){const u=new URL(`http://127.0.0.1:${c.port}${route}`);if(query)u.search=new URLSearchParams(query).toString();const res=await fetch(u,{headers:{Authorization:`Bearer ${c.token}`},cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(30000)});if(!res.ok){let message=`Agente: HTTP ${res.status}`;try{const body=await res.json();if(typeof body.error==='string')message=body.error;}catch{/* no body */}throw new Error(message);}return res;}
-export async function connectAgent(port:number,token:string){if(!Number.isInteger(port)||port<1024||port>65535||!/^[a-f0-9]{64}$/.test(token))throw new Error('Puerto o token inválido.');const next={port,token,roots:[] as AgentRoot[]};const data=await (await request(next,'/v1/roots')).json();if(data.protocol!==1||data.mode!=='read-only'||!Array.isArray(data.roots)||data.roots.some((r:AgentRoot)=>typeof r.name!=='string'||!/^[a-f0-9]{64}$/.test(r.id)))throw new Error('Protocolo del agente incompatible.');next.roots=data.roots;connection=next;return agentConnection()!;}
+export async function connectAgent(port:number,token:string){if(!Number.isInteger(port)||port<1024||port>65535||!/^[a-f0-9]{64}$/.test(token))throw new Error('Puerto o token inválido.');const next={port,token,roots:[] as AgentRoot[],mode:'read-only' as Connection['mode']};const data=await (await request(next,'/v1/roots')).json();if(data.protocol!==1||!['read-only','safe-apply'].includes(data.mode)||!Array.isArray(data.roots)||data.roots.some((r:AgentRoot)=>typeof r.name!=='string'||!/^[a-f0-9]{64}$/.test(r.id)))throw new Error('Protocolo del agente incompatible.');next.roots=data.roots;next.mode=data.mode;connection=next;return agentConnection()!;}
 function current(c:Connection){if(c!==connection)throw new Error('La conexión cambió. Reconecta el agente.');return c;}
 class RemoteDirectory implements DirectoryHandle{readonly kind='directory' as const;constructor(private c:Connection,private root:AgentRoot,private relative:string,readonly name:string){}get id(){return agentHandleId(this.root.id);}
  async queryPermission(_options:{mode:'read'}):Promise<PermissionState>{return this.c===connection?'granted':'denied';}
@@ -19,3 +19,12 @@ class RemoteDirectory implements DirectoryHandle{readonly kind='directory' as co
 }
 export function openAgentRoot(id:string):DirectoryHandle|undefined{const c=connection;if(!c)return;const root=c.roots.find(r=>agentHandleId(r.id)===id);return root?new RemoteDirectory(c,root,'',root.name):undefined;}
 export function remoteRootId(root:DirectoryHandle){return root instanceof RemoteDirectory?root.id:undefined;}
+
+export interface AgentApplyFile {path:string;before:string|null;after:string;size:number;data:string}
+export interface AgentApplyReceipt {id:string;deliveryId:string;rootId:string;backupName:string;files:{path:string;sha256:string}[];completedAt:string}
+export async function applyAgent(handleId:string,deliveryId:string,files:AgentApplyFile[]):Promise<AgentApplyReceipt>{
+ const c=connection,root=c?.roots.find(r=>agentHandleId(r.id)===handleId);if(!c||c.mode!=='safe-apply'||!root)throw new Error('Conecta el agente con escritura autorizada para esta raíz.');
+ const res=await fetch(`http://127.0.0.1:${c.port}/v1/apply`,{method:'POST',headers:{Authorization:`Bearer ${c.token}`,'Content-Type':'application/json'},body:JSON.stringify({root:root.id,deliveryId,files}),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(180000)});
+ const data=await res.json();if(!res.ok)throw new Error(typeof data.error==='string'?data.error:`Agente: HTTP ${res.status}`);
+ const expected=new Map(files.map(f=>[f.path,f.after]));if(data.deliveryId!==deliveryId||data.rootId!==root.id||typeof data.id!=='string'||data.backupName!==`apply-${data.id}`||typeof data.completedAt!=='string'||!Array.isArray(data.files)||data.files.length!==files.length||new Set(data.files.map((f:{path:string})=>f.path)).size!==files.length||data.files.some((f:{path:string;sha256:string})=>expected.get(f.path)!==f.sha256))throw new Error('Respuesta de aplicación incompatible. Comprueba el disco antes de reintentar.');return data;
+}

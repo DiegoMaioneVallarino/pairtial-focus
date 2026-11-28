@@ -57,6 +57,8 @@ export async function saveSnapshot(m:SnapshotManifest,c:CapturedSnapshot):Promis
 export async function listSnapshots(projectId:string):Promise<SnapshotManifest[]>{const items=await read('manifests',s=>s.index('projectId').getAll(projectId)) as SnapshotManifest[];return items.sort((a,b)=>b.createdAt.localeCompare(a.createdAt)||b.id.localeCompare(a.id));}
 export async function getSnapshot(projectId:string,id:string):Promise<SnapshotManifest|undefined>{const m=await read('manifests',s=>s.get(id)) as SnapshotManifest|undefined;return m?.projectId===projectId?m:undefined;}
 async function readVerifiedContent(projectId:string,f:FileRecord):Promise<Blob>{const blob=await read('blobs',s=>s.get([projectId,f.sha256])) as Blob|undefined;return verifiedBlob(f,blob);}
+/** Lookup reference content by project-scoped hash; absence is not a reconstructed base. */
+export async function readReferenceBlob(projectId:string,f:FileRecord):Promise<Blob|undefined>{const blob=await read('blobs',s=>s.get([projectId,f.sha256])) as Blob|undefined;return blob===undefined?undefined:verifiedBlob(f,blob);}
 export async function readSnapshotFile(m:SnapshotManifest,path:string):Promise<Blob>{validateManifest(m);const f=m.files.find(x=>x.path===path);if(!f)throw new Error('El archivo no pertenece al snapshot.');return readVerifiedContent(m.projectId,f);}
 export async function verifySnapshot(m:SnapshotManifest,progress?:(n:number)=>void){validateManifest(m);const unique=new Map(m.files.map(f=>[f.sha256,f]));let n=0;for(const f of unique.values()){await readVerifiedContent(m.projectId,f);progress?.(++n);}return n;}
 /** ZIP with original mapped paths; manifest is placed outside the files/ tree to avoid collisions. */

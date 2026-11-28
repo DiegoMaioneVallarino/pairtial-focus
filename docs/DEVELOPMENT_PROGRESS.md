@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.25.0 — Local Workspace Agent
-Base de esta entrega: `pairtial-focus-v0.24.3-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.25.2 — Conflict Resolver
+Base de esta entrega: `pairtial-focus-v0.25.1-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -37,8 +37,8 @@ Base de esta entrega: `pairtial-focus-v0.24.3-src.zip`. Se conservan los documen
 | III | 0.24.2 | Restore Engine | Entregada en modo manual; escritura automática pendiente |
 | III | 0.24.3 | Version Graph | Entregada; integración real de navegador pendiente |
 | IV | 0.25.0 | Local Workspace Agent | Entregada en modo lectura; navegador/Windows pendientes |
-| IV | 0.25.1 | Safe Apply Engine | Pendiente |
-| IV | 0.25.2 | Conflict Resolver | Pendiente |
+| IV | 0.25.1 | Safe Apply Engine | Entregada en alcance create/replace; recuperación y Windows pendientes |
+| IV | 0.25.2 | Conflict Resolver | Entregada; validación de navegador pendiente |
 | IV | 0.25.3 | Implementation Recovery | Pendiente |
 | V | 0.26.0 | Test Center | Pendiente |
 | V | 0.26.1 | Command Runner | Pendiente |
@@ -162,3 +162,18 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Pruebas: 130 anteriores + 11 nuevas de integración HTTP/cliente = 141. Node.js 22; servidor HTTP real, rutas y lectura de carpeta temporal, token, CORS, host, protección de archivos, enlaces, sustitución de raíz, métodos de escritura rechazados y adaptador que usa escaneo existente. Tipado estricto de cliente y vinculación comprobado. Revisión sintáctica de 181 TS/TSX, 50 CSS y 645 importaciones locales.
 - Pendientes: Chrome/Windows reales (incluidos junctions/reparse points), UI React, build Vite y tipos integrales por ausencia de package.json/tsconfig/dependencias en ZIP base; persistencia IndexedDB, concurrencia externa y rendimiento. No es sandbox frente a procesos locales hostiles, ni detector exhaustivo de secretos. RAR directo sigue pendiente.
 - Siguiente: v0.25.1 — Safe Apply Engine: planificación, respaldo previo, escritura autorizada y verificación posterior.
+
+
+## v0.25.1 — Safe Apply Engine
+- Aplicación asistida desde Versiones, entrega pendiente con snapshot y raíz del agente. Precondición de referencia exacta de todo el inventario admitido, mapeo y exclusiones vigentes; no se eliminan ausentes. Confirmación explícita, captura de workspace en IndexedDB, verificación de bytes entrantes, reescaneo antes de envío, POST autenticado y verificación posterior del inventario completo. Recibo opcional en entrega y exportación de contexto; no valida pruebas.
+- Agente sigue en modo lectura salvo `--backup-dir` externo existente, sin raíces solapadas. Módulo `safe-apply.mjs`: prevalidación, límite de 32 MiB entrantes, hash y precondiciones, backup de originales afectados y journal en disco, lock por raíz en directorio de backup, temporales y sustitución/creación, verificación final. Lock conservado ante error posterior a preparación. No ejecución, borrado de archivos originales, rollback automático ni garantía de atomicidad global; sin defensa plena contra procesos locales hostiles. El diario registra progreso, no garantiza persistencia de directorios ante pérdida de energía.
+- Pruebas ejecutadas: 141 anteriores + 11 HTTP reales + 6 de planificación = 158. Node 22/Linux; reemplazo, creación, contenido anterior verificado, protección de rutas, autenticación, divergencia, colisiones, lock, identidad, límites y preservación de ausentes. Sintaxis 182 TS/TSX, 50 CSS, 652 importaciones locales. No se ejecutó simulación de caída a mitad de transacción ni se verificó Windows/Chrome, IndexedDB real, build Vite o tipado integral (ZIP base sin configuración/dependencias).
+- Siguiente: v0.25.2 — Conflict Resolver. Resolución selectiva de cambios locales y fusión a partir de base recuperable; recuperación automatizada de interrupciones corresponde a v0.25.3. RAR directo, ramas reales y restauración automática aún pendientes.
+
+
+## v0.25.2 — Conflict Resolver
+- Panel en Versiones → Aplicación asistida → Resolver cambios locales. Inventario real capturado, clasificación de tres estados mediante ruta/hash/tamaño, filtros y visor paralelo de base/local/entrante. Base recuperada por hash del almacenamiento del propio proyecto; ausencia explícita si no existe. Decisiones por conflicto: conservar local, aceptar entrante, editar resultado UTF-8 manualmente. Los cambios locales no contradictorios permanecen intactos. No se realizan fusiones automáticas por fragmentos; editor hasta 512 KiB, puede normalizar finales de línea. Borradores en memoria, no persisten al abandonar el panel.
+- El plan se vuelve a calcular sobre una captura nueva que debe coincidir con el inventario revisado. Valida exclusiones, rutas y colisiones, exige todas las decisiones, conserva archivos ajenos a entrega y no elimina rutas. Mantiene modo estricto anterior y protocolo de agente existente; plan resuelto usa hash local real como precondición de escritura. Sin escrituras necesarias, rechaza aplicación automática (se puede verificar manualmente una entrega idéntica o descartarla y confirmar inventario).
+- Guarda snapshot previo completo, respaldos físicos del agente y snapshot completo del resultado resuelto tras comprobar hashes; registra `Delivery.resolution` opcional con decisiones, hashes y referencia al snapshot resultante; la entrega y sus bytes originales no se modifican. Exporta resolución en contexto. No valida pruebas automáticamente. Límite de 256 KiB de metadatos de decisiones por operación, 32 MiB entrantes, cuotas del navegador y límites de inventario vigentes.
+- Pruebas ejecutadas: 158 anteriores + 11 nuevas de dominio + 1 nueva HTTP de integración = 170. Se probó plan de fusión manual y conservación local contra el agente real Node 22/Linux, incluyendo bytes en disco y respaldo. Sintaxis de 184 TS/TSX, 51 CSS, 667 importaciones locales comprobadas. Sin compilación completa, tipado integral, React real, Chrome/Windows, IndexedDB real ni prueba de interrupción a mitad de aplicación. El ZIP base no trae configuración/dependencias completas. RAR directo, ramas reales y restauración física automática pendientes.
+- Siguiente: v0.25.3 — Implementation Recovery: inspección y recuperación de transacciones interrumpidas; no reintentar una aplicación incierta antes de revisar el journal y el disco.

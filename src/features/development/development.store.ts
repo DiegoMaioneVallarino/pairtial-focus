@@ -1,3 +1,4 @@
+import type {ResolutionRecord} from './conflict-resolver';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { GitCommit } from '../pearl/pearl-data';
@@ -9,7 +10,7 @@ import type { WorkspaceBinding } from './workspace-policy';
 import type { ProjectSetup } from './context-setup';
 export type CheckStatus = 'pending' | 'passed' | 'failed';
 export interface Check { name: string; status: CheckStatus; evidence: string }
-export interface Delivery { id: string; versionId?:string; attempt?:number; parentDeliveryId?:string|null; parentRestoreId?:string; parentVersionId?:string|null; abandonedAt?:string; abandonReason?:string; snapshotId?:string; version: string; intention: string; archive: string; sourceKind?: 'zip'|'folder'|'files'; destinationPrefix?: string; strippedLevels?:number; full?: boolean; excludedCount?:number; createdAt: string; changes: Change[]; appliedAt: string | null; verifiedAt: string | null; checks: Check[] }
+export interface Delivery { resolution?:{decisions:ResolutionRecord[];snapshotId:string}; applyReceipt?:{id:string;backupName:string;backupSnapshotId:string;completedAt:string}; id: string; versionId?:string; attempt?:number; parentDeliveryId?:string|null; parentRestoreId?:string; parentVersionId?:string|null; abandonedAt?:string; abandonReason?:string; snapshotId?:string; version: string; intention: string; archive: string; sourceKind?: 'zip'|'folder'|'files'; destinationPrefix?: string; strippedLevels?:number; full?: boolean; excludedCount?:number; createdAt: string; changes: Change[]; appliedAt: string | null; verifiedAt: string | null; checks: Check[] }
 export interface Workspace { lastRestore?:{id:string;sourceId:string;verifiedAt:string}; referenceNeedsReview?:boolean; binding?: WorkspaceBinding; contextHistory?: ContextHistory; setup?: ProjectSetup; commits?: GitCommit[]; coverVariant?: number; specification: string; architecture: string; master: string; baseline: FileRecord[]; deliveries: Delivery[] }
 export const emptyWorkspace: Workspace = { specification:'', architecture:'', master:'', baseline:[], deliveries:[] };
 interface State { projects: Record<string,Workspace>; update: (id:string, fn:(w:Workspace)=>Workspace, revision?:RevisionInput)=>void }

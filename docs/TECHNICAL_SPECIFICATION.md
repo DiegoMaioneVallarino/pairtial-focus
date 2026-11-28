@@ -1,19 +1,19 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.25.0 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.25.2 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.25.0 |
+| ID | Requisito | Estado al cierre de v0.25.2 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Preparar tres documentos obligatorios: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
 | REQ-003 | Vincular y leer carpeta original con autorización, inventario y exclusiones | Vinculación autorizada de lectura (handle IndexedDB), inventario, exclusiones y explorador de lectura implementados; agente HTTP local de lectura implementado; integración real de navegador/Windows pendiente |
 | REQ-004 | Importar entregas, normalizar rutas, comparar contenido y detectar conflictos | ZIP, archivos sueltos y carpetas con previsualización de destinos y cambios; mapeo global asistido por coincidencias de rutas; diff por líneas entre contenido local actual y entrega antes del registro; RAR directo, mapeo individual y comparación histórica pendientes |
 | REQ-005 | Versionar y restaurar contenidos de archivos y documentos sin perder historia | Revisiones de documentos y almacenamiento de snapshots implementados; exportación verificable y restauración manual planificada con respaldo, historial y comprobación; grafo de relaciones registradas implementado; persistencia real de navegador y restauración automática pendientes |
-| REQ-006 | Aplicar cambios autorizados con respaldo, verificación y recuperación | Pendiente; reemplazo manual existente |
+| REQ-006 | Aplicar cambios autorizados con respaldo, verificación y recuperación | Aplicación asistida de creación/reemplazo implementada con respaldo previo y hashes; resolución selectiva de conflictos con conservación local, aceptación entrante o edición manual; recuperación automática pendiente |
 | REQ-007 | Registrar pruebas, resultados y evidencias asociadas a versiones | Registro manual previo; ejecución y regresiones pendientes |
 | REQ-008 | Relacionar requisitos, capacidades, archivos y pruebas | Pendiente |
 | REQ-009 | Integrar Git, exportar contexto y definir protocolo de entregas | Importación Git manual previa; paquete de contexto de documentos implementado; contexto selectivo con código y protocolo pendientes |
@@ -25,7 +25,7 @@ Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto,
 - Para proyectos creados con Studio: estado inicial planificación, activación y nuevas entregas condicionadas a tres documentos presentes y revisión declarada. Un cambio de documento invalida su revisión; no borra entregas ni desactiva proyectos ya activos. Proyectos antiguos conservan su comportamiento.
 - Los documentos iniciales aceptan Markdown/TXT con límite de 256 KiB de contenido editable (entrada de hasta 4 MiB para permitir bloques generados); las plantillas con marcadores pendientes no se consideran completas. La revisión es humana, no valida la exactitud semántica.
 - No ejecutar código recibido ni reemplazar/eliminar archivos sin autorización explícita. Los archivos ausentes en entregas parciales se conservan por defecto.
-- No almacenar secretos ni binarios de snapshots en localStorage. Los bytes de snapshots se guardan en IndexedDB; el agente local v0.25.0 solo ofrece lectura; almacenamiento durable fuera del navegador sigue pendiente.
+- No almacenar secretos ni binarios de snapshots en localStorage. Los bytes de snapshots se guardan en IndexedDB; el agente local ofrece lectura por defecto y respaldos de archivos afectados en disco al autorizar aplicación; migración durable de snapshots completos pendiente.
 - Las afirmaciones de una IA, la aplicación de archivos y las pruebas son eventos separados.
 
 ## Criterios de aceptación v0.22.0
@@ -110,3 +110,18 @@ El usuario puede preparar identidad, documentos y resumen, guardar un borrador o
 - Agente Node.js independiente, arranque con raíces absolutas autorizadas explícitamente en terminal, servicio solo loopback, token aleatorio por sesión, validación Host/origen y CORS restringido. Protocolo versionado de lectura; sin comandos ni escrituras. No persistir token.
 - Vinculación de raíz por ID estable, con confirmación del inventario. Reutilizar escaneo, hashes, exclusiones, lectura, capturas y verificación previa sin cambiar el formato de persistencia. Mantener selector de navegador como alternativa. Reconexión explícita tras recarga; no migrar automáticamente identidad de snapshots entre proveedores.
 - Proteger rutas en servidor, rechazar escapes, enlaces detectables y archivos especiales, limitar tamaños y lecturas, comprobar cambios durante lectura; no prometer aislamiento frente a procesos locales hostiles. Pruebas HTTP y adaptador Node; Chrome/Windows pendientes.
+
+
+## Criterios de aceptación v0.25.1 — Safe Apply Engine
+- Solo agente autorizado explícitamente con `--backup-dir` externo a raíces; mantener modo lectura por defecto. POST autenticado, límites, validación de rutas, integridad de payload y raíz. No eliminar archivos ni ejecutar código.
+- Entrega pendiente con snapshot exacto, contexto preparado y referencia vigente; bloquear toda divergencia entre inventario local y referencia. Vista de cambios y confirmación humana antes de guardar captura previa completa; enviar solo archivos nuevos/modificados. Máximo 32 MiB entrantes, 200 MiB de respaldo afectado.
+- Antes de escribir, conservar originales afectados verificados y journal en disco, con bloqueo por raíz en carpeta de respaldo. Revalidar precondiciones, escribir mediante temporales, verificar hashes. Mantener bloqueo si falla tras preparar respaldo; no prometer atomicidad, rollback ni recuperación automática.
+- Tras respuesta satisfactoria, comprobar inventario completo admitido frente al esperado y registrar recibo de aplicación y snapshot previo. No declarar pruebas superadas. Si hay error o pérdida de respuesta, comprobar disco y respaldo antes de reintentar.
+- Pendientes: resolución de conflictos por archivo, recuperación de interrupciones, restauración física automática, coordinación integral de pestañas, integración Chrome/Windows y pruebas de fallos reales. Los respaldos contienen código; custodiar carpeta externa y no publicar ni almacenar en repositorio.
+
+
+## Criterios de aceptación v0.25.2 — Conflict Resolver
+- Comparar la referencia registrada, el inventario local real y el snapshot de entrega sin modificar los originales. Distinguir cambios exclusivamente locales, entrantes, idénticos y conflictos de ambos lados; conservar cambios locales no contradictorios. La referencia no prueba qué código utilizó la IA.
+- Mostrar hashes y contenido de los tres estados cuando existe; identificar explícitamente una base no almacenada. Resolver conflictos por archivo mediante conservar local, aceptar entrante o editar manualmente UTF-8 (hasta 512 KiB; ambos archivos existentes y visualizables). No hay fusión automática por fragmentos; archivos binarios admiten conservación o reemplazo.
+- No aplicar con conflictos sin resolver, decisiones obsoletas, exclusiones o colisiones del inventario resultante. Volver a capturar y comparar inventario antes de confirmar; conservar respaldo completo y original físico afectado, límites y precondiciones del agente previo. No se eliminan archivos ni se ejecuta código. Si no se necesita escribir, no declarar una nueva aplicación automática.
+- Registrar decisiones y hashes del resultado separado del snapshot entrante, guardar copia del workspace resultante y verificar inventario antes de marcar aplicación. No declarar pruebas funcionales. La persistencia conjunta disco/navegador no es atómica; ante errores posteriores a escribir, revisar respaldo y disco antes de reintentar. Recuperación automática y concurrencia externa pendientes.
