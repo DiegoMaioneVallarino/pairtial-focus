@@ -1,20 +1,20 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.25.3 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.26.0 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.25.3 |
+| ID | Requisito | Estado al cierre de v0.26.0 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Preparar tres documentos obligatorios: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
 | REQ-003 | Vincular y leer carpeta original con autorización, inventario y exclusiones | Vinculación autorizada de lectura (handle IndexedDB), inventario, exclusiones y explorador de lectura implementados; agente HTTP local de lectura implementado; integración real de navegador/Windows pendiente |
 | REQ-004 | Importar entregas, normalizar rutas, comparar contenido y detectar conflictos | ZIP, archivos sueltos y carpetas con previsualización de destinos y cambios; mapeo global asistido por coincidencias de rutas; diff por líneas entre contenido local actual y entrega antes del registro; RAR directo, mapeo individual y comparación histórica pendientes |
 | REQ-005 | Versionar y restaurar contenidos de archivos y documentos sin perder historia | Revisiones de documentos y almacenamiento de snapshots implementados; exportación verificable y restauración manual planificada con respaldo, historial y comprobación; grafo de relaciones registradas implementado; persistencia real de navegador y restauración automática pendientes |
-| REQ-006 | Aplicar cambios autorizados con respaldo, verificación y recuperación | Aplicación asistida de creación/reemplazo implementada con respaldo previo y hashes; resolución selectiva de conflictos con conservación local, aceptación entrante o edición manual; recuperación automática pendiente |
-| REQ-007 | Registrar pruebas, resultados y evidencias asociadas a versiones | Registro manual previo; ejecución y regresiones pendientes |
+| REQ-006 | Aplicar cambios autorizados con respaldo, verificación y recuperación | Aplicación asistida de creación/reemplazo implementada con respaldo previo y hashes; resolución selectiva de conflictos con conservación local, aceptación entrante o edición manual; recuperación de aplicaciones interrumpidas con journal y propietario verificables implementada; restauración histórica automática y recuperación interrumpida pendientes |
+| REQ-007 | Registrar pruebas, resultados y evidencias asociadas a versiones | Catálogo por proyecto, definiciones fijadas por entrega, historial de intentos declarados y validación explícita implementados; ejecución automática, evidencias adjuntas y regresiones pendientes |
 | REQ-008 | Relacionar requisitos, capacidades, archivos y pruebas | Pendiente |
 | REQ-009 | Integrar Git, exportar contexto y definir protocolo de entregas | Importación Git manual previa; paquete de contexto de documentos implementado; contexto selectivo con código y protocolo pendientes |
 | REQ-010 | Analizar eventos y sesiones sin confundir commits con tiempo efectivo | Registro y visualizaciones previas; integración causal pendiente |
@@ -131,3 +131,11 @@ El usuario puede preparar identidad, documentos y resumen, guardar un borrador o
 - Inspeccionar journals y respaldos de la raíz autorizada, distinguir archivos originales, aplicados, divergentes e inaccesibles por hashes reales. No deducir escritura por progreso del journal. Rechazar rutas inseguras, respaldo inválido, propietario activo, lock no atribuible o guard de recuperación existente.
 - Recuperación física solo de transacciones interrumpidas con lock verificable, mediante confirmación explícita de plan ligado a huella de inspección. Preservar los bytes aplicados, restaurar originales verificados y retirar únicamente archivos nuevos cuyo hash coincida exactamente con la entrega; conservar otros archivos y directorios. No revertir transacciones completadas sin lock ni restaurar snapshots arbitrarios. No ejecutar comandos. Verificar resultado, guardar journal terminal, liberar lock solo tras verificación. Revalidar precondiciones por archivo; no garantizar atomicidad frente a procesos externos.
 - Mantener los registros de entrega y pruebas sin declararlos aplicados/validados por recuperación. Solicitar revisión del inventario. Conservar copias físicas y registrar resultado en el diario. No desbloquear automáticamente locks antiguos, incompletos o recuperación interrumpida; instrucciones offline en agent/README.md. Pruebas HTTP reales en Linux, Windows y pérdida de energía pendientes.
+
+
+## Criterios de aceptación v0.26.0 — Test Center
+- Cada proyecto dispone de un catálogo configurable con tres pruebas iniciales: compilación, pruebas automáticas y validación funcional. Las definiciones tienen ID, revisión, nombre, modalidad manual o comando descriptivo, instrucciones y resultado esperado. Permitir alta, edición, archivo y reactivación; conservar al menos una activa.
+- Al registrar una entrega se fijan copias de las definiciones activas; cambios posteriores del catálogo no alteran planes históricos. Todas las pruebas activas son requeridas. Las entregas anteriores conservan sus comprobaciones; al registrar un nuevo intento se preserva el resultado legado sin inventar fecha, instrucciones ni evidencia.
+- Solo registrar intentos declarados sobre entregas aplicadas no descartadas. Registrar ID, caso, fecha de registro, estado y evidencia o motivo; conservar los intentos anteriores y proyectar el último resultado en checks. Una nueva declaración invalida verifiedAt. La validación explícita requiere al menos una prueba, todas correctas con evidencia. Los registros históricos dependen de la atribución humana, no prueban por sí solos qué código se ejecutó.
+- Mantener la interfaz de versiones y la exportación del contexto; incluir tests/test-records.json con catálogo, planes, intentos y resultados. No se adjuntan binarios ni se ejecutan comandos. Revisar evidencias antes de compartir.
+- Persistencia compatible en el store existente. Límites: 40 definiciones, 200 intentos por entrega, 4096 bytes por evidencia, 512 KiB serializados para catálogo y planes por proyecto. No podar historial automáticamente; la cuota total del navegador puede ser inferior. La edición no guardada es temporal.

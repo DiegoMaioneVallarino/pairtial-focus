@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.25.3. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.26.0. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -114,6 +114,12 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `local-agent.ts`: tipos y cliente de recuperación; `ImplementationRecovery.tsx` / `implementation-recovery.css`: centro de recuperación y revisión por hash. `WorkspaceBindingPanel.tsx` lo integra para raíces de agente y marca referencia pendiente de revisión tras acción o respuesta incierta; `DevelopmentPanel.tsx` enlaza el flujo mediante instrucciones. Sin nuevas claves de persistencia, no modifica automáticamente estado de entrega. Los resultados físicos quedan en journals externos.
 - `tests/implementation-recovery.mjs`: HTTP y archivos reales, casos de divergencia, corrupción, obsolescencia, locks antiguos, guard, concurrencia y proceso de aplicación detenido con SIGKILL. No cubre caída durante rollback ni Windows. Recuperación manual offline para bloqueos sin owner/journal verificable o guard residual. No restaura snapshots arbitrarios automáticamente.
 
+## Test Center (v0.26.0)
+- `test-center.ts`: catálogo, revisiones de definiciones, planes fijados por entrega, intentos declarados, proyección compatible de checks, validación explícita, límites y rechazo de escrituras obsoletas. `Workspace.testCatalog` y `Delivery.testPlan` son campos opcionales en el store existente; no se modifican claves de persistencia.
+- `TestCenter.tsx` y `test-center.css`: catálogo con edición/archivo, búsqueda, selección de entrega, métricas filtrables, instrucciones, evidencia textual e historial de resultados. `DevelopmentPanel.tsx` fija el plan al registrar una entrega y ofrece la vista de pruebas integrada; mantiene la separación entre aplicación y validación. No se invoca el agente para ejecutar comandos.
+- `context-export.ts` y `ContextStudio.tsx`: exportación de catálogo, planes y resultados en `tests/test-records.json`; el manifiesto declara su presencia. Los datos antiguos no adquieren fechas ni criterios ficticios. `tests/test-center.cjs`: pruebas de dominio y exportación.
+- La persistencia se mantiene en localStorage por compatibilidad; no es durable ni elimina los límites globales. La ejecución automática, evidencia adjunta, comparación de regresiones y vínculo verificable a un estado físico de código se desarrollarán en versiones posteriores.
+
 ## Inventario de archivos entregados
 
 ```text
@@ -193,6 +199,7 @@ src/features/development/ImplementationRecovery.tsx
 src/features/development/LocalAgentPanel.tsx
 src/features/development/RestorePanel.tsx
 src/features/development/SnapshotPanel.tsx
+src/features/development/TestCenter.tsx
 src/features/development/VersionGraph.tsx
 src/features/development/VersionHistory.tsx
 src/features/development/WorkspaceBindingPanel.tsx
@@ -221,6 +228,8 @@ src/features/development/restore-engine.ts
 src/features/development/safe-apply.ts
 src/features/development/snapshot-storage.css
 src/features/development/snapshot-storage.ts
+src/features/development/test-center.css
+src/features/development/test-center.ts
 src/features/development/version-graph.css
 src/features/development/version-graph.ts
 src/features/development/version-history.css
@@ -377,6 +386,7 @@ tests/safe-apply-plan.cjs
 tests/safe-apply.mjs
 tests/snapshot-browser.cjs
 tests/snapshot-storage.cjs
+tests/test-center.cjs
 tests/version-graph.cjs
 tests/version-history.cjs
 tests/workspace-binding.cjs

@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.25.3 — Implementation Recovery
-Base de esta entrega: `pairtial-focus-v0.25.2-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.26.0 — Test Center
+Base de esta entrega: `pairtial-focus-v0.25.3-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -40,7 +40,7 @@ Base de esta entrega: `pairtial-focus-v0.25.2-src.zip`. Se conservan los documen
 | IV | 0.25.1 | Safe Apply Engine | Entregada en alcance create/replace; recuperación y Windows pendientes |
 | IV | 0.25.2 | Conflict Resolver | Entregada; validación de navegador pendiente |
 | IV | 0.25.3 | Implementation Recovery | Entregada; rollback de transacciones interrumpidas con propietario verificable, revisión manual de locks antiguos o recuperación interrumpida |
-| V | 0.26.0 | Test Center | Pendiente |
+| V | 0.26.0 | Test Center | Entregada; catálogo y resultados manuales, ejecución automática pendiente |
 | V | 0.26.1 | Command Runner | Pendiente |
 | V | 0.26.2 | Evidence Manager | Pendiente |
 | V | 0.26.3 | Regression Tracker | Pendiente |
@@ -185,3 +185,11 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - La recuperación no marca una entrega aplicada ni altera su snapshot. Exige revisión del inventario después de una acción (también si la respuesta fue incierta); descartar la entrega pendiente o comprobar su aplicación en Versiones y confirmar referencia según proceda. Los temporales reservados se excluyen del inventario. Las copias físicas y journals permanecen en disco.
 - Pruebas ejecutadas: 170 anteriores + 12 nuevas HTTP = 182. Incluye archivos físicos, rollback, verificación de respaldo, modificaciones posteriores, obsolescencia, autorización, guard concurrente, liberación terminal y muerte real SIGKILL de un proceso ejecutando applyDelivery tras sustituir el primer archivo antes de registrar su progreso, seguido de recuperación vía HTTP. Node.js 22/Linux. Sintaxis 185 TS/TSX, 52 CSS y 670 importaciones locales, tipado estricto del cliente local-agent.ts. No se ha ejecutado build Vite, tipado integral, React real, Chrome/Windows, IndexedDB real ni caída durante el propio rollback. Lock antiguo sin owner.json, lock creado sin journal válido o caída durante recuperación requiere intervención manual offline; sin garantía de atomicidad global ni durabilidad ante pérdida de energía. RAR directo, ramas reales y restauración física de snapshots arbitrarios siguen pendientes.
 - Siguiente: v0.26.0 — Test Center. Catálogo de pruebas, instrucciones, expectativas y resultados verificables; no ejecutar comandos automáticamente todavía.
+
+
+## v0.26.0 — Test Center
+- Catálogo permanente con tres definiciones iniciales, pruebas personalizadas, modalidad manual/comando descriptivo, criterios de aceptación, edición, archivo/reactivación y filtro. Cada entrega nueva recibe un plan fijo de las definiciones activas; los cambios posteriores no alteran criterios históricos.
+- Vista Pruebas: selector de entrega, métricas por estado, inspector de instrucciones y resultado esperado, formulario de declaración e historial de intentos. El último resultado se refleja en checks, y un nuevo intento invalida la validación declarada. Validación explícita solo con aplicación comprobada, pruebas correctas y evidencia textual. Resultados legados conservados; no se inventan fechas. No se ejecutan comandos ni se certifica automáticamente el código probado.
+- Exportación de contexto incorpora `tests/test-records.json` y el manifiesto identifica su presencia. Persistencia compatible con el store existente, máximo 40 definiciones, 200 intentos por entrega, 4096 bytes de evidencia y 512 KiB de catálogo/planes por proyecto; sin poda automática. La cuota global puede ser menor. No se conservan borradores sin guardar ni adjuntos binarios.
+- Pruebas ejecutadas: 182 anteriores + 11 nuevas = 193/193, con Node.js 22/Linux. Las nuevas cubren aislamiento, revisión, archivado, planes históricos, intentos sucesivos, guardas, migración legada, validación, límites y exportación. Sintaxis de 187 TS/TSX, 53 CSS y 680 importaciones locales comprobadas. Se conserva la suite HTTP de aplicación y recuperación. No se ejecutó compilación Vite, tipado integral, React real, Chrome/Windows ni persistencia real IndexedDB/localStorage. ZIP base no contiene configuración y dependencias completas. RAR directo, ramas reales y restauración física histórica automática siguen pendientes.
+- Siguiente: v0.26.1 — Command Runner. Ejecución autorizada de comandos predefinidos mediante el agente local, captura de resultados y códigos de salida, sin ejecutar comandos recibidos de una IA automáticamente.
