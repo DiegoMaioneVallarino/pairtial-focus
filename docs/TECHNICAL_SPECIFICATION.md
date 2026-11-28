@@ -1,18 +1,18 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.24.2 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.24.3 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.24.2 |
+| ID | Requisito | Estado al cierre de v0.24.3 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Preparar tres documentos obligatorios: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
 | REQ-003 | Vincular y leer carpeta original con autorización, inventario y exclusiones | Vinculación autorizada de lectura (handle IndexedDB), inventario, exclusiones y explorador de lectura implementados; integración real de navegador pendiente |
 | REQ-004 | Importar entregas, normalizar rutas, comparar contenido y detectar conflictos | ZIP, archivos sueltos y carpetas con previsualización de destinos y cambios; mapeo global asistido por coincidencias de rutas; diff por líneas entre contenido local actual y entrega antes del registro; RAR directo, mapeo individual y comparación histórica pendientes |
-| REQ-005 | Versionar y restaurar contenidos de archivos y documentos sin perder historia | Revisiones de documentos y almacenamiento de snapshots implementados; exportación verificable y restauración manual planificada con respaldo, historial y comprobación; persistencia real de navegador y restauración automática pendientes |
+| REQ-005 | Versionar y restaurar contenidos de archivos y documentos sin perder historia | Revisiones de documentos y almacenamiento de snapshots implementados; exportación verificable y restauración manual planificada con respaldo, historial y comprobación; grafo de relaciones registradas implementado; persistencia real de navegador y restauración automática pendientes |
 | REQ-006 | Aplicar cambios autorizados con respaldo, verificación y recuperación | Pendiente; reemplazo manual existente |
 | REQ-007 | Registrar pruebas, resultados y evidencias asociadas a versiones | Registro manual previo; ejecución y regresiones pendientes |
 | REQ-008 | Relacionar requisitos, capacidades, archivos y pruebas | Pendiente |
@@ -99,3 +99,9 @@ El usuario puede preparar identidad, documentos y resumen, guardar un borrador o
 - Antes de preparar el ZIP, comprobar que no cambió el inventario, capturar respaldo previo con contenido y verificar bytes históricos que se exportan. Rechazar conflictos de rutas, entregas pendientes y cambios de raíz o exclusiones. No copiar, borrar ni ejecutar archivos desde Pairtial Focus.
 - Conservar plan, identificador de fuente y respaldo, fecha y resultado de comprobación. Exportar respaldo previo y paquete con instrucciones; comparar posteriormente todas las rutas admitidas contra el inventario esperado, confirmar explícitamente referencia. Registrar restauración como hecho independiente de entregas y pruebas. No afirmar restauración de permisos, carpetas vacías, secretos, Git, ni validación funcional.
 - La comparación y captura no son atómicas; detener ediciones, exportar respaldos fuera de IndexedDB y no reutilizar un paquete histórico sin nueva comparación. Persistencia real y concurrencia entre pestañas pendientes; las operaciones de escritura quedan en fase IV.
+
+
+## Criterios de aceptación v0.24.3
+- Representar entregas, snapshots y restauraciones existentes con identidad estable por tipo e ID, fechas, estados declarados y relaciones explícitas. Bifurcaciones a partir de bases compartidas, sin inferir ascendencia histórica, ramas Git ni estado del código. Validar el vínculo de copia entrante y distinguir referencias ausentes de errores de consulta.
+- Canvas navegable con zoom acotado, desplazamiento por barras o arrastre derecho/central, selección, búsqueda y resaltado, inspector de relaciones y acceso a entrega. Permitir verificar y exportar copias a través del motor existente. No mutar historial ni carpeta física.
+- Mantener historial agrupado y compatibilidad con datos previos. No se crean ramas experimentales reales; su ejecución depende del agente, Git y restauración física.

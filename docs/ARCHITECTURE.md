@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.24.2. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.24.3. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -89,6 +89,11 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `RestorePanel.tsx` / `restore-engine.css`: selección y comparación, respaldo automático al preparar, paquete manual, historial y verificación posterior; integrado en `SnapshotPanel.tsx`. La autorización de carpeta sigue siendo solo lectura. `Workspace.lastRestore` y `Delivery.parentRestoreId` opcionales distinguen restauraciones verificadas de aplicaciones previas. Contexto exportado incluye referencias; ninguna revisión histórica de pruebas se revalida automáticamente.
 - `tests/restore-engine.cjs`: 11 pruebas de dominio, incluye lectura ZIP e integridad; `tests/version-history.cjs` añade prueba de ascendencia posterior a restauración. IndexedDB real y renderizado React pendientes.
 
+## Version Graph (v0.24.3)
+- `version-graph.ts`: proyección pura de entregas, manifiestos y restauraciones; identidades, advertencias, enlaces por referencias explícitas, carriles y geometría de nodos, sin persistencia propia.
+- `VersionGraph.tsx` / `version-graph.css`: canvas HTML/SVG con navegación, zoom, filtros de resaltado e inspector. Consulta IndexedDB mediante los motores existentes, conserva lista agrupada como alternativa en `DevelopmentPanel.tsx`. No introduce dependencias ni cambios de esquema.
+- `tests/version-graph.cjs`: pruebas de relaciones, estados, referencias faltantes, bifurcaciones, geometría y límites de zoom.
+
 ## Inventario de archivos entregados
 
 ```text
@@ -154,6 +159,7 @@ src/features/development/DevelopmentPanel.tsx
 src/features/development/FileDiffStudio.tsx
 src/features/development/RestorePanel.tsx
 src/features/development/SnapshotPanel.tsx
+src/features/development/VersionGraph.tsx
 src/features/development/VersionHistory.tsx
 src/features/development/WorkspaceBindingPanel.tsx
 src/features/development/WorkspaceExplorer.tsx
@@ -175,6 +181,8 @@ src/features/development/restore-engine.css
 src/features/development/restore-engine.ts
 src/features/development/snapshot-storage.css
 src/features/development/snapshot-storage.ts
+src/features/development/version-graph.css
+src/features/development/version-graph.ts
 src/features/development/version-history.css
 src/features/development/version-history.ts
 src/features/development/workspace-binding.css
@@ -324,6 +332,7 @@ tests/pearl-smoke.cjs
 tests/restore-engine.cjs
 tests/snapshot-browser.cjs
 tests/snapshot-storage.cjs
+tests/version-graph.cjs
 tests/version-history.cjs
 tests/workspace-binding.cjs
 tests/workspace-explorer.cjs

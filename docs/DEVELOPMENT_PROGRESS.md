@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.24.2 — Restore Engine
-Base de esta entrega: `pairtial-focus-v0.24.1-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.24.3 — Version Graph
+Base de esta entrega: `pairtial-focus-v0.24.2-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -35,7 +35,7 @@ Base de esta entrega: `pairtial-focus-v0.24.1-src.zip`. Se conservan los documen
 | III | 0.24.0 | Snapshot Storage | Entregada; persistencia real y React pendientes |
 | III | 0.24.1 | Version History | Entregada; validación React e IndexedDB pendientes |
 | III | 0.24.2 | Restore Engine | Entregada en modo manual; escritura automática pendiente |
-| III | 0.24.3 | Version Graph | Pendiente |
+| III | 0.24.3 | Version Graph | Entregada; integración real de navegador pendiente |
 | IV | 0.25.0 | Local Workspace Agent | Pendiente |
 | IV | 0.25.1 | Safe Apply Engine | Pendiente |
 | IV | 0.25.2 | Conflict Resolver | Pendiente |
@@ -148,3 +148,10 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Preparar un plan exige volver a confirmar referencia antes de registrar otra entrega. Se conserva la posibilidad de confirmar manualmente el inventario; no es un bloqueo transaccional. No usar paquetes históricos sobre una carpeta cambiada sin preparar un nuevo plan.
 - Validación: 120 pruebas de dominio (108 anteriores + 11 restauración + 1 ascendencia); 177 TS/TSX, 48 CSS, 624 importaciones locales comprobadas sintácticamente. ZIP de restauración probado por lectura y verificación de contenido. Build Vite, UI React, tipado integral e IndexedDB real pendientes (base sin dependencias/configuración). Capturas y escaneos no atómicos; operaciones de navegador no coordinadas entre pestañas.
 - Siguiente: v0.24.3 — Version Graph. Escritura/rollback automatizados y agente local se mantienen para fase IV; RAR directo pendiente.
+
+
+## v0.24.3 — Version Graph
+- Vista alternativa al historial agrupado en Versiones, con canvas de nodos, conexiones dirigidas, carriles para bifurcaciones registradas, zoom 30–150 %, ajuste acotado, arrastre con botón derecho/central, desplazamiento nativo, búsqueda y resaltado por tipo. Inspector y navegación a conexiones, entrega, verificación y exportación de snapshot.
+- Proyección de entregas Zustand, manifiestos y restauraciones IndexedDB; vínculos por identificadores explícitos de base, copia entrante, fuente histórica y respaldo. No se infieren relaciones cronológicas, ni ramas Git ni estados completos instalados. Registros legados o referencias ausentes se señalan; errores de consulta se distinguen de ausencia. No crea ramas experimentales, no modifica archivos ni metadatos persistidos.
+- Validación: 130 pruebas de dominio (120 anteriores + 10 grafo), 179 archivos TS/TSX, 49 CSS, 636 importaciones locales, integridad ZIP. El grafo se prueba con registros simulados; compilación Vite, tipado integral, React real, interacción, rendimiento con historiales grandes e IndexedDB real pendientes.
+- Siguiente: v0.25.0 — Local Workspace Agent. Fase III entregada en alcance actual; restauración física automática, persistencia durable y creación de ramas reales pendientes, RAR directo pendiente.
