@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.22.3 — Project Workspace UI
-Base de esta entrega: `pairtial-focus-v0.22.2-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.23.0 — Workspace Explorer
+Base de esta entrega: `pairtial-focus-v0.22.3-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -28,7 +28,7 @@ Base de esta entrega: `pairtial-focus-v0.22.2-src.zip`. Se conservan los documen
 | I | 0.22.1 | Context Foundation | Entregada; validación completa pendiente |
 | I | 0.22.2 | Workspace Binding | Entregada; navegador pendiente |
 | I | 0.22.3 | Project Workspace UI | Entregada; validación React pendiente |
-| II | 0.23.0 | Workspace Explorer | Pendiente |
+| II | 0.23.0 | Workspace Explorer | Entregada; validación React pendiente |
 | II | 0.23.1 | Universal Delivery Importer | Pendiente |
 | II | 0.23.2 | Intelligent Path Mapping | Pendiente |
 | II | 0.23.3 | File Diff Studio | Pendiente |
@@ -91,3 +91,13 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Validación ejecutada: 31 smoke tests + 8 workspace binding + 8 workspace view = 47/47. Análisis sintáctico TypeScript/TSX (164 archivos), PostCSS (42 archivos), 548 importaciones relativas resueltas. Pruebas nuevas sobre selección de pestañas/entregas, estados y siguiente acción, referencia vacía, legado y resumen de pruebas. Sin prueba de navegación o borradores en React real.
 - Pendientes: compilación Vite y comprobación semántica completa, visual y permisos reales; la base solo incluye src/docs/tests. El borrador no guardado se puede perder al abandonar el proyecto o recargar. Las pruebas siguen siendo declaradas. No se escriben archivos físicos, no hay snapshots, ni restauración de código, ni ejecución automática de comandos. Fase I entregada, no validada integralmente.
 - Siguiente: v0.23.0 — Workspace Explorer: árbol de carpetas, búsqueda, lectura autorizada y visor de código con límites.
+
+
+## v0.23.0 — Workspace Explorer
+- Árbol de archivos derivado del inventario confirmado, con carpetas desplegables, búsqueda por ruta/nombre y expansión/contracción. Inspector con tamaño, tipo, ruta y SHA-256 de referencia. El explorador reemplaza la lista plana habitual; la vista previa del escaneo se conserva.
+- Lectura explícita del archivo actual mediante el handle autorizado; no se modifica el inventario al leer. Comparación de hash local con referencia, fecha local y tamaño. En inventarios manuales se muestran solo metadatos.
+- Visor de texto UTF-8 con números de línea y copia, límite 512 KiB y 10.000 líneas visibles; binarios y codificaciones no admitidas muestran metadatos. No se ejecuta HTML, SVG ni código. Se comprueban exclusiones antes de leer y se descartan respuestas de lecturas obsoletas al cambiar selección. No hay vigilancia automática, edición de archivos ni snapshots.
+- Nuevos archivos: workspace-explorer.ts, WorkspaceExplorer.tsx, workspace-explorer.css, tests/workspace-explorer.cjs. Integración en DevelopmentPanel y WorkspaceBindingPanel, versión del Sidebar actualizada. Dashboard, Agenda y persistencia sin cambios.
+- Pruebas ejecutadas: 55/55 de dominio (47 anteriores y 8 nuevas sobre árbol, búsqueda, rutas, contenido UTF-8/hash, binarios, límites, exclusiones y archivos ausentes). Comprobación estricta de tipos del motor puro de lectura.
+- Pendientes: build Vite, tipado semántico React completo, prueba de permisos/IndexedDB y renderizado en navegador. El ZIP base carece de package.json, tsconfig y dependencias de la aplicación. Las pruebas de lectura utilizan handles simulados.
+- Siguiente: v0.23.1 — Universal Delivery Importer.

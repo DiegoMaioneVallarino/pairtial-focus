@@ -1,16 +1,16 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.22.3 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.23.0 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.22.3 |
+| ID | Requisito | Estado al cierre de v0.23.0 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Preparar tres documentos obligatorios: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
-| REQ-003 | Vincular y leer carpeta original con autorización, inventario y exclusiones | Vinculación autorizada de lectura (handle IndexedDB), inventario y exclusiones implementados; integración real de navegador pendiente |
+| REQ-003 | Vincular y leer carpeta original con autorización, inventario y exclusiones | Vinculación autorizada de lectura (handle IndexedDB), inventario, exclusiones y explorador de lectura implementados; integración real de navegador pendiente |
 | REQ-004 | Importar entregas, normalizar rutas, comparar contenido y detectar conflictos | ZIP y comparación por hash previos; RAR y diff por líneas pendientes |
 | REQ-005 | Versionar y restaurar contenidos de archivos y documentos sin perder historia | Revisiones de documentos implementadas; snapshots de código pendientes |
 | REQ-006 | Aplicar cambios autorizados con respaldo, verificación y recuperación | Pendiente; reemplazo manual existente |
@@ -53,3 +53,10 @@ El usuario puede preparar identidad, documentos y resumen, guardar un borrador o
 - La vista Pruebas selecciona una entrega y reutiliza sus comprobaciones y evidencias; la validación declarada exige aplicación y al menos una prueba correcta con evidencia en cada prueba. No ejecuta comandos ni acredita funcionamiento por sí sola.
 - Cambiar entre secciones dentro del mismo proyecto conserva el estado temporal de los paneles de contexto, archivos e importación. Salir del proyecto o recargar puede descartar borradores no guardados. No se introduce persistencia nueva de borradores.
 - Mantener operaciones existentes, identidad Pearl, adaptación a pantalla, foco de teclado y compatibilidad con proyectos legados. Dashboard y Agenda sin cambios. Validación React y compilación completa pendientes.
+
+
+## Criterios de aceptación v0.23.0
+- Navegar el inventario confirmado como árbol de archivos, expandir/contraer carpetas y buscar por ruta sin modificar registros. No se representan carpetas vacías no incluidas en el inventario.
+- Leer explícitamente un archivo desde la raíz autorizada, con permisos de lectura y exclusiones vigentes; bloquear rutas inválidas y protegidas. Mostrar discrepancias de hash respecto al inventario, sin actualizarlo automáticamente.
+- Mostrar texto UTF-8 como texto plano, numeración de líneas, copia de texto/ruta y propiedades. Límite de 512 KiB y 10.000 líneas visibles; contenido binario o no UTF-8 no se renderiza. Archivos grandes no se leen para la vista ni se comprueba su hash en esta operación. Inventario manual solo ofrece metadatos.
+- No ejecutar código, editar archivos, crear snapshots ni añadir dependencias. Mantener estilos Pearl y rutas existentes. Validación de UI y permisos reales pendiente.

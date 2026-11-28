@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.22.3. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.23.0. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -44,6 +44,12 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `features/development/WorkspaceOverview.tsx`: resumen y navegación por entregas, contexto, inventario y pruebas; no duplica datos.
 - `features/development/DevelopmentPanel.tsx`: vistas controladas `versions`, `files`, `tests`, selección de entrega y comprobaciones declaradas compartidas; `ContextStudio` se presenta directamente desde workspace. Sin nuevas claves ni migraciones.
 - `tests/workspace-view.cjs`: pruebas puras de proyecciones y resolución de navegación. No prueba navegación React ni comportamiento de CSS.
+
+## Workspace Explorer (v0.23.0)
+- `features/development/workspace-explorer.ts`: proyecciones de árbol/búsqueda, resolución de tipo por extensión y lectura limitada de archivo autorizado mediante DirectoryHandle. Reutiliza safePath, política de exclusiones y SHA-256. No escribe ni guarda contenidos.
+- `features/development/WorkspaceExplorer.tsx` / `workspace-explorer.css`: árbol, visor de texto, inspector y estados de error, lectura explícita y cancelación lógica de respuestas obsoletas. En inventario manual, solo metadatos.
+- `DevelopmentPanel.tsx`: monta explorador en Archivos, antes del panel de vinculación; `WorkspaceBindingPanel.tsx` conserva lista plana únicamente para vista previa del escaneo. No cambia rutas, stores o claves de persistencia.
+- `tests/workspace-explorer.cjs`: pruebas puras con handles simulados. No prueba permisos, React o IndexedDB reales.
 
 ## Inventario de archivos entregados
 
@@ -107,6 +113,7 @@ src/features/dashboard/data/dashboard.data.ts
 src/features/development/ContextStudio.tsx
 src/features/development/DevelopmentPanel.tsx
 src/features/development/WorkspaceBindingPanel.tsx
+src/features/development/WorkspaceExplorer.tsx
 src/features/development/WorkspaceOverview.tsx
 src/features/development/archive.ts
 src/features/development/context-export.ts
@@ -118,6 +125,8 @@ src/features/development/development.css
 src/features/development/development.store.ts
 src/features/development/workspace-binding.css
 src/features/development/workspace-binding.ts
+src/features/development/workspace-explorer.css
+src/features/development/workspace-explorer.ts
 src/features/development/workspace-policy.ts
 src/features/development/workspace-view.ts
 src/features/finances/components/BudgetPanel.tsx
@@ -256,5 +265,6 @@ src/styles/pearl-materials.css
 src/styles/tokens.css
 tests/pearl-smoke.cjs
 tests/workspace-binding.cjs
+tests/workspace-explorer.cjs
 tests/workspace-view.cjs
 ```
