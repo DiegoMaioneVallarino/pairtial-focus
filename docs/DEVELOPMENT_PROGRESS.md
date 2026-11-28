@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.28.1 — Git Operations
-Base de esta entrega: `pairtial-focus-v0.28.0-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.28.2 — AI Context Builder
+Base de esta entrega: `pairtial-focus-v0.28.1-src.zip`. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -50,7 +50,7 @@ Base de esta entrega: `pairtial-focus-v0.28.0-src.zip`. Se conservan los documen
 | VI | 0.27.3 | Architecture Synchronizer | Entregada; navegador y tipado integral pendientes |
 | VII | 0.28.0 | Git Integration | Entregada en lectura opt-in; Windows y navegador pendientes |
 | VII | 0.28.1 | Git Operations | Entregada parcialmente: operaciones locales; push/pull y registro durable pendientes |
-| VII | 0.28.2 | AI Context Builder | Pendiente |
+| VII | 0.28.2 | AI Context Builder | Entregada; selección explícita y exportación local; navegador pendiente |
 | VII | 0.28.3 | Pairtial Delivery Protocol | Pendiente |
 | VIII | 0.29.0 | Development Event Engine | Pendiente |
 | VIII | 0.29.1 | Development Analytics | Pendiente |
@@ -272,3 +272,13 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - 298/298 pruebas en 27 suites Node (287 anteriores + 11 de operaciones Git HTTP reales). En el primer ensayo del caso de reinicio del servidor, fetch reutilizó un socket cerrado; la prueba se ajustó a Connection: close y pasó. 203 TS/TSX y 61 CSS analizados, 768 importaciones locales resueltas. Git 2.47.3, Node 22.16 Linux.
 - Pendientes: push/pull autenticados, historial durable de operaciones, rollback Git, pruebas Windows, React, tipado completo, build Vite e IndexedDB real; ZIP de base sin package.json ni dependencias.
 - Siguiente: v0.28.2 — AI Context Builder.
+
+
+## v0.28.2 — AI Context Builder
+- Nuevo modo Documentos → AI Context Builder, separado del contexto completo. Objetivo obligatorio, selección explícita de capacidades y requisitos vigentes, requisitos únicos de subárboles sin expansión automática de dependencias. Sugerencias por vínculos registrados y alerta de hashes históricos; no selecciona archivos automáticamente. Búsqueda y selección manual desde el inventario.
+- Documentos individuales y pruebas/Git opt-in (sin selección inicial). Exporta revisiones vigentes de requisitos seleccionados, capacidades elegidas y estados de entregas vinculadas. Pruebas históricas por entrega/caso/revisión exacta, intentos sin notas ni logs, comparación predeterminada de regresiones filtrada por vínculos; hasta 100 commits previamente registrados, no consulta Git en vivo.
+- Archivos fuente de texto UTF-8 de raíz vinculada y autorizada, excluyendo rutas protegidas/personalizadas, con coincidencia de tamaño y SHA-256 de referencia y segunda comprobación de bytes serializados. Bloquea referencia pendiente de revisión, archivo cambiado, binario o excedido. No modifica archivos ni inventario, no ejecuta código. Captura no atómica.
+- Previsualización íntegra por entrada, confirmación humana antes de descarga ZIP, invalidación ante cambios de selección o workspace. El contenido revisado permanece en memoria: cambios físicos posteriores no alteran el ZIP preparado; no constituye observación actual continua. No guarda token ni envía información a IA. No incluye adjuntos ni logs automáticamente; texto y nombres seleccionados podrían contener secretos.
+- Límites: objetivo 8 KiB, 80 archivos, 512 KiB por archivo, 8 MiB de contenido (más margen ZIP); rechaza exceso sin truncar código. No hay expansión semántica de dependencias, estimador de tokens ni integración API.
+- Validación: 311 pruebas (298 anteriores en 27 suites, 13 nuevas en ai-context.cjs). Las 28 suites pasaron secuencialmente antes de añadir una prueba específica de regresión; las 13 nuevas pasaron después de la ampliación. 205 TS/TSX, 62 CSS, 788 importaciones locales, ZIP de contexto comprobado. Node 22.16 Linux. No se ejecutaron generadores de navegador; build Vite, tipado integral, React, permisos reales e IndexedDB pendientes por base sin package.json ni dependencias.
+- Siguiente: v0.28.3 — Pairtial Delivery Protocol.

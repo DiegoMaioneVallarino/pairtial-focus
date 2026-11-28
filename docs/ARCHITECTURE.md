@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.28.1. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
+Revisión: v0.28.2. Inventario obtenido del contenido real del ZIP; el resto de archivos de la raíz (package.json, tsconfig, etc.) no está incluido en la entrega y no se inventaría su contenido.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -165,6 +165,11 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `GitOperations.tsx` / `git-integration.css` / `local-agent.ts`: selector de operación/rutas, formulario de commit/rama, propuesta y confirmación, resultado de sesión. Switch exige revisar inventario registrado; las operaciones no alteran automáticamente entregas ni estadísticas.
 - `tests/git-operations.mjs`: repositorio temporal, API HTTP y verificaciones sobre índice y archivos.
 
+## AI Context Builder (v0.28.2)
+- `ai-context.ts`: selección por requisitos vigentes y subárboles, sugerencias de rutas registradas, validación de límites/exclusiones y hashes, composición de entradas de texto, pruebas/regresiones vinculadas, manifiesto y ZIP independiente mediante `makeBinaryZip`.
+- `AIContextBuilder.tsx` / `ai-context.css`: formulario de objetivo, selección explícita, lectura autorizada con `loadRoot` / `readWorkspaceFile`, revisión de entradas y confirmación. Context Studio incorpora modo `ai`. Estado temporal React, sin nuevo store ni permisos de escritura; exporta captura puntual revisada, sin acceso a API de IA.
+- `tests/ai-context.cjs`: pruebas del motor, integridad UTF-8/CRLF/BOM, filtros, límites y exportación. No modifica el exportador completo ni el agente.
+
 ## Inventario de archivos entregados
 
 ```text
@@ -232,6 +237,7 @@ src/features/dashboard/components/ProjectsOverview.tsx
 src/features/dashboard/components/TodaySchedule.tsx
 src/features/dashboard/components/UpcomingReminders.tsx
 src/features/dashboard/data/dashboard.data.ts
+src/features/development/AIContextBuilder.tsx
 src/features/development/ArchitectureSynchronizer.tsx
 src/features/development/CapabilityMap.tsx
 src/features/development/CommandRunner.tsx
@@ -256,6 +262,8 @@ src/features/development/VersionHistory.tsx
 src/features/development/WorkspaceBindingPanel.tsx
 src/features/development/WorkspaceExplorer.tsx
 src/features/development/WorkspaceOverview.tsx
+src/features/development/ai-context.css
+src/features/development/ai-context.ts
 src/features/development/architecture-sync.css
 src/features/development/architecture-sync.ts
 src/features/development/archive.ts
@@ -440,6 +448,7 @@ src/styles/pearl-compact.css
 src/styles/pearl-focus.css
 src/styles/pearl-materials.css
 src/styles/tokens.css
+tests/ai-context.cjs
 tests/architecture-sync.cjs
 tests/capability-map.cjs
 tests/command-result.cjs
