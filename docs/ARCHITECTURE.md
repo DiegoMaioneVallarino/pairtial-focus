@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.31.0. Inventario obtenido de la entrega v0.30.4 y las modificaciones de esta versión; incluye configuración de raíz y recursos públicos. Se excluyen dependencias y dist/ antiguo.
+Revisión: v0.31.1. Inventario obtenido de la entrega v0.31.0 y las modificaciones de esta versión; incluye configuración de raíz y recursos públicos. Se excluyen dependencias y dist/ antiguo.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -219,6 +219,11 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `AgentDevelopmentStudio.tsx` / `agent-development.css`: intención, descarga de solicitud, grafo de roles, historial, inspector, importación de lotes y correlación con entregas. `DevelopmentPanel.tsx` permite alternar modos sin desmontar el importador ZIP.
 - `docs/AGENT_DEVELOPMENT_PROTOCOL.md` describe el intercambio; `tests/agent-development.cjs` cubre 12 casos. No hay endpoints ni runtime de agentes nuevos.
 
+## Technical Planning & Decision Engine (v0.31.1)
+- `technical-planning.ts`: validación de propuestas, revisiones y alternativas, aprobación vinculada a huella y hash, comprobante JSON. Registro opcional `AgentSession.planning`; no introduce otra base de datos. `agent-development.ts` establece la barrera de aprobación para solicitudes nuevas.
+- `TechnicalPlanning.tsx` / `technical-planning.css`: revisión de estrategia, archivos y pruebas en columnas, decisiones mediante tarjetas, historial y descarga. `AgentDevelopmentStudio.tsx` conecta aprobación con inspección física previa y comprobación de concurrencia del store.
+- `tests/technical-planning.cjs`: 10 comprobaciones de contrato, revisión, rutas, compatibilidad, referencias, selección y aprobación. El protocolo local se amplía en `docs/AGENT_DEVELOPMENT_PROTOCOL.md`.
+
 ## Inventario de archivos entregados
 
 ```text
@@ -335,6 +340,7 @@ src/features/development/RequirementsRegistry.tsx
 src/features/development/RestorePanel.tsx
 src/features/development/SenseDevelopment.tsx
 src/features/development/SnapshotPanel.tsx
+src/features/development/TechnicalPlanning.tsx
 src/features/development/TestCenter.tsx
 src/features/development/UserTestStudio.tsx
 src/features/development/VersionGraph.tsx
@@ -399,6 +405,8 @@ src/features/development/sense-development.css
 src/features/development/sense-development.ts
 src/features/development/snapshot-storage.css
 src/features/development/snapshot-storage.ts
+src/features/development/technical-planning.css
+src/features/development/technical-planning.ts
 src/features/development/test-center.css
 src/features/development/test-center.ts
 src/features/development/user-test.css
@@ -583,6 +591,7 @@ tests/safe-apply.mjs
 tests/sense-development.cjs
 tests/snapshot-browser.cjs
 tests/snapshot-storage.cjs
+tests/technical-planning.cjs
 tests/test-center.cjs
 tests/user-test.cjs
 tests/version-graph.cjs

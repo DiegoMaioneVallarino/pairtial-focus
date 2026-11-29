@@ -1,12 +1,12 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.31.0 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.31.1 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.31.0 |
+| ID | Requisito | Estado al cierre de v0.31.1 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Conservar tres documentos maestros: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
@@ -279,3 +279,9 @@ El usuario puede activar explícitamente Git en el agente con ejecutable autoriz
 - La pestaña Desarrollo permite seleccionar ZIP Development o Agent Development sin exigir formularios de configuración por implementación. Una intención de texto y una referencia vinculada y comprobada generan una solicitud identificada descargable.
 - Se admite intercambio local de solicitudes y lotes JSON con agentes externos propios; el esquema v1 valida identidad, secuencia, tamaño, dependencias y estados. Los resultados declarados nunca constituyen pruebas verificadas. No hay ejecución de agentes ni conexión remota en esta versión.
 - Historial persistente por proyecto, máximo 40 solicitudes y 256 KiB; reexportación solo si la referencia permanece vigente, reimportación idempotente y cierre local explícito. ZIP de retorno correlacionable por contextId y proyecto, sujeto a las protecciones previas. Véase AGENT_DEVELOPMENT_PROTOCOL.md.
+
+## v0.31.1 — Technical Planning & Decision Engine
+- Aceptar propuestas técnicas JSON vinculadas a una solicitud y huella de referencia; comprobar acciones de creación/modificación, rutas protegidas, colisiones, criterios de prueba, alternativas y límites. Conservar hasta ocho revisiones consecutivas antes de la aprobación.
+- Mostrar estrategia, archivos, criterios y decisiones en tarjetas; no solicitar metadatos ni selección manual de rutas. Una opción explícita por decisión; si no existen decisiones, basta aprobar la estrategia.
+- Reinspeccionar la carpeta y la revisión antes de aprobar; guardar hash, opciones y fecha en comprobante exportable. Solicitudes nuevas bloquean eventos Engineer/Quality sin aprobación previa; solicitudes históricas conservan el protocolo anterior.
+- No ejecutar agentes, verificar la verdad de la especificación ni imponer todavía el alcance a los ZIP recibidos. Las pruebas previstas no son resultados.

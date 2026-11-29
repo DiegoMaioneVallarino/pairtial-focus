@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.31.0 — Agent Development Studio (intercambio local; no estable)
-Base de esta entrega: `pairtial-focus-v0.30.4-src.zip` (derivado del ZIP completo del usuario). Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.31.1 — Technical Planning & Decision Engine (intercambio local; no estable)
+Base de esta entrega: `pairtial-focus-v0.31.0-src.zip` (derivado del ZIP completo del usuario). Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -350,8 +350,8 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 | 0.30.3 | User Test Studio | Entregada parcialmente; prueba visual y Windows pendientes |
 | 0.30.4 | Automatic Versioning | Entregada; cierre integrado, validación integral pendiente |
 | 0.31.0 | Agent Development Studio | Entregada en alcance de intercambio local; runtime externo pendiente |
-| 0.31.1 | Technical Planning & Decision Engine | Siguiente |
-| 0.31.2 | Implementation & Supervision | Pendiente |
+| 0.31.1 | Technical Planning & Decision Engine | Entregada en intercambio local; runtime pendiente |
+| 0.31.2 | Implementation & Supervision | Siguiente |
 | 0.31.3 | Automated Quality & Correction Loop | Pendiente |
 | 0.31.4 | Convergencia de pipelines | Pendiente |
 | 0.32.0 | Simplificación general y estabilización | Pendiente |
@@ -391,3 +391,10 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Correlación declarada de ZIP estructurados por proyecto y contextId; el botón dirige al importador seguro existente. No se escribe, ejecuta código ni llama a API desde el nuevo estudio. Contrato para agentes propios: `docs/AGENT_DEVELOPMENT_PROTOCOL.md`. No se ha conectado Pairtial Core todavía.
 - Validación: 40 suites de Node ejecutadas correctamente, 12 comprobaciones nuevas del motor (442 acumuladas según conteo anterior de 430). Sintaxis de 225 TS/TSX, 72 CSS y 917 importaciones locales comprobadas; build completo, React, Windows y persistencia real pendientes.
 - Siguiente: v0.31.1 Technical Planning & Decision Engine; decisiones estructuradas y revisión de planes.
+
+## v0.31.1 — Technical Planning & Decision Engine
+- Revisión técnica sin formularios: importar especificación estructurada del agente, ver archivos previstos y criterios de prueba, escoger alternativas mediante tarjetas y aprobar estrategia. No se selecciona automáticamente la recomendación del agente. Admite cero decisiones adicionales.
+- Las solicitudes nuevas exigen aprobación de la revisión antes de admitir eventos de inicio de Engineer/Quality. Las solicitudes antiguas conservan su comportamiento. Identidad y huella de referencia obligatorias; rutas seguras, revisión consecutiva e historial de propuestas, máximo ocho revisiones, 64 KiB por propuesta y 256 KiB por historial de agentes. Tras aprobación la propuesta no se sustituye; una estrategia distinta requiere nueva solicitud.
+- Reinspección física y protección frente a cambios concurrentes en el store al aprobar. Comprobante JSON con plan, SHA-256, opciones elegidas y fecha. No es firma, no valida resultados ni autoriza escrituras. No se ejecutan agentes ni se impone todavía el alcance del plan a las entregas ZIP.
+- Validación: 41 suites de Node ejecutadas sin error (excluidos dos generadores de pruebas de navegador); 10 comprobaciones nuevas, 452 acumuladas según el conteo anterior de 442. El test anterior de agentes conserva un fixture explícito de protocolo legado; los nuevos tests verifican la barrera. Sintaxis de 227 TS/TSX y 73 CSS, 930 importaciones locales comprobadas. Instalación npm offline bloqueada por Zustand ausente de caché; build, tipado completo, React, Windows y persistencia real pendientes.
+- Siguiente: v0.31.2 Implementation & Supervision.
