@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.30.1. Inventario obtenido de la entrega v0.30.0 y las modificaciones de esta versión; incluye configuración de raíz y recursos públicos. Se excluyen dependencias y dist/ antiguo.
+Revisión: v0.30.2. Inventario obtenido de la entrega v0.30.1 y las modificaciones de esta versión; incluye configuración de raíz y recursos públicos. Se excluyen dependencias y dist/ antiguo.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -198,6 +198,11 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `agent/command-runner.mjs` añade reporter opt-in fijo para Node; `node-test-reporter.mjs` reduce eventos a NDJSON, `test-report.mjs` los procesa incrementalmente y limita datos. API existente conserva autorización y exclusión de operaciones; el endpoint de inspección del job incluye reporte, el listado no. Comandos y argumentos provienen solo de configuración externa. El proceso no es sandbox.
 - `tests/automatic-tests.cjs` y `tests/automatic-tests.mjs`: pruebas de dominio y reporter sobre procesos Node reales.
 
+## Diagnosis & Commit (v0.30.2)
+- `diagnosis.ts`: mensaje factual, huella de inventario ligada a raíz/exclusiones, elegibilidad y alcance Git. `DevelopmentDiagnosis.tsx` / `diagnosis.css`: pantalla independiente, commit autorizado, registro y retorno a pruebas.
+- `AutomaticTestExecution.tsx` transiciona al guardar el resultado; `automatic-tests.ts` guarda huella opcional compatible con historial. `Delivery.diagnosisReceipt` registra el commit real; exportación de contexto conserva el vínculo. Se reutiliza Git Operations, sin nuevos endpoints. El acceso User Test no acredita aprobación.
+- `tests/diagnosis.cjs`: 9 pruebas de dominio; integración de botón en navegador pendiente.
+
 ## Inventario de archivos entregados
 
 ```text
@@ -296,6 +301,7 @@ src/features/development/ContextStudio.tsx
 src/features/development/CoverageMatrix.tsx
 src/features/development/DeliveryImporter.tsx
 src/features/development/DevelopmentAnalytics.tsx
+src/features/development/DevelopmentDiagnosis.tsx
 src/features/development/DevelopmentEvents.tsx
 src/features/development/DevelopmentPanel.tsx
 src/features/development/EvidenceManager.tsx
@@ -346,6 +352,8 @@ src/features/development/development-events.css
 src/features/development/development-events.ts
 src/features/development/development.css
 src/features/development/development.store.ts
+src/features/development/diagnosis.css
+src/features/development/diagnosis.ts
 src/features/development/evidence-manager.css
 src/features/development/evidence-manager.ts
 src/features/development/file-diff.css
@@ -528,6 +536,7 @@ tests/delivery-import.cjs
 tests/delivery-protocol.cjs
 tests/development-analytics.cjs
 tests/development-events.cjs
+tests/diagnosis.cjs
 tests/evidence-browser.cjs
 tests/evidence-manager.cjs
 tests/file-diff.cjs
