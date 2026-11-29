@@ -2,7 +2,7 @@ import {isPendingDelivery,latestActiveDelivery,latestAppliedDelivery} from './ve
 import type { Workspace, Delivery } from './development.store';
 import { contextCount, isContextReady } from './context-setup';
 import { hasBaseline } from './workspace-policy';
-export const workspaceTabs = ['overview','versions','docs','requirements','capabilities','coverage','files','tests','tasks','git','events','sense'] as const;
+export const workspaceTabs = ['overview','develop','versions','docs','requirements','capabilities','coverage','files','tests','tasks','git','events','sense'] as const;
 export type WorkspaceTab = typeof workspaceTabs[number];
 export function readWorkspaceTab(value: string | null): WorkspaceTab {
  return workspaceTabs.find(tab=>tab===value)??'overview';
@@ -25,6 +25,6 @@ export function workspaceSummary(w: Workspace) {
  const restored=!!w.lastRestore&&(!applied?.appliedAt||w.lastRestore.verifiedAt>applied.appliedAt);
  const checks=active?.checks??[];
  const contextBlocked=!!w.setup&&!isContextReady(w);
- const next:WorkspaceTab=contextBlocked?'docs':(!hasBaseline(w)||w.referenceNeedsReview)?'files':pending?'versions':!restored&&active&&deliveryState(active)!=='verified'?'tests':'versions';
+ const next:WorkspaceTab=pending?'versions':(!hasBaseline(w)||w.referenceNeedsReview)?'files':!restored&&active&&deliveryState(active)!=='verified'?'tests':'develop';
  return {latest,active,applied,verified,pending,checks,contextBlocked,next,documents:contextCount(w),baseline:hasBaseline(w),passed:checks.filter(c=>c.status==='passed').length,failed:checks.filter(c=>c.status==='failed').length};
 }

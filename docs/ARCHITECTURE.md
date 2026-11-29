@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.29.2. Inventario obtenido del ZIP de usuario y las modificaciones de esta versión; incluye configuración de raíz y recursos públicos. Se excluyen dependencias y dist/ antiguo.
+Revisión: v0.30.0. Inventario obtenido de la entrega v0.29.3 y las modificaciones de esta versión; incluye configuración de raíz y recursos públicos. Se excluyen dependencias y dist/ antiguo.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -186,6 +186,12 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `DevelopmentAnalytics.tsx` y `development-analytics.css`: pestaña Analítica dentro de Eventos, gráficos SVG, tabla accesible, filtros temporales y exportación JSON. Reutiliza las fuentes consultadas por `DevelopmentEvents.tsx`.
 - `tests/development-analytics.cjs`: límites temporales, muestras, regresiones y reconciliación de agregados.
 
+## ZIP Development Studio (v0.30.0)
+- `DeliveryImporter.tsx` y `zip-development.css`: superficie ZIP, lectura automática, alternativas de mapeo, métricas, inspector con diff real, autorización de aplicación y estado por fases. Sin campos obligatorios de metadatos. `zip-development.ts`: etiquetas internas, resumen de diferencias, deduplicación de destinos, comprobación de referencia y límites. `FileDiffStudio.tsx`: lectura automática opcional al seleccionar.
+- `ProjectDetailPage` incorpora `develop`; `DevelopmentPanel` monta el flujo sin desmontarlo al navegar dentro del proyecto. Registro y aplicación encadenados en la misma acción, con guardas de referencia y escritura, almacenamiento de snapshot y plan seguro existentes. El agente no cambia. Éxito dirige a Tests con ID exacto. Fallo conserva el intento pendiente cuando ya fue registrado y deja disponible recuperación. Ningún test se ejecuta desde este flujo aún.
+- `workspace-view.ts`, `WorkspaceOverview` y `Sidebar`: acceso directo; historial separado. El contexto incompleto deja de bloquear el registro y aplicación de ZIP. `Sense` conserva recomendaciones documentales sin calificarlas de bloqueo. La creación y otros paneles históricos conservan su UI hasta migración posterior.
+- `tests/zip-development.cjs`: 10 casos de dominio con ZIP real, mapeos, referencia, etiqueta, clasificación y plan seguro. Las suites previas siguen cubriendo el agente HTTP y recuperación; navegador/Windows no validados.
+
 ## Inventario de archivos entregados
 
 ```text
@@ -199,6 +205,15 @@ agent/git-operations.mjs
 agent/implementation-recovery.mjs
 agent/local-agent.mjs
 agent/safe-apply.mjs
+docs/ARCHITECTURE.md
+docs/DELIVERY_PROTOCOL.md
+docs/DEVELOPMENT_PROGRESS.md
+docs/PEARL_EXPERIENCE_v0.21.5.md
+docs/PEARL_REFINEMENT_v0.21.6.md
+docs/PEARL_REFINEMENT_v0.21.7.md
+docs/PEARL_REFINEMENT_v0.21.8.md
+docs/STABILIZATION_CHECKLIST.md
+docs/TECHNICAL_SPECIFICATION.md
 eslint.config.js
 index.html
 package-lock.json
@@ -264,6 +279,7 @@ src/features/dashboard/data/dashboard.data.ts
 src/features/development/AIContextBuilder.tsx
 src/features/development/ArchitectureSynchronizer.tsx
 src/features/development/CapabilityMap.tsx
+src/features/development/CausalDevelopment.tsx
 src/features/development/CommandRunner.tsx
 src/features/development/ConflictResolver.tsx
 src/features/development/ContextStudio.tsx
@@ -296,6 +312,8 @@ src/features/development/architecture-sync.ts
 src/features/development/archive.ts
 src/features/development/capability-map.css
 src/features/development/capability-map.ts
+src/features/development/causal-development.css
+src/features/development/causal-development.ts
 src/features/development/command-runner.css
 src/features/development/command-runner.ts
 src/features/development/conflict-resolver.css
@@ -348,6 +366,8 @@ src/features/development/workspace-explorer.css
 src/features/development/workspace-explorer.ts
 src/features/development/workspace-policy.ts
 src/features/development/workspace-view.ts
+src/features/development/zip-development.css
+src/features/development/zip-development.ts
 src/features/finances/components/BudgetPanel.tsx
 src/features/finances/components/ExpenseBreakdown.tsx
 src/features/finances/components/FinanceOverview.tsx
@@ -485,6 +505,7 @@ src/styles/tokens.css
 tests/ai-context.cjs
 tests/architecture-sync.cjs
 tests/capability-map.cjs
+tests/causal-development.cjs
 tests/command-result.cjs
 tests/command-runner.mjs
 tests/conflict-resolver.cjs
@@ -516,6 +537,7 @@ tests/version-history.cjs
 tests/workspace-binding.cjs
 tests/workspace-explorer.cjs
 tests/workspace-view.cjs
+tests/zip-development.cjs
 tsconfig.app.json
 tsconfig.json
 tsconfig.node.json
@@ -527,3 +549,10 @@ vite.config.ts
 - `sense-development.ts`: proyección pura y determinista de `Workspace`, compone funciones de contexto, referencia, historial, Test Center, Regression Tracker, Architecture Synchronizer, Coverage Matrix y Capability Map. No persiste nuevas entidades; las recomendaciones se recalculan cuando cambia el workspace.
 - `SenseDevelopment.tsx` / `sense-development.css`: tarjetas por prioridad, búsqueda, referencias expandibles, exportación JSON y enlaces de navegación. `workspace-view.ts` agrega `sense` y `ProjectDetailPage.tsx` monta el panel. `SenseBubble.tsx` ofrece acceso contextual, sin modificar el motor de sesiones.
 - `tests/sense-development.cjs`: 13 casos de reglas, aislamiento por workspace, coherencia de referencias, navegación, orden, no mutación y fuentes parciales. No valida renderizado ni persistencia de navegador.
+
+
+## Causal Development Model (v0.29.3)
+- `causal-development.ts`: proyección pura de Workspace, Development Event Engine y Regression Tracker; comprobaciones temporales, candidatos de inspección por vínculos y hashes y cadenas por identidad exacta de intento. No modifica fuentes ni persiste nuevas entidades.
+- `CausalDevelopment.tsx` / `causal-development.css`: panel dentro de Eventos, métricas, filtros, paginación, inspector, cadenas, navegación a entregas y eventos de prueba/evidencia, descarga JSON. `DevelopmentEvents.tsx` comparte las fuentes consultadas.
+- `tests/causal-development.cjs`: 14 casos de observaciones, límites temporales, ascendencia, vínculos de requisitos/evidencias y resolución de conflictos.
+- `docs/STABILIZATION_CHECKLIST.md`: criterios de verificación real pendientes antes de declarar estabilidad.

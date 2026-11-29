@@ -134,7 +134,7 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
           <small>Última entrega: {versionLabel} · Aplicada: {versionDetail}</small>
         </div></div>
 
-        <div className="sf-project-header-actions"><button className="pf-ws-primary" onClick={()=>setTab("versions")}><Plus size={17}/> Añadir avance</button>
+        <div className="sf-project-header-actions"><button className="pf-ws-primary" onClick={()=>setTab("develop")}><Plus size={17}/> Incorporar ZIP</button>
           <button
             onClick={() => setEditing(!editing)}
             title="Editar proyecto"
@@ -167,10 +167,10 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
 
       <div className="pf-ws-layout">
       <aside className="pf-ws-nav"><nav aria-label="Secciones del proyecto">{([
-        ["overview","Resumen",LayoutDashboard],["versions","Versiones",Package],["docs","Contexto",BookOpen],["requirements","Requisitos",ClipboardList],["capabilities","Capacidades",Layers],["coverage","Cobertura",Grid3X3],["files","Archivos",FolderTree],["tests","Pruebas",FlaskConical],["tasks","Tareas",ListTodo],["git","Git y evidencias",GitBranch],["events","Eventos",Activity],["sense","Sense",Sparkles]
+        ["overview","Resumen",LayoutDashboard],["develop","Desarrollo",Plus],["versions","Versiones",Package],["docs","Contexto",BookOpen],["requirements","Requisitos",ClipboardList],["capabilities","Capacidades",Layers],["coverage","Cobertura",Grid3X3],["files","Archivos",FolderTree],["tests","Pruebas",FlaskConical],["tasks","Tareas",ListTodo],["git","Git y evidencias",GitBranch],["events","Eventos",Activity],["sense","Sense",Sparkles]
       ] as const).map(([key,label,Icon])=><button type="button" key={key} aria-current={tab===key?'page':undefined} onClick={()=>setTab(key)}><Icon size={18}/><span>{label}</span>{key==='docs'&&<small>{summary.documents}/3</small>}{key==='versions'&&<small>{workspace.deliveries.length}</small>}{key==='tests'&&summary.failed>0&&<small>{summary.failed}</small>}</button>)}</nav><div className="pf-ws-nav-foot"><span>Carpeta de trabajo</span><strong>{workspace.binding?.rootName??'Sin vincular'}</strong><small>{summary.baseline?'Referencia registrada':'Referencia pendiente'}</small></div></aside>
       <div className="pf-ws-content">
-      {workspace.setup&&(tab==="overview"||tab==="docs")&&<section className="pf-context-setup" aria-label="Preparación del proyecto">
+      {workspace.setup&&tab==="docs"&&<section className="pf-context-setup" aria-label="Preparación del proyecto">
         <div><FileText size={19}/><strong>Contexto inicial · {contextCount(workspace)}/3</strong><small>{contextReady?"Revisado por el usuario":"Preparación pendiente"} · {workspace.setup.origin==='new'?"Desde cero":"Proyecto existente"} · {workspace.setup.technologies.join(', ')||"Tecnologías por definir"}</small></div>
         <div>{contextDocuments.map(d=><span className="pf-context-item" key={d.key}>{hasDocument(workspace[d.key])?<CheckCircle size={15}/>:<Circle size={15}/>} {d.name}</span>)}</div>
         <div><button type="button" onClick={()=>setTab('docs')}>Editar documentos</button><button type="button" disabled={contextReady||contextCount(workspace)!==3} onClick={()=>{if(window.confirm('¿Confirmas que revisaste el contenido de los tres documentos maestros?'))updateWorkspace(project.id,w=>w.setup?{...w,setup:{...w.setup,reviewedAt:new Date().toISOString()}}:w);}}>Confirmar contexto</button>{project.status==='planning'&&<button type="button" disabled={!contextReady} onClick={()=>updateProject(project.id,{status:'active'})}>Activar proyecto</button>}</div>
@@ -247,7 +247,7 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
       <div hidden={tab!=="capabilities"} className="pf-ws-pane"><CapabilityMap key={project.id} projectId={project.id} onRequirements={()=>setTab("requirements")}/></div>
       {tab==="coverage"&&<CoverageMatrix key={project.id} projectId={project.id} onRequirements={()=>setTab("requirements")} onTests={id=>setTab("tests",id)}/> }
       <div hidden={tab!=="files"} className="pf-ws-pane"><DevelopmentPanel projectId={project.id} view="files"/></div>
-      <div hidden={tab!=="versions"&&tab!=="tests"} className="pf-ws-pane"><DevelopmentPanel projectId={project.id} view={tab==='tests'?'tests':'versions'} deliveryId={deliveryId} onDeliverySelect={selectDelivery}/></div>
+      <div hidden={tab!=="versions"&&tab!=="tests"&&tab!=="develop"} className="pf-ws-pane"><DevelopmentPanel projectId={project.id} view={tab==='develop'?'develop':tab==='tests'?'tests':'versions'} deliveryId={deliveryId} onDeliverySelect={selectDelivery} onOpen={setTab}/></div>
       {tab==="sense"&&<SenseDevelopment key={project.id} projectId={project.id} onOpen={setTab}/>}
       {tab==="events"&&<DevelopmentEvents key={project.id} projectId={project.id} onDelivery={id=>setTab("versions",id)}/>}
       {tab==="git"&&<><GitIntegration key={workspace.binding?.handleId??"unbound"} projectId={project.id}/><ProjectEvidence projectId={project.id}/></>}

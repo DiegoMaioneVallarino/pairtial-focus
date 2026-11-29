@@ -9,6 +9,7 @@ import {downloadContextFile} from './context-export';
 import {useLedgerEntries} from '../ledger/ledger';
 import './development-events.css';
 import {DevelopmentAnalytics} from './DevelopmentAnalytics';
+import {CausalDevelopment} from './CausalDevelopment';
 const pageSize=40;
 export function DevelopmentEvents({projectId,onDelivery}:{projectId:string;onDelivery:(id:string)=>void}){
  const w=useDevelopmentStore(s=>s.projects[projectId]??emptyWorkspace),sessions=useLedgerEntries();
@@ -16,13 +17,13 @@ export function DevelopmentEvents({projectId,onDelivery}:{projectId:string;onDel
  useEffect(()=>{let active=true;setBusy(true);setSources({});setErrors([]);Promise.allSettled([listSnapshots(projectId),listRestores(projectId),listEvidence(projectId)] as const).then(([s,r,e])=>{if(!active)return;setSources({snapshots:s.status==='fulfilled'?s.value:undefined,restores:r.status==='fulfilled'?r.value:undefined,evidence:e.status==='fulfilled'?e.value:undefined});setErrors([s.status==='rejected'?'Snapshots':null,r.status==='rejected'?'Restauraciones':null,e.status==='rejected'?'Evidencias':null].filter((x):x is string=>x!==null));setBusy(false);});return()=>{active=false;};},[projectId,reload]);
  const report=useMemo(()=>developmentEvents(w,projectId,{...sources,sessions}),[w,projectId,sources,sessions]);
  const filtered=report.events.filter(e=>(category==='all'||e.category===category)&&`${e.title} ${e.detail} ${e.kind} ${e.entityId}`.toLowerCase().includes(query.toLowerCase()));const pages=Math.max(1,Math.ceil(filtered.length/pageSize)),p=Math.min(page,pages-1),event=report.events.find(e=>e.id===selected),byId=new Map(report.events.map(e=>[e.id,e]));
- const [mode,setMode]=useState<'events'|'analytics'>('events');
+ const [mode,setMode]=useState<'events'|'analytics'|'causal'>('events');
  const counts=report.events.reduce<Partial<Record<EventCategory,number>>>((m,e)=>{m[e.category]=(m[e.category]??0)+1;return m;},{});
  return <section className="sf-card pf-events"><header><Activity size={24}/><div><h3>Development Event Engine</h3><p>Registro unificado de acontecimientos del proyecto.</p></div><button type="button" disabled={busy} onClick={()=>setReload(n=>n+1)}><RefreshCw size={16}/> Actualizar</button><button type="button" disabled={busy} onClick={()=>downloadContextFile('development-events.json',new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))}><Download size={16}/> Exportar</button></header>
  <p className="pf-events-note">Proyección de los registros disponibles. No es una auditoría inmutable ni demuestra causalidad. Los commits usan fecha de autor; las sesiones conservan su duración registrada.</p>
  {busy&&<p role="status">Consultando registros locales…</p>}{errors.length>0&&<p role="alert">Fuentes no disponibles: {errors.join(', ')}. Los resultados son parciales.</p>}
- <div className="pf-events-filters"><button type="button" aria-pressed={mode==='events'} onClick={()=>setMode('events')}>Acontecimientos</button><button type="button" aria-pressed={mode==='analytics'} onClick={()=>setMode('analytics')}>Analítica</button></div>
- {mode==='analytics'?<DevelopmentAnalytics workspace={w} report={report} busy={busy}/>:<>
+ <div className="pf-events-filters"><button type="button" aria-pressed={mode==='events'} onClick={()=>setMode('events')}>Acontecimientos</button><button type="button" aria-pressed={mode==='analytics'} onClick={()=>setMode('analytics')}>Analítica</button><button type="button" aria-pressed={mode==='causal'} onClick={()=>setMode('causal')}>Modelo causal</button></div>
+ {mode==='analytics'?<DevelopmentAnalytics workspace={w} report={report} busy={busy}/>:mode==='causal'?<CausalDevelopment workspace={w} report={report} busy={busy} onDelivery={onDelivery} onEvent={id=>{setSelected(id);setCategory('all');setQuery('');setPage(Math.max(0,Math.floor(report.events.findIndex(e=>e.id===id)/pageSize)));setMode('events');}}/>:<>
  <div className="pf-events-stats"><div><strong>{report.events.length}</strong><small>Acontecimientos</small></div><div><strong>{Object.keys(counts).length}</strong><small>Categorías con registros</small></div><div><strong>{report.events.filter(e=>!e.at).length}</strong><small>Sin fecha conocida</small></div></div>
  {report.unresolved>0&&<p className="pf-events-note">{report.unresolved} relaciones sin destino disponible; no se han inventado conexiones.</p>}
  <div className="pf-events-filters"><label><Search size={16}/><input placeholder="Buscar acontecimiento o ID" value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}}/></label><select aria-label="Categoría" value={category} onChange={e=>{setCategory(e.target.value as EventCategory|'all');setPage(0);}}><option value="all">Todas las categorías</option>{Object.entries(eventCategories).map(([id,label])=><option key={id} value={id}>{label} ({counts[id as EventCategory]??0})</option>)}</select></div>

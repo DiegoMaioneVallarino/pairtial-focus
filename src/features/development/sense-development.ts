@@ -23,8 +23,8 @@ export function senseDevelopment(w:Workspace,projectId:string){
  const restored=!!w.lastRestore&&(!latest?.appliedAt||w.lastRestore.verifiedAt>latest.appliedAt);
  const rescanned=!!latest?.appliedAt&&!!w.binding?.scannedAt&&w.binding.scannedAt>latest.appliedAt;
  const current=!!latest&&!restored&&!rescanned&&!w.referenceNeedsReview&&known;
- if(docs<3)add('context.missing',w.setup?'blocker':'attention','context','Completar documentos maestros',`${docs} de 3 documentos preparados.`, 'Abrir contexto','docs');
- else if(w.setup&&!isContextReady(w))add('context.review','blocker','context','Revisar los documentos maestros','El contexto todavía no tiene una revisión humana vigente.','Revisar contexto','docs');
+ if(docs<3)add('context.missing','review','context','Completar documentos maestros',`${docs} de 3 documentos preparados.`, 'Abrir contexto','docs');
+ else if(w.setup&&!isContextReady(w))add('context.review','review','context','Revisar los documentos maestros','El contexto no tiene una revisión humana vigente; no bloquea el flujo ZIP.','Revisar contexto','docs');
  if(w.referenceNeedsReview)add('workspace.review','blocker','workspace','Revisar referencia del proyecto','El inventario está marcado como pendiente de revisión. No se acredita el estado actual con pruebas anteriores.','Abrir archivos','files');
  else if(!known)add('workspace.missing','attention','workspace','Registrar inventario','No hay inventario de referencia confirmado.','Vincular carpeta','files');
  if(restored||rescanned)add('workspace.historical','attention','workspace','Resultados anteriores no acreditan la referencia actual',restored?'Existe una restauración posterior a la última aplicación.':'Se registró un inventario posterior a la última aplicación.','Revisar referencia','files',restored&&w.lastRestore?[w.lastRestore.id]:[]);

@@ -1,15 +1,15 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.29.2 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.30.0 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.29.2 |
+| ID | Requisito | Estado al cierre de v0.30.0 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
-| REQ-002 | Preparar tres documentos obligatorios: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
+| REQ-002 | Conservar tres documentos maestros: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
 | REQ-003 | Vincular y leer carpeta original con autorización, inventario y exclusiones | Vinculación autorizada de lectura (handle IndexedDB), inventario, exclusiones y explorador de lectura implementados; agente HTTP local de lectura implementado; integración real de navegador/Windows pendiente |
 | REQ-004 | Importar entregas, normalizar rutas, comparar contenido y detectar conflictos | ZIP, archivos sueltos y carpetas con previsualización de destinos y cambios; mapeo global asistido por coincidencias de rutas; diff por líneas entre contenido local actual y entrega antes del registro; RAR directo, mapeo individual y comparación histórica pendientes |
 | REQ-005 | Versionar y restaurar contenidos de archivos y documentos sin perder historia | Revisiones de documentos y almacenamiento de snapshots implementados; exportación verificable y restauración manual planificada con respaldo, historial y comprobación; grafo de relaciones registradas implementado; persistencia real de navegador y restauración automática pendientes |
@@ -17,12 +17,12 @@ Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto,
 | REQ-007 | Registrar pruebas, resultados y evidencias asociadas a versiones | Catálogo por proyecto, definiciones fijadas por entrega, historial de intentos manuales y comandos autorizados, captura acotada de resultados y validación explícita implementados; evidencias adjuntas por entrega e intento implementadas, regresiones históricas implementadas; persistencia real en navegador pendiente |
 | REQ-008 | Relacionar requisitos, capacidades, archivos y pruebas | Registro versionado con IDs, criterios y vínculos explícitos a entregas, archivos y pruebas implementado; mapa jerárquico de capacidades y dependencias declaradas implementado; matriz de cobertura documental implementada; sincronización arquitectónica de inventarios y auditoría de referencias implementadas; interpretación semántica pendiente |
 | REQ-009 | Integrar Git, exportar contexto y definir protocolo de entregas | Importación Git manual y consulta local opt-in de HEAD, ramas, commits y estado implementadas; stage/unstage selectivos, commit y creación/cambio de rama local con autorización adicional implementados; push/pull pendientes; paquete de contexto de documentos implementado; contexto selectivo con código autorizado y registros vinculados implementado; protocolo v1 local implementado, autenticación y transporte pendientes |
-| REQ-010 | Analizar eventos y sesiones sin confundir commits con tiempo efectivo | Proyección unificada de acontecimientos registrados con procedencia, fechas y relaciones explícitas; recibo local de contexto preparado; métricas de registros y recomendaciones deterministas implementadas; causalidad pendiente |
+| REQ-010 | Analizar eventos y sesiones sin confundir commits con tiempo efectivo | Proyección unificada de acontecimientos registrados con procedencia, fechas y relaciones explícitas; recibo local de contexto preparado; métricas de registros y recomendaciones deterministas implementadas; modelo de transiciones e hipótesis explícitas implementado; identificación causal no demostrada |
 
 ## Restricciones y criterios
 - React + TypeScript, interfaz Vite y estado Zustand. Mantener las claves persistentes existentes. No incorporar nuevas dependencias sin necesidad.
 - Identidad visual Pearl: superficies claras, acentos naranja y violeta, controles multicapa y jerarquía compacta.
-- Para proyectos creados con Studio: estado inicial planificación, activación y nuevas entregas condicionadas a tres documentos presentes y revisión declarada. Un cambio de documento invalida su revisión; no borra entregas ni desactiva proyectos ya activos. Proyectos antiguos conservan su comportamiento.
+- Para proyectos creados con Studio: estado inicial planificación, activación histórica desde el editor condicionada a tres documentos presentes y revisión declarada; el flujo ZIP desde v0.30.0 no queda condicionado a la preparación documental. Un cambio de documento invalida su revisión; no borra entregas ni desactiva proyectos ya activos. Proyectos antiguos conservan su comportamiento.
 - Los documentos iniciales aceptan Markdown/TXT con límite de 256 KiB de contenido editable (entrada de hasta 4 MiB para permitir bloques generados); las plantillas con marcadores pendientes no se consideran completas. La revisión es humana, no valida la exactitud semántica.
 - No ejecutar código recibido ni reemplazar/eliminar archivos sin autorización explícita. Los archivos ausentes en entregas parciales se conservan por defecto.
 - No almacenar secretos ni binarios de snapshots en localStorage. Los bytes de snapshots se guardan en IndexedDB; el agente local ofrece lectura por defecto y respaldos de archivos afectados en disco al autorizar aplicación; migración durable de snapshots completos pendiente.
@@ -235,3 +235,19 @@ El usuario puede activar explícitamente Git en el agente con ejecutable autoriz
 - Distinguir contexto incompleto, inventario pendiente, entregas recibidas, pruebas vigentes, regresiones por padre explícito, validación pendiente, arquitectura registrada, requisitos y prerrequisitos declarados. No presentar pruebas históricas como vigentes tras restauración, reescaneo o revisión pendiente.
 - Mostrar análisis parcial cuando una fuente no pueda procesarse; no interpretar ausencia de hallazgos como garantía de funcionamiento. No inferir causalidad ni medir productividad.
 - Conservar la burbuja de sesiones y añadir acceso contextual a Sense del proyecto. Permitir filtros y exportación explícita de recomendaciones; los títulos y referencias pueden contener información sensible. No enviar datos a IA.
+
+
+## Criterios de aceptación v0.29.3 — Causal Development Model
+- Comparar únicamente entregas aplicadas con padre explícito anterior, definiciones compatibles y resultados concluyentes; no inferir ascendencia ni modificar registros.
+- Separar observaciones compatibles de comparaciones temporalmente ambiguas por fechas, aplicaciones y restauraciones registradas; no confundir asociación con causalidad. Mantener la procedencia humana o del agente y advertir fuentes parciales.
+- Vincular sucesivas transiciones solo por identidad de entrega, caso e intento exacto; navegar a los eventos y evidencias disponibles, sin afirmar integridad de adjuntos.
+- Proponer archivos para inspección solo con vínculos explícitos de requisito, entrega, caso/revisión y hash coincidente. Distinguir cambios entrantes de decisiones de resolución. Excluir candidatos ante ambigüedad.
+- Exportar reporte bajo decisión humana sin código, logs ni bytes de adjuntos. No ejecutar operaciones ni declarar estabilidad del software.
+
+
+## v0.30.0 — Criterios de ZIP Development Studio
+- REQ-004/006: seleccionar o arrastrar un único ZIP; escaneo de raíz vinculada y análisis de cambios sin solicitar datos de versión, intención o destino en texto. Solo se requiere elección contextual si el mapeo es ambiguo. Mostrar destinos reales, exclusiones y diferencias; nunca eliminar ausencias. Un único botón de aplicación centrado autoriza respaldo y escritura, sujeto a precondiciones, verificación y recuperación existentes.
+- REQ-002/005: generar identificador interno y descripción objetiva si no hay manifiesto; no afirmar número semántico, funcionalidad ni resultado de pruebas que no estén acreditados. Mantener contexto como consulta/revisión, no requisito del ZIP. Conservar historial y copia entrante incluso si no se completa la aplicación. El manifiesto del protocolo v1 mantiene sus datos declarados y comprobaciones.
+- REQ-007: la ejecución automática individual de tests se reserva para v0.30.1; no simular resultados. La navegación posterior selecciona la entrega aplicada exacta. No ejecutar código recibido sin entorno/runner autorizado.
+- REQ-010: el proceso informa fases efectivamente alcanzadas, no porcentajes ficticios. El agente no modifica el comportamiento de respaldo ni los límites existentes. No se requiere escribir el motivo de descarte; se registra la acción explícita y se exige revisión de inventario.
+- Restricción de UX acordada: no formularios administrativos en el recorrido de implementación. Los motores y datos anteriores se preservan; los editores administrativos históricos fuera de Desarrollo se migrarán en las fases siguientes.

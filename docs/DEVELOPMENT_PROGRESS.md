@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.29.2 — Sense Development
-Base de esta entrega: `agent.zip` proporcionado por el usuario (v0.29.1, fuentes idénticas a la entrega anterior; incluye configuración y recursos públicos). Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.30.0 — ZIP Development Studio (refactor de UX; no estable)
+Base de esta entrega: `pairtial-focus-v0.29.3-src.zip` (derivado del ZIP completo del usuario). Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -55,7 +55,7 @@ Base de esta entrega: `agent.zip` proporcionado por el usuario (v0.29.1, fuentes
 | VIII | 0.29.0 | Development Event Engine | Entregada; proyección de registros, correlación local de contexto, navegador pendiente |
 | VIII | 0.29.1 | Development Analytics | Entregada; analítica de registros, navegador pendiente |
 | VIII | 0.29.2 | Sense Development | Entregada; recomendaciones deterministas y navegación; navegador pendiente |
-| VIII | 0.29.3 | Causal Development Model | Pendiente |
+| VIII | 0.29.3 | Causal Development Model | Entregada; observaciones y candidatos, no inferencia causal; navegador pendiente |
 
 ## v0.22.1 — Cambios entregados
 - `ContextStudio` sustituye el editor que guardaba cada pulsación por un borrador con guardado explícito, importación, plantilla y notas de revisión.
@@ -322,3 +322,36 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - La base de usuario contiene package.json, lockfile, configuraciones y public/; se conservan sin modificación. Instalación `npm ci --offline` bloqueada por ausencia en caché de Zustand y demás dependencias no instaladas. No se verificó compilación integral de Vite ni tipado semántico completo, React, Windows o IndexedDB. Se excluye dist/ antiguo, que no representa la nueva versión. No se añaden dependencias.
 - Limitaciones: análisis de registros, sin escaneo físico ni verificación de adjuntos o causalidad; no consulta journals físicos, no invoca LLM ni automatiza acciones. Las prioridades son reglas de revisión, no una puntuación de productividad; se pueden superponer varios hallazgos sobre la misma entrega.
 - Siguiente: v0.29.3 — Causal Development Model; después v0.30.0 — estabilización.
+
+
+## v0.29.3 — Causal Development Model
+- Eventos → Modelo causal: comparación de pruebas por padre aplicado explícito, inspector de ambos intentos, cadena navegable por identidad exacta del intento, enlaces al registro de eventos, evidencias y entregas; búsqueda, filtros, paginación y exportación JSON independiente.
+- Motor de solo lectura: reutiliza Regression Tracker, separa regresiones, recuperaciones, fallos persistentes, estabilidad y ambigüedad temporal. Excluye comparaciones no concluyentes; fechas desconocidas, aplicaciones simultáneas, restauraciones y otras aplicaciones registradas dentro del intervalo pueden impedir atribuir una transición. Para comandos utiliza su intervalo registrado. Solo considera el último intento por prueba/entrega, no un historial inmutable de transiciones.
+- Candidatos de inspección por vínculos explícitos de la revisión actual de un requisito con entrega, caso y revisión de prueba, ruta y hash anterior/posterior. En conflictos explícitos se toman los hashes de la resolución y se omiten decisiones de conservar local. Cambios entrantes sin decisión registrada no prueban escritura física. No se deduce causalidad a partir de proximidad, nombres o cambios simultáneos. No se acredita el estado actual. Fuentes no disponibles se indican; los adjuntos solo se referencian, no se verifican sus bytes.
+- Validación: 375/375 pruebas (361 anteriores + 14 nuevas), 33 suites Node secuenciales; sintaxis de 214 TS/TSX, 66 CSS, 847 importaciones locales. Node 22.16 Linux. npm ci --offline bloqueado por caché ausente de Zustand; no se realizó build integral, tipado semántico completo, React, Windows o pruebas IndexedDB de navegador. Configuraciones originales conservadas; no se añaden dependencias.
+- Roadmap principal: 32/32 versiones entregadas con alcances parciales y validaciones pendientes; beta funcional, no release estable. Siguiente v0.30.0: [checklist de estabilización](STABILIZATION_CHECKLIST.md).
+
+
+## v0.30.0 — ZIP Development Studio
+- Cambio de paradigma acordado: ningún formulario de documentación, versión, intención ni ruta en el flujo normal de incorporación. El usuario aporta ZIP, inspecciona y autoriza; Focus calcula los metadatos y aplica los cambios. Los subsistemas previos se conservan.
+- Nueva pestaña Desarrollo y accesos desde Resumen, encabezado y barra lateral. Historial queda separado de la incorporación. El contexto incompleto se informa, no impide registrar/aplicar ZIP; Sense lo trata como revisión sugerida.
+- Lectura de raíz vinculada, comprobación de inventario, inspección automática de rutas y hashes, mapeo por coincidencias con alternativas visuales cuando no es unívoco. Mapeos equivalentes se agrupan; no se infiere identidad semántica. Protocolo v1 mantiene rutas e identidad explícitas. ZIP normal genera etiqueta interna Entrega NNNN (no versión semántica), resumen factual y fecha automática. Sin cambios, no se crea una entrega.
+- Un botón centrado autoriza registro y aplicación; mantiene snapshot entrante, respaldo previo, precondiciones, escritura autorizada mediante agente, comprobación del inventario posterior y recibo. No borra archivos ausentes. Progreso por fases reales, sin porcentajes inventados. Si falla, no declara aplicación ni reintenta automáticamente; registros pendientes se inspeccionan en Versiones y recuperación en Archivos. Límite de escritura 32 MiB. 
+- Diff de lectura automática al seleccionar archivo. Contadores filtrables y lista paginada. Si la referencia cambia, se invalida el análisis. El botón de pruebas posterior dirige a la entrega registrada exacta; no se ejecutan pruebas nuevas automáticamente todavía.
+- Pruebas: 34 suites de Node, 385 casos aprobados (375 anteriores + 10 nuevos; expectativas de navegación y Sense adaptadas a la política nueva). Sintaxis de 215 TS/TSX, análisis de 67 CSS y 855 importaciones locales sin errores. Instalación offline bloqueada por ENOTCACHED (Zustand); build integral, navegador, Windows e IndexedDB real siguen pendientes. No se certifica una release estable.
+- Alcance parcial consciente: el nuevo recorrido está limitado al ZIP; las utilidades de importación de carpetas/archivos y protocolos previos se conservan en dominio, pero el nuevo importador no expone selector de carpetas/archivos sueltos. El asistente de creación, conexión, editores de documentación, pruebas manuales y herramientas históricas conservan interfaz anterior hasta la refactorización específica. No se han cambiado los comandos ni el agente.
+
+## Roadmap de refactorización de experiencia (sustituye estabilización v0.30.0 originalmente prevista)
+| Versión | Entrega | Estado |
+|---|---|---|
+| 0.30.0 | ZIP Development Studio | Entregada; validación integral pendiente |
+| 0.30.1 | Automatic Test Execution | Siguiente |
+| 0.30.2 | Diagnosis & Commit | Pendiente |
+| 0.30.3 | User Test Studio | Pendiente |
+| 0.30.4 | Automatic Versioning | Pendiente |
+| 0.31.0 | Agent Development Studio | Pendiente |
+| 0.31.1 | Technical Planning & Decision Engine | Pendiente |
+| 0.31.2 | Implementation & Supervision | Pendiente |
+| 0.31.3 | Automated Quality & Correction Loop | Pendiente |
+| 0.31.4 | Convergencia de pipelines | Pendiente |
+| 0.32.0 | Simplificación general y estabilización | Pendiente |
