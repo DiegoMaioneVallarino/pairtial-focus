@@ -1,3 +1,5 @@
+import {AgentDevelopmentStudio} from './AgentDevelopmentStudio';
+import {Archive,Network} from 'lucide-react';
 import {validateProtocolBase,verifyProtocolPayload} from './delivery-protocol';
 import {AutomaticTestExecution} from './AutomaticTestExecution';
 import {TestCenter} from './TestCenter';
@@ -34,6 +36,7 @@ export function DevelopmentPanel({projectId,initialTab="versions",view,deliveryI
  const w=useDevelopmentStore(s=>s.projects[projectId]??emptyWorkspace); const update=useDevelopmentStore(s=>s.update);
 
  const [localTab,setTab]=useState<'versions'|'docs'|'files'>(initialTab); const tab=view??localTab;
+ const [developMode,setDevelopMode]=useState<'zip'|'agents'>('zip');
  const [historyView,setHistoryView]=useState<'list'|'graph'>('list');
  const [error,setError]=useState(''); const [busy,setBusy]=useState(false); const [selected,setSelected]=useState(''); const [observed,setObserved]=useState<FileRecord[]|null>(null); const [observedRoot,setObservedRoot]=useState(''); const [observedOwner,setObservedOwner]=useState<string|undefined>();
  const folder=useRef<HTMLInputElement>(null); const d=resolveDelivery(w.deliveries,onDeliverySelect?deliveryId:selected);
@@ -97,7 +100,7 @@ export function DevelopmentPanel({projectId,initialTab="versions",view,deliveryI
  }
  const importer=<DeliveryImporter key={projectId} projectId={projectId} workspace={w} rules={rules} blocked={importerBlocked} writeBlocked={writeBlocked} onInspect={inspectZip} onRegister={registerAndApply} onFiles={()=>onOpen?.('files')} onHistory={()=>onOpen?.('versions',w.deliveries.find(isPendingDelivery)?.id)} onTests={id=>onOpen?.('tests',id)}/>;
 
- return <section className="sf-card pf-dev"><div hidden={tab!=='develop'}>{view&&view!=='files'&&importer}</div>{tab!=='develop'&&<><header><div><small>PAIR TIAL / DEVELOPMENT</small><h3>{tab==='tests'?'Pruebas y validación':tab==='files'?'Carpeta e inventario':tab==='docs'?'Contexto del proyecto':'Entregas e implementaciones'}</h3><p>{tab==='tests'?'Resultados de la suite autorizada y validación histórica.':'Registros y comprobaciones del workspace.'}</p></div></header>{!view&&<nav>{(['versions','docs','files'] as const).map(t=><button key={t} className={tab===t?'active':''} onClick={()=>{setTab(t);setObserved(null);}} disabled={busy}>{t==='versions'?'Versiones':t==='docs'?'Documentos':'Archivos'}</button>)}</nav>}
+ return <section className="sf-card pf-dev"><div hidden={tab!=='develop'}><nav className="pf-develop-modes" aria-label="Modo de desarrollo"><button type="button" disabled={busy} aria-pressed={developMode==='zip'} onClick={()=>setDevelopMode('zip')}><Archive size={18}/> ZIP Development</button><button type="button" disabled={busy} aria-pressed={developMode==='agents'} onClick={()=>setDevelopMode('agents')}><Network size={18}/> Agent Development</button></nav><div hidden={developMode!=='zip'}>{view&&view!=='files'&&importer}</div>{developMode==='agents'&&<AgentDevelopmentStudio projectId={projectId} workspace={w} blocked={importerBlocked} onInspect={inspectZip} onZip={()=>setDevelopMode('zip')} onHistory={id=>onOpen?.('versions',id)} onFiles={()=>onOpen?.('files')}/>}</div>{tab!=='develop'&&<><header><div><small>PAIR TIAL / DEVELOPMENT</small><h3>{tab==='tests'?'Pruebas y validación':tab==='files'?'Carpeta e inventario':tab==='docs'?'Contexto del proyecto':'Entregas e implementaciones'}</h3><p>{tab==='tests'?'Resultados de la suite autorizada y validación histórica.':'Registros y comprobaciones del workspace.'}</p></div></header>{!view&&<nav>{(['versions','docs','files'] as const).map(t=><button key={t} className={tab===t?'active':''} onClick={()=>{setTab(t);setObserved(null);}} disabled={busy}>{t==='versions'?'Versiones':t==='docs'?'Documentos':'Archivos'}</button>)}</nav>}
  {error&&<p role="alert">{error}</p>}
  <input ref={folder} type="file" multiple hidden {...{webkitdirectory:'',directory:''}} onChange={e=>{const files=Array.from(e.currentTarget.files??[]);e.currentTarget.value='';if(files.length)void run(async()=>{const root=files[0].webkitRelativePath.split('/')[0];if(tab==='versions'&&w.binding&&root!==w.binding.rootName)throw new Error('La carpeta seleccionada no coincide con el nombre de la raíz registrada.');setObserved(await scanFolder(files,rules));setObservedRoot(root);});}}/>
  {tab==='docs'&&<ContextStudio projectId={projectId}/>}

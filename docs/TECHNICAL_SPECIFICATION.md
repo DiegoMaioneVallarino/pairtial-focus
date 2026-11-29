@@ -1,12 +1,12 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.30.4 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.31.0 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.30.4 |
+| ID | Requisito | Estado al cierre de v0.31.0 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Conservar tres documentos maestros: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
@@ -273,3 +273,9 @@ El usuario puede activar explícitamente Git en el agente con ejecutable autoriz
 - Tras aprobar User Test de la última suite completa, con huella vigente, cerrar automáticamente sin campos adicionales. Conservar etiqueta declarada o identificador secuencial de entrega. Bloquear cierre si existen cambios en el inventario, referencias obsoletas, evidencias vinculadas ausentes o procesos activos del agente.
 - Guardar snapshot definitivo verificable de archivos admitidos y un recibo histórico por ejecución; reintentar sin duplicar. Mantener resultados, sesiones, notas y referencias de evidencias originales; incluir commit solo cuando corresponde al mismo job. Sin push ni declaración automática de estabilidad ni modificación de validación manual heredada.
 - Generar registro en historial, documentación de progreso y acontecimientos; exportar snapshot y documentos vigentes. Preservar contenido humano de los tres documentos y no inventar especificaciones. No escribir documentos en la carpeta física del proyecto. Los cierres históricos no acreditan el estado actual.
+
+
+## v0.31.0 — Agent Development Studio
+- La pestaña Desarrollo permite seleccionar ZIP Development o Agent Development sin exigir formularios de configuración por implementación. Una intención de texto y una referencia vinculada y comprobada generan una solicitud identificada descargable.
+- Se admite intercambio local de solicitudes y lotes JSON con agentes externos propios; el esquema v1 valida identidad, secuencia, tamaño, dependencias y estados. Los resultados declarados nunca constituyen pruebas verificadas. No hay ejecución de agentes ni conexión remota en esta versión.
+- Historial persistente por proyecto, máximo 40 solicitudes y 256 KiB; reexportación solo si la referencia permanece vigente, reimportación idempotente y cierre local explícito. ZIP de retorno correlacionable por contextId y proyecto, sujeto a las protecciones previas. Véase AGENT_DEVELOPMENT_PROTOCOL.md.

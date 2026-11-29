@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.30.4 — Automatic Versioning (refactor de UX; no estable)
-Base de esta entrega: `pairtial-focus-v0.30.3-src.zip` (derivado del ZIP completo del usuario). Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.31.0 — Agent Development Studio (intercambio local; no estable)
+Base de esta entrega: `pairtial-focus-v0.30.4-src.zip` (derivado del ZIP completo del usuario). Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -349,8 +349,8 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 | 0.30.2 | Diagnosis & Commit | Entregada; integración visual y Windows pendientes |
 | 0.30.3 | User Test Studio | Entregada parcialmente; prueba visual y Windows pendientes |
 | 0.30.4 | Automatic Versioning | Entregada; cierre integrado, validación integral pendiente |
-| 0.31.0 | Agent Development Studio | Siguiente |
-| 0.31.1 | Technical Planning & Decision Engine | Pendiente |
+| 0.31.0 | Agent Development Studio | Entregada en alcance de intercambio local; runtime externo pendiente |
+| 0.31.1 | Technical Planning & Decision Engine | Siguiente |
 | 0.31.2 | Implementation & Supervision | Pendiente |
 | 0.31.3 | Automated Quality & Correction Loop | Pendiente |
 | 0.31.4 | Convergencia de pipelines | Pendiente |
@@ -383,3 +383,11 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Vista independiente de finalización con exportación del snapshot definitivo y del contexto documental vigente; historial con filtro de cierres y exportación comprobada por huella. El manual maestro generado incorpora el cierre, arquitectura conserva inventario generado, especificaciones manuales permanecen intactas. Exportación de contexto incluye recibos y evento `delivery.closed` relacionado con aplicación y snapshot. No se escriben documentos físicos del repositorio ni se infieren requisitos.
 - Validación: 39 suites Node con salida 0; 430 comprobaciones (417 anteriores + 13 nuevas). Sintaxis 223 TS/TSX, 71 CSS, 907 importaciones locales sin errores. Pruebas de cierre con adaptadores simulados de persistencia y agente; no equivalen a prueba E2E en navegador. Build y tipado integral pendientes (dependencias sin caché en la entrega anterior), así como React, IndexedDB real y Windows. Captura y guardado de recibo no constituyen una transacción atómica; pueden quedar snapshots sin enlace y no se garantiza exclusión de procesos externos ni persistencia multiventana.
 - Siguiente: v0.31.0 Agent Development Studio; no estable todavía.
+
+
+## v0.31.0 — Agent Development Studio
+- Desarrollo ofrece dos modos: ZIP y agentes, sin formularios de metadatos. El nuevo estudio recibe una intención natural, comprueba el inventario físico y genera una solicitud JSON con identidad, referencia SHA-256 y roles. Conserva el recorrido ZIP existente.
+- `agent-development.ts` registra solicitudes, procesa lotes de eventos declarados con secuencia, ámbito, dependencias y estados estrictos, deduplica repeticiones y conserva el historial local. La red visual y el inspector reflejan datos importados, no una ejecución simulada. Cierre de seguimiento local no cancela al agente.
+- Correlación declarada de ZIP estructurados por proyecto y contextId; el botón dirige al importador seguro existente. No se escribe, ejecuta código ni llama a API desde el nuevo estudio. Contrato para agentes propios: `docs/AGENT_DEVELOPMENT_PROTOCOL.md`. No se ha conectado Pairtial Core todavía.
+- Validación: 40 suites de Node ejecutadas correctamente, 12 comprobaciones nuevas del motor (442 acumuladas según conteo anterior de 430). Sintaxis de 225 TS/TSX, 72 CSS y 917 importaciones locales comprobadas; build completo, React, Windows y persistencia real pendientes.
+- Siguiente: v0.31.1 Technical Planning & Decision Engine; decisiones estructuradas y revisión de planes.
