@@ -1,0 +1,14 @@
+[
+  {
+    "root": "C:\\Users\\diext\\mi-proyecto",
+    "id": "automatic-tests",
+    "label": "Suite Node",
+    "executable": "node",
+    "args": [
+      "--test",
+      "tests/**/*.test.mjs"
+    ],
+    "reporter": "node-test",
+    "timeoutMs": 120000
+  }
+]

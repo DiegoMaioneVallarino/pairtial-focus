@@ -42,7 +42,7 @@ export async function executeRecovery(handleId:string,preview:RecoveryPreview):P
 
 export interface AuthorizedCommand {id:string;label:string;rootId:string;executable:string;args:string[];timeoutMs:number;revision:string}
 export type CommandState='running'|'passed'|'failed'|'cancelled'|'timeout'|'error';
-export interface CommandJob {id:string;rootId:string;commandId:string;revision:string;label:string;executable:string;args:string[];state:CommandState;startedAt:string;finishedAt:string|null;durationMs:number|null;exitCode:number|null;signal:string|null;stopReason:string|null;output:string;truncated:boolean}
+export interface CommandJob {id:string;rootId:string;commandId:string;revision:string;label:string;executable:string;args:string[];state:CommandState;startedAt:string;finishedAt:string|null;durationMs:number|null;exitCode:number|null;signal:string|null;stopReason:string|null;output:string;truncated:boolean;testReport?:TestReport}
 function commandConnection(handleId:string){const c=connection,root=c?.roots.find(r=>agentHandleId(r.id)===handleId);if(!c?.commands||!root)throw new Error('Conecta un agente con --command-config y la raíz autorizada.');return {c,root};}
 export async function listCommands(handleId:string):Promise<{commands:AuthorizedCommand[];jobs:CommandJob[]}>{const {c,root}=commandConnection(handleId);return (await request(c,'/v1/commands',{root:root.id})).json();}
 export async function inspectCommand(handleId:string,id:string):Promise<CommandJob>{const {c,root}=commandConnection(handleId);return (await request(c,'/v1/commands',{root:root.id,id})).json();}

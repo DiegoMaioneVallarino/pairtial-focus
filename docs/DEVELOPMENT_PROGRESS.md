@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.30.0 — ZIP Development Studio (refactor de UX; no estable)
-Base de esta entrega: `pairtial-focus-v0.29.3-src.zip` (derivado del ZIP completo del usuario). Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.30.1 — Automatic Test Execution (refactor de UX; no estable)
+Base de esta entrega: `pairtial-focus-v0.30.0-src.zip` (derivado del ZIP completo del usuario). Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -345,8 +345,8 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 | Versión | Entrega | Estado |
 |---|---|---|
 | 0.30.0 | ZIP Development Studio | Entregada; validación integral pendiente |
-| 0.30.1 | Automatic Test Execution | Siguiente |
-| 0.30.2 | Diagnosis & Commit | Pendiente |
+| 0.30.1 | Automatic Test Execution | Entregada en alcance node:test; validación integral pendiente |
+| 0.30.2 | Diagnosis & Commit | Siguiente |
 | 0.30.3 | User Test Studio | Pendiente |
 | 0.30.4 | Automatic Versioning | Pendiente |
 | 0.31.0 | Agent Development Studio | Pendiente |
@@ -355,3 +355,10 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 | 0.31.3 | Automated Quality & Correction Loop | Pendiente |
 | 0.31.4 | Convergencia de pipelines | Pendiente |
 | 0.32.0 | Simplificación general y estabilización | Pendiente |
+
+
+## v0.30.1 — Automatic Test Execution
+- Tras aplicación comprobada de ZIP, transición directa a Test Execution. No hay formularios de casos, comandos ni metadatos en el flujo normal. La autorización de ejecución se configura una vez fuera del repositorio mediante `--command-config`, con una única entrada `reporter: "node-test"` por raíz y argumentos fijos `node --test ...`. La acción Aplicar informa que ejecutará la suite autorizada. Sin configuración compatible no se ejecuta nada; se muestra el motivo y una acción de reintento. Otros runners quedan pendientes. No se interpretan comandos del ZIP.
+- `node-test-reporter.mjs` y `test-report.mjs`: eventos estructurados, fragmentación UTF-8, casos individuales, grupos suite excluidos, resumen global reconciliado, estados waiting/running/passed/failed/skipped/todo/cancelled. Hasta 2000 casos y 20000 eventos por ejecución; exceso o reporte incompleto no acredita éxito. La lista orientativa de rutas de tests distingue altas/modificaciones, no certifica descubrimiento. Un script sin casos node:test puede contar como un único test de archivo. El orden/latencia dependen de Node y polling; no se inventan porcentajes ni tiempos.
+- `AutomaticTestExecution.tsx` muestra tarjetas con nombres, ruta y estado, colores y palomitas, inspector, cancelación y resumen. Se inicia automáticamente solo tras aplicación desde Desarrollo; no al reabrir historial. Revalida inventario admitido y entrega antes y después, registra resumen por intento en la entrega y en exportación de contexto. Si existe caso de catálogo `automated`, registra resultado agregado; los intentos no concluyentes lo dejan pendiente. No se acredita validación funcional ni commit. Resultados detallados permanecen en memoria del agente (hasta 40 jobs), resumen persistente de hasta 40 intentos por entrega y 512 KiB por proyecto; no se persisten logs ni cada tarjeta. Sin reanudación automática tras recarga/desconexión; revisar ejecuciones recientes antes de repetir.
+- Validación: 36 suites Node (397 comprobaciones, 385 previas + 12 nuevas), pruebas reales de reporter, casos fallidos/omitidos, scripts sin casos, duplicados y datos parciales. Después de ajustar límites y exportación se repitieron suites relevantes. Sintaxis: 217 TS/TSX, 68 CSS, 868 importaciones locales, sin errores. Node 22.16 Linux. `npm ci --offline` bloqueado por ENOTCACHED (Zustand); build integral, tipado semántico completo, React, Windows e IndexedDB real pendientes. El agente no es sandbox: usar solo ZIP y comandos de confianza. El diagnóstico/commit independiente es v0.30.2.

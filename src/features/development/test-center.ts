@@ -3,7 +3,7 @@ import type { Check, CheckStatus, Delivery, Workspace } from './development.stor
 export type TestKind = 'manual' | 'command';
 export interface TestCase { id:string; revision:number; name:string; kind:TestKind; instructions:string; expected:string; archived?:boolean }
 export interface TestRun { id:string; caseId:string; recordedAt:string; status:CheckStatus; evidence:string; source:'manual'|'agent'; command?:CommandEvidence }
-export interface CommandEvidence {jobId:string;commandId:string;revision:string;label:string;state:'passed'|'failed'|'cancelled'|'timeout'|'error';exitCode:number|null;durationMs:number;startedAt:string;finishedAt:string;inventoryMatched:boolean;truncated:boolean}
+export interface CommandEvidence {jobId:string;commandId:string;revision:string;label:string;state:'passed'|'failed'|'cancelled'|'timeout'|'error';exitCode:number|null;durationMs:number;startedAt:string;finishedAt:string;inventoryMatched:boolean;truncated:boolean;reportConclusive?:boolean}
 export interface DeliveryTestPlan { cases:TestCase[]; runs:TestRun[]; legacyChecks?:Check[] }
 export const MAX_TEST_CASES=40, MAX_TEST_RUNS=200, MAX_TEST_BYTES=512*1024;
 const defaults:TestCase[]=[
@@ -44,7 +44,7 @@ export function recordTestRun(w:Workspace,deliveryId:string,caseId:string,status
  const plan=getTestPlan(d);if(!plan.cases.some(c=>c.id===caseId))throw new Error('La prueba no pertenece al plan de esta entrega.');
  if(!['pending','passed','failed'].includes(status))throw new Error('Resultado inválido.');
  if(plan.runs.length>=MAX_TEST_RUNS||!id||plan.runs.some(r=>r.id===id))throw new Error('Límite de intentos o identificador duplicado.');
- if(command){if(plan.cases.find(c=>c.id===caseId)?.kind!=='command'||plan.runs.some(r=>r.command?.jobId===command.jobId)||status!==(command.inventoryMatched?(command.state==='passed'&&command.exitCode===0?'passed':command.state==='failed'?'failed':'pending'):'pending'))throw new Error('Resultado de comando incompatible o duplicado.');}
+ if(command){if(plan.cases.find(c=>c.id===caseId)?.kind!=='command'||plan.runs.some(r=>r.command?.jobId===command.jobId)||status!==(command.inventoryMatched&&command.reportConclusive!==false?(command.state==='passed'&&command.exitCode===0?'passed':command.state==='failed'?'failed':'pending'):'pending'))throw new Error('Resultado de comando incompatible o duplicado.');}
  const run:TestRun={id,caseId,status,evidence:bounded(evidence,4096,'Evidencia o motivo'),recordedAt:now,source:command?'agent':'manual',...(command?{command}:{})};
  const testPlan={...plan,runs:[...plan.runs,run]};
  return budget({...w,deliveries:w.deliveries.map(x=>x.id===deliveryId?{...x,testPlan,checks:currentChecks(testPlan),verifiedAt:null}:x)});

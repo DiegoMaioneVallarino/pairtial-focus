@@ -2,6 +2,8 @@ import {spawn} from 'node:child_process';
 import {realpath,lstat,readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {randomUUID,createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+import {createTestReport} from './test-report.mjs';
 import {backupRoot} from './safe-apply.mjs';
 const MAX_LOG=32768,MAX_JOBS=40;
 const same=(a,b)=>process.platform==='win32'?a.toLowerCase()===b.toLowerCase():a===b;
@@ -15,13 +17,14 @@ export async function authorizeCommands(input,roots){
   const target=await realpath(row.root),root=[...roots.values()].find(r=>same(r.root,target));if(!root)throw Error('Comando para raíz no autorizada.');
   const executable=row.executable==='node'?process.execPath:row.executable;if(typeof executable!=='string'||!path.isAbsolute(executable))throw Error('Usa node o un ejecutable absoluto.');
   const exe=await realpath(executable),stat=await lstat(exe);if(!stat.isFile()||process.platform==='win32'&&!/\.exe$/i.test(exe))throw Error('Ejecutable nativo requerido; no se admite .cmd/.bat ni shell implícita.');
-  const key=root.id+':'+row.id;if(result.has(key))throw Error('ID de comando duplicado.');const item={id:row.id,label:row.label,rootId:root.id,executable:exe,args:[...row.args],timeoutMs:row.timeoutMs};item.revision=createHash('sha256').update(JSON.stringify(item)).digest('hex');result.set(key,item);
+  if(row.reporter!==undefined&&(row.reporter!=='node-test'||row.executable!=='node'||row.args[0]!=='--test'||row.args.some(a=>a.startsWith('--test-reporter'))))throw Error('Reporter requiere node --test sin reporter propio.');
+  const key=root.id+':'+row.id;if(result.has(key))throw Error('ID de comando duplicado.');const item={id:row.id,label:row.label,rootId:root.id,executable:exe,args:[...row.args],timeoutMs:row.timeoutMs,...(row.reporter?{reporter:row.reporter}:{})};item.revision=createHash('sha256').update(JSON.stringify(item)).digest('hex');result.set(key,item);
  }return result;
 }
 export function createCommandRunner(commands,backup){
  const jobs=new Map();let active=null;
- const publicJob=j=>{const {child,timer,killTimer,...value}=j;return value;};
- function list(root){return {commands:[...commands.values()].filter(c=>c.rootId===root.id),jobs:[...jobs.values()].filter(j=>j.rootId===root.id).reverse().map(publicJob)};}
+ const publicJob=(j,includeReport=true)=>{const {child,timer,killTimer,testReport,...value}=j;return {...value,...(testReport&&includeReport?{testReport:testReport.snapshot()}:{})};};
+ function list(root){return {commands:[...commands.values()].filter(c=>c.rootId===root.id),jobs:[...jobs.values()].filter(j=>j.rootId===root.id).reverse().map(j=>publicJob(j,false))};}
  function get(root,id,reject){const j=jobs.get(id);if(!j||j.rootId!==root.id)reject(404,'Ejecución no encontrada.');return j;}
  function stop(j,reason){if(j.state!=='running'||j.stopReason)return;j.stopReason=reason;try{if(process.platform!=='win32'&&j.child?.pid)process.kill(-j.child.pid,'SIGKILL');else j.child?.kill('SIGKILL');}catch{try{j.child?.kill('SIGKILL');}catch{}}j.killTimer=setTimeout(()=>{if(j.child&&(j.child.exitCode!==null||j.child.signalCode!==null)){j.child.stdout.destroy();j.child.stderr.destroy();}},1000);}
  async function start(root,body,resolveEntry,reject){
@@ -29,10 +32,10 @@ export function createCommandRunner(commands,backup){
   if(active)reject(409,'Ya existe una ejecución activa.');active='starting';
   try{await resolveEntry(root,'',true);if(backup){await backupRoot(backup);try{await lstat(path.join(backup.root,root.id+'.lock'));reject(409,'Existe una transacción pendiente de recuperación.');}catch(e){if(e.code!=='ENOENT')throw e;}}
    const j={id:randomUUID(),rootId:root.id,commandId:cmd.id,revision:cmd.revision,label:cmd.label,executable:cmd.executable,args:cmd.args,state:'running',startedAt:new Date().toISOString(),finishedAt:null,durationMs:null,exitCode:null,signal:null,stopReason:null,output:'',truncated:false};
-   const startTime=Date.now();const child=spawn(cmd.executable,cmd.args,{cwd:root.root,shell:false,windowsHide:true,detached:process.platform!=='win32',stdio:['ignore','pipe','pipe']});j.child=child;active=j.id;jobs.set(j.id,j);while(jobs.size>MAX_JOBS)jobs.delete(jobs.keys().next().value);
-   let remaining=MAX_LOG;const append=(channel,b)=>{if(!remaining){j.truncated=true;return;}const prefix=Buffer.from(`[${channel}] `);const chunk=Buffer.concat([prefix,b]);const kept=chunk.subarray(0,remaining);remaining-=kept.length;j.output+=kept.toString('utf8').replace(/\x1b\[[0-?]*[ -/]*[@-~]/g,'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g,'');if(Buffer.byteLength(j.output)>MAX_LOG){j.output=Buffer.from(j.output).subarray(0,MAX_LOG-4).toString('utf8');remaining=0;j.truncated=true;}if(kept.length<chunk.length)j.truncated=true;};child.stdout.on('data',b=>append('out',b));child.stderr.on('data',b=>append('err',b));
+   const startTime=Date.now();const reporter=cmd.reporter==='node-test'?createTestReport(root.root):null;if(reporter)j.testReport=reporter;const args=reporter?['--test',`--test-reporter=${fileURLToPath(new URL('./node-test-reporter.mjs',import.meta.url))}`,...cmd.args.slice(1)]:cmd.args;const child=spawn(cmd.executable,args,{cwd:root.root,shell:false,windowsHide:true,detached:process.platform!=='win32',stdio:['ignore','pipe','pipe']});j.child=child;active=j.id;jobs.set(j.id,j);while(jobs.size>MAX_JOBS)jobs.delete(jobs.keys().next().value);
+   let remaining=MAX_LOG;const append=(channel,b)=>{if(!remaining){j.truncated=true;return;}const prefix=Buffer.from(`[${channel}] `);const chunk=Buffer.concat([prefix,b]);const kept=chunk.subarray(0,remaining);remaining-=kept.length;j.output+=kept.toString('utf8').replace(/\x1b\[[0-?]*[ -/]*[@-~]/g,'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g,'');if(Buffer.byteLength(j.output)>MAX_LOG){j.output=Buffer.from(j.output).subarray(0,MAX_LOG-4).toString('utf8');remaining=0;j.truncated=true;}if(kept.length<chunk.length)j.truncated=true;};child.stdout.on('data',b=>reporter?reporter.write(b):append('out',b));child.stderr.on('data',b=>append('err',b));
    child.once('error',e=>{append('agent',Buffer.from(e.message));j.stopReason??='spawn-error';});
-   child.once('close',(code,signal)=>{clearTimeout(j.timer);clearTimeout(j.killTimer);j.exitCode=code;j.signal=signal;j.finishedAt=new Date().toISOString();j.durationMs=Date.now()-startTime;j.state=j.stopReason==='cancelled'?'cancelled':j.stopReason==='timeout'?'timeout':j.stopReason==='spawn-error'?'error':code===0?'passed':'failed';if(active===j.id)active=null;delete j.child;delete j.timer;delete j.killTimer;});
+   child.once('close',(code,signal)=>{reporter?.end();clearTimeout(j.timer);clearTimeout(j.killTimer);j.exitCode=code;j.signal=signal;j.finishedAt=new Date().toISOString();j.durationMs=Date.now()-startTime;j.state=j.stopReason==='cancelled'?'cancelled':j.stopReason==='timeout'?'timeout':j.stopReason==='spawn-error'?'error':code===0?'passed':'failed';if(active===j.id)active=null;delete j.child;delete j.timer;delete j.killTimer;});
    j.timer=setTimeout(()=>stop(j,'timeout'),cmd.timeoutMs);return publicJob(j);
   }catch(e){active=null;throw e;}
  }

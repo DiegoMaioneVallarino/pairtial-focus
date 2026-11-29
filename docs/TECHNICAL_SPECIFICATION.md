@@ -1,12 +1,12 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.30.0 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.30.1 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.30.0 |
+| ID | Requisito | Estado al cierre de v0.30.1 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Conservar tres documentos maestros: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
@@ -251,3 +251,9 @@ El usuario puede activar explícitamente Git en el agente con ejecutable autoriz
 - REQ-007: la ejecución automática individual de tests se reserva para v0.30.1; no simular resultados. La navegación posterior selecciona la entrega aplicada exacta. No ejecutar código recibido sin entorno/runner autorizado.
 - REQ-010: el proceso informa fases efectivamente alcanzadas, no porcentajes ficticios. El agente no modifica el comportamiento de respaldo ni los límites existentes. No se requiere escribir el motivo de descarte; se registra la acción explícita y se exige revisión de inventario.
 - Restricción de UX acordada: no formularios administrativos en el recorrido de implementación. Los motores y datos anteriores se preservan; los editores administrativos históricos fuera de Desarrollo se migrarán en las fases siguientes.
+
+
+## v0.30.1 — Criterios de Automatic Test Execution
+- Después de aplicar y comprobar un ZIP, ejecutar automáticamente una única suite autorizada externamente por raíz, sin solicitar un formulario. Si no hay suite autorizada o hay más de una, bloquear la ejecución, no la aplicación. No ejecutar comandos definidos por el ZIP. Revisar código y configuración de confianza: el agente no aísla el proceso.
+- Detectar rutas de pruebas nuevas y modificadas como información orientativa; el runner autorizado controla alcance y descubrimiento. Adaptador inicial Node 22+ `node:test`, con eventos estructurados y reporte final. No equiparar logs, archivos o aserciones informales con casos de prueba. Mostrar las tarjetas conforme a los eventos observados; no fabricar una lista completa ni progreso anticipado.
+- Aprobar solo una suite no vacía con resultados individuales reconciliados, todos correctos, salida 0 e inventario coincidente. Fallos concluyentes se distinguen de omisiones, interrupciones, datos incompletos y cambios de referencia. Registrar resumen de cada intento; no declarar validación humana ni publicar commits. Reintentos explícitos; cancelar mediante agente y consultar estado real si hay pérdida de conexión. Límites: 2000 tarjetas, 20000 eventos, timeout máximo 120 s, resumen de 40 intentos por entrega y 512 KiB por proyecto. La ejecución no es atómica ni aislada. Otros runners y diagnóstico independiente pendientes.

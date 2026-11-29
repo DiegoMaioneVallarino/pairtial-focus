@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.30.0. Inventario obtenido de la entrega v0.29.3 y las modificaciones de esta versión; incluye configuración de raíz y recursos públicos. Se excluyen dependencias y dist/ antiguo.
+Revisión: v0.30.1. Inventario obtenido de la entrega v0.30.0 y las modificaciones de esta versión; incluye configuración de raíz y recursos públicos. Se excluyen dependencias y dist/ antiguo.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -192,19 +192,28 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `workspace-view.ts`, `WorkspaceOverview` y `Sidebar`: acceso directo; historial separado. El contexto incompleto deja de bloquear el registro y aplicación de ZIP. `Sense` conserva recomendaciones documentales sin calificarlas de bloqueo. La creación y otros paneles históricos conservan su UI hasta migración posterior.
 - `tests/zip-development.cjs`: 10 casos de dominio con ZIP real, mapeos, referencia, etiqueta, clasificación y plan seguro. Las suites previas siguen cubriendo el agente HTTP y recuperación; navegador/Windows no validados.
 
+## Automatic Test Execution (v0.30.1)
+- `AutomaticTestExecution.tsx` + `automatic-tests.css`: transición desde `DeliveryImporter` tras apply, polling de job, tarjetas y diagnóstico básico; reintento/cancelación contextual. `DevelopmentPanel` también permite consultar el último resumen desde Pruebas sin iniciar ejecución automática al navegar.
+- `automatic-tests.ts`: selección de suite única opt-in, objetivo actual, rutas orientativas, reconciliación del resumen y registro `Delivery.automaticTests`. `command-runner.ts`/`test-center.ts`: estado agregado pendiente si reporte incompleto, sin invalidar historial previo. `context-export.ts` incorpora resúmenes cuando existen. No se modifica catálogo de pruebas de forma automática.
+- `agent/command-runner.mjs` añade reporter opt-in fijo para Node; `node-test-reporter.mjs` reduce eventos a NDJSON, `test-report.mjs` los procesa incrementalmente y limita datos. API existente conserva autorización y exclusión de operaciones; el endpoint de inspección del job incluye reporte, el listado no. Comandos y argumentos provienen solo de configuración externa. El proceso no es sandbox.
+- `tests/automatic-tests.cjs` y `tests/automatic-tests.mjs`: pruebas de dominio y reporter sobre procesos Node reales.
+
 ## Inventario de archivos entregados
 
 ```text
 .gitignore
 README.md
 agent/README.md
+agent/automatic-tests.example.json
 agent/command-runner.mjs
 agent/commands.example.json
 agent/git-integration.mjs
 agent/git-operations.mjs
 agent/implementation-recovery.mjs
 agent/local-agent.mjs
+agent/node-test-reporter.mjs
 agent/safe-apply.mjs
+agent/test-report.mjs
 docs/ARCHITECTURE.md
 docs/DELIVERY_PROTOCOL.md
 docs/DEVELOPMENT_PROGRESS.md
@@ -278,6 +287,7 @@ src/features/dashboard/components/UpcomingReminders.tsx
 src/features/dashboard/data/dashboard.data.ts
 src/features/development/AIContextBuilder.tsx
 src/features/development/ArchitectureSynchronizer.tsx
+src/features/development/AutomaticTestExecution.tsx
 src/features/development/CapabilityMap.tsx
 src/features/development/CausalDevelopment.tsx
 src/features/development/CommandRunner.tsx
@@ -310,6 +320,8 @@ src/features/development/ai-context.ts
 src/features/development/architecture-sync.css
 src/features/development/architecture-sync.ts
 src/features/development/archive.ts
+src/features/development/automatic-tests.css
+src/features/development/automatic-tests.ts
 src/features/development/capability-map.css
 src/features/development/capability-map.ts
 src/features/development/causal-development.css
@@ -504,6 +516,8 @@ src/styles/pearl-materials.css
 src/styles/tokens.css
 tests/ai-context.cjs
 tests/architecture-sync.cjs
+tests/automatic-tests.cjs
+tests/automatic-tests.mjs
 tests/capability-map.cjs
 tests/causal-development.cjs
 tests/command-result.cjs
