@@ -106,3 +106,13 @@ Guarda la configuración fuera de todas las raíces autorizadas y reinicia el ag
 
 ### User Test Studio (v0.30.3)
 Después de una suite completa, User Test registra una sesión humana vinculada al job y al inventario validado. Puedes abrir la app por separado (sin configurar un comando nuevo) o añadir la entrada de `user-test.example.json` al archivo externo de comandos ya autorizado, adaptando raíz y argumentos al proyecto. Reinicia el agente al modificar la configuración. No añadas comandos desde ZIP recibidos. El ejemplo usa Vite instalado en el proyecto; para apps nativas utiliza un ejecutable autorizado. El botón inicia el comando `user-test` sin reporter, con confirmación; el proceso sigue limitado a 120 s y los logs a 32 KiB. Las URLs de loopback anunciadas por el proceso se muestran como enlaces explícitos a otra pestaña, sin incrustar contenido ni asumir que la app está lista. Para sesiones largas abre el programa externamente. El agente no es un sandbox; solo ejecutar código de confianza.
+
+## Repositorios gestionados de Pairtial Glass (v0.31.2)
+
+Desde la raíz del proyecto Windows, ejecuta `agent\start-glass.cmd`. El script busca Node y Git en PATH y npm-cli.js junto a Node, autoriza `repositories/` y `managed-backups/` y permite los orígenes locales de Vite 5173 y 5174. Copia el token en la conexión del Studio, una vez por sesión. Si la instalación de Node tiene npm en otra ubicación, inicia directamente:
+
+```cmd
+node agent/local-agent.mjs --managed-dir "%CD%\repositories" --backup-dir "%CD%\managed-backups" --git-executable "C:\Program Files\Git\cmd\git.exe" --git-write yes --npm-cli "C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js" --origin http://localhost:5174
+```
+
+La carpeta de respaldos debe existir. No autorices a la vez la raíz padre de Glass y sus repositorios gestionados: el almacenamiento no puede solaparse con raíces antiguas ni respaldos. Puedes añadir `--root` para proyectos anteriores no solapados y `--command-config` externo para autorizar sus comandos; los nuevos repositorios requieren configuración explícita de tests tras crearlos. No se instala ni ejecuta automáticamente código importado. Desde cero utiliza `npm create vite@latest` (requiere red o caché, Node compatible), con plantilla enumerada, sin interacción ni instalación inmediata. El agente no es un sandbox. Importa solo ZIP de confianza; las protecciones de rutas no constituyen análisis de malware. No se copia `.git` histórico, ni se crea commit o remoto automáticamente. Límite de importación inicial: 32 MiB admitidos, 2500 archivos. Los repositorios se conservan al cerrar o borrar la ficha; si ocurre un fallo de registro tras escribirlos, no se sobrescriben automáticamente.

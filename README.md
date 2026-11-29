@@ -73,3 +73,10 @@ export default defineConfig([
 ])
 
 ```
+
+## Pairtial Glass v0.31.2
+
+Arranca la interfaz con `npm run dev`. En otra terminal Windows, desde esta carpeta, ejecuta `agent\start-glass.cmd`; copia el token de la terminal en el Studio. Los proyectos nuevos se crean en `repositories/<slug>/` mediante Vite o se importan desde ZIP; Git se inicializa localmente. No hace falta vincular una carpeta ni completar contexto antes de comenzar. Los datos anteriores conservan las mismas claves de almacenamiento. Consulta `agent/README.md` para permisos, límites y configuración de tests.
+
+### Recuperación tras una recarga durante la creación
+Con el hotfix v0.31.2-hotfix.1, detén Vite y el agente, actualiza los archivos y reinicia ambos. Conecta el agente con el nuevo token. Abre la creación de proyecto y, si aparece «Repositorios sin ficha en Glass», pulsa «Recuperar proyecto». Si aún no aparece, usa «Actualizar repositorios». No borres `repositories/` ni `managed-backups/`.

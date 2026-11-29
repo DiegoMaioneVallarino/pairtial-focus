@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.31.1. Inventario obtenido de la entrega v0.31.0 y las modificaciones de esta versión; incluye configuración de raíz y recursos públicos. Se excluyen dependencias y dist/ antiguo.
+Revisión: v0.31.2-hotfix.1. Inventario obtenido de la entrega v0.31.1 y las modificaciones de esta versión; incluye configuración de raíz y recursos públicos. Se excluyen dependencias y dist/ antiguo.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -224,6 +224,12 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `TechnicalPlanning.tsx` / `technical-planning.css`: revisión de estrategia, archivos y pruebas en columnas, decisiones mediante tarjetas, historial y descarga. `AgentDevelopmentStudio.tsx` conecta aprobación con inspección física previa y comprobación de concurrencia del store.
 - `tests/technical-planning.cjs`: 10 comprobaciones de contrato, revisión, rutas, compatibilidad, referencias, selección y aprobación. El protocolo local se amplía en `docs/AGENT_DEVELOPMENT_PROTOCOL.md`.
 
+## Managed Repositories (v0.31.2)
+- `agent/managed-projects.mjs`: autorización de almacenamiento exclusivo, descubrimiento de repositorios directos, staging, creación con npm CLI de confianza, escritura de archivos validados y Git init. POST `/v1/projects` requiere token y autorización.
+- `src/features/projects/managed-project.ts`: selección de plantillas, slug portable, lectura ZIP y detección de tecnologías. `ProjectCreationStudio` coordina preparación, lectura de archivos y registro de referencia inicial.
+- `createStudioProject` admite inventario y binding iniciales dentro de la actualización del workspace. `setup.managed` distingue la nueva política de los proyectos históricos. `WorkspaceBindingPanel` no permite desvincular o cambiar raíz gestionada.
+- `agent/start-glass.cmd`: arranque Windows para `repositories/` y `managed-backups/`, excluidos de Git. El agente rediscover raíces por directorio Git ordinario en el almacenamiento explícitamente autorizado. No se mueve ni migra el contenido histórico.
+
 ## Inventario de archivos entregados
 
 ```text
@@ -237,8 +243,10 @@ agent/git-integration.mjs
 agent/git-operations.mjs
 agent/implementation-recovery.mjs
 agent/local-agent.mjs
+agent/managed-projects.mjs
 agent/node-test-reporter.mjs
 agent/safe-apply.mjs
+agent/start-glass.cmd
 agent/test-report.mjs
 agent/user-test.example.json
 docs/AGENT_DEVELOPMENT_PROTOCOL.md
@@ -496,6 +504,7 @@ src/features/projects/components/ProjectCreationStudio.tsx
 src/features/projects/components/ProjectForm.tsx
 src/features/projects/components/ProjectLogo.tsx
 src/features/projects/components/ProjectTasks.tsx
+src/features/projects/managed-project.ts
 src/features/projects/project-creation.ts
 src/features/projects/projects.store.ts
 src/features/projects/projects.types.ts
@@ -581,6 +590,9 @@ tests/git-integration.mjs
 tests/git-operations.mjs
 tests/implementation-recovery.mjs
 tests/local-agent.mjs
+tests/managed-project.cjs
+tests/managed-projects.mjs
+tests/managed-watch.cjs
 tests/path-mapping.cjs
 tests/pearl-smoke.cjs
 tests/regression-tracker.cjs
@@ -618,3 +630,8 @@ vite.config.ts
 - `CausalDevelopment.tsx` / `causal-development.css`: panel dentro de Eventos, métricas, filtros, paginación, inspector, cadenas, navegación a entregas y eventos de prueba/evidencia, descarga JSON. `DevelopmentEvents.tsx` comparte las fuentes consultadas.
 - `tests/causal-development.cjs`: 14 casos de observaciones, límites temporales, ascendencia, vínculos de requisitos/evidencias y resolución de conflictos.
 - `docs/STABILIZATION_CHECKLIST.md`: criterios de verificación real pendientes antes de declarar estabilidad.
+
+## Hotfix de repositorios gestionados
+- `vite.config.ts`: excluye `repositories/` y `managed-backups/` de vigilancia y servicio de archivos; mantiene HMR de Glass.
+- `agent/local-agent.mjs` identifica raíces gestionadas; `local-agent.ts` permite refrescar las raíces autorizadas sin persistir el token.
+- `ProjectCreationStudio` recupera mediante lectura e inventario repositorios gestionados sin ficha; excluye las raíces ya vinculadas. No escribe ni regenera los archivos al recuperar.

@@ -51,7 +51,7 @@ export const useProjectsStore = create<ProjectsState>()(
             if (project.id !== id) return project;
 
             const workspace = useDevelopmentStore.getState().projects[id];
-            if (changes.status === "active" && project.status !== "active" && workspace?.setup && !isContextReady(workspace)) return project;
+            if (changes.status === "active" && project.status !== "active" && workspace?.setup && !workspace.setup.managed && !isContextReady(workspace)) return project;
             const status = changes.status ?? project.status;
 
             return {

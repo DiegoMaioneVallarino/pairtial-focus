@@ -11,6 +11,7 @@ export interface ProjectSetup {
   kind: 'web' | 'mobile' | 'desktop' | 'library' | 'game' | 'other';
   technologies: string[];
   reviewedAt: string | null;
+  managed?: boolean;
 }
 export const emptyContext = (): ContextTexts => ({ specification: '', architecture: '', master: '' });
 export const MAX_CONTEXT_BYTES = 256 * 1024;

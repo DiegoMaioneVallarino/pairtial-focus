@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {mkdtemp,mkdir,writeFile,readFile,rm,readdir,symlink} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {execFileSync} from 'node:child_process';
+import path from 'node:path';
+import net from 'node:net';
+import {randomBytes,createHash} from 'node:crypto';
+import {authorizeRoots,createAgent} from '../agent/local-agent.mjs';
+import {authorizeManagedDir,managedPaths,authorizeNpm} from '../agent/managed-projects.mjs';
+const dir=await mkdtemp(path.join(tmpdir(),'glass-managed-'));let server;let n=0;
+async function test(name,fn){await fn();console.log('PASS',name);n++;}
+try{
+ const managed=await authorizeManagedDir(path.join(dir,'repositories'),new Map()),roots=new Map(),token=randomBytes(32).toString('hex');
+ const git=execFileSync(process.platform==='win32'?'where.exe':'which',['git'],{encoding:'utf8'}).trim().split(/\r?\n/)[0];
+ // Fixture npm CLI tests argv and physical scaffold orchestration without registry access.
+ const npmCli=path.join(dir,'npm-cli.js');await writeFile(npmCli,`const fs=require('node:fs');const a=process.argv.slice(2);if(a.join(' ')!=='create --yes vite@latest my-web -- --template react-ts --no-interactive --no-immediate')process.exit(8);fs.mkdirSync('my-web');fs.mkdirSync('my-web/src');fs.writeFileSync('my-web/package.json',JSON.stringify({name:'my-web',dependencies:{react:'*'},devDependencies:{vite:'*'}}));fs.writeFileSync('my-web/src/main.tsx','export {}');`);
+ const listener=net.createServer();await new Promise(r=>listener.listen(0,'127.0.0.1',r));const port=listener.address().port;await new Promise(r=>listener.close(r));server=createAgent({roots,token,port,managed,gitExecutable:git,npmCli:await authorizeNpm(npmCli)});await new Promise(r=>server.listen(port,'127.0.0.1',r));const base=`http://127.0.0.1:${port}`,auth={Authorization:`Bearer ${token}`};
+ const row=(p,text='hello')=>({path:p,before:null,size:Buffer.byteLength(text),after:createHash('sha256').update(text).digest('hex'),data:Buffer.from(text).toString('base64')});const post=(body,headers=auth)=>fetch(base+'/v1/projects',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(body)});const importBody={slug:'imported',origin:'existing',files:[row('src/index.ts'),row('package.json','{"scripts":{"postinstall":"exit 99"}}')]};let id;
+ await test('managed creation requires token and allowed origin',async()=>{assert.equal((await post(importBody,{})).status,401);assert.equal((await post(importBody,{...auth,Origin:'https://evil.example'})).status,403);assert.equal((await fetch(base+'/v1/projects',{method:'OPTIONS',headers:{Origin:'http://localhost:5173','Access-Control-Request-Method':'POST'}})).status,204);});
+ await test('reject path traversal, protected files, Windows name and mismatched hashes',async()=>{for(const b of [{...importBody,slug:'../escape'},{...importBody,slug:'con'},{...importBody,files:[row('../escape')]},{...importBody,files:[row('.git/config')]},{...importBody,files:[{...row('file'),after:'a'.repeat(64)}]},{...importBody,files:[row('src/A'),row('src/a')]}])assert.ok((await post(b)).status>=400);assert.deepEqual(await readdir(managed.root),[]);});
+ await test('real ZIP payload import writes exact bytes and initializes Git without running scripts',async()=>{const res=await post(importBody);assert.equal(res.status,200,await res.clone().text());const root=await res.json();id=root.id;assert.equal(await readFile(path.join(managed.root,'imported/src/index.ts'),'utf8'),'hello');assert.equal(execFileSync(git,['branch','--show-current'],{cwd:path.join(managed.root,'imported'),encoding:'utf8'}).trim(),'main');assert.equal(roots.size,1);});
+ await test('auto-authorized root available via normal file API and rediscovered on restart',async()=>{const list=await (await fetch(base+'/v1/roots',{headers:auth})).json();assert.equal(list.managed,true);assert.equal(list.roots[0].id,id);assert.equal(list.roots[0].managed,true);const f=await fetch(base+`/v1/file?root=${id}&path=src%2Findex.ts`,{headers:auth});assert.equal(await f.text(),'hello');assert.equal([...await authorizeRoots(await managedPaths(managed))][0][0],id);});
+ await test('duplicate names and overlapping storage rejected without overwriting',async()=>{assert.equal((await post(importBody)).status,409);assert.equal(await readFile(path.join(managed.root,'imported/src/index.ts'),'utf8'),'hello');await assert.rejects(authorizeManagedDir(managed.root,roots));});
+ await test('fixed npm scaffold command creates physical project using fixture, then Git init',async()=>{const res=await post({slug:'my-web',origin:'new',template:'react-ts'});assert.equal(res.status,200,await res.clone().text());assert.equal((await res.json()).name,'my-web');assert.equal(JSON.parse(await readFile(path.join(managed.root,'my-web/package.json'),'utf8')).name,'my-web');assert.equal(roots.size,2);});
+ await test('unsupported template and failed scaffold leave no published repo',async()=>{assert.equal((await post({slug:'bad',origin:'new',template:'arbitrary'})).status,400);assert.equal((await post({slug:'bad',origin:'new',template:'react'})).status,409);assert.deepEqual((await readdir(managed.root)).sort(),['imported','my-web']);});
+ if(process.platform!=='win32')await test('symlink outside managed storage is not discovered',async()=>{await mkdir(path.join(dir,'outside/.git'),{recursive:true});await symlink(path.join(dir,'outside'),path.join(managed.root,'outside'));assert.equal((await managedPaths(managed)).length,2);});
+ console.log(`${n} managed project HTTP checks passed`);
+}finally{if(server)await new Promise(r=>server.close(r));await rm(dir,{recursive:true,force:true});}

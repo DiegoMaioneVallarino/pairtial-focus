@@ -1,12 +1,12 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.31.1 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.31.2-hotfix.1 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.31.1 |
+| ID | Requisito | Estado al cierre de v0.31.2 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Conservar tres documentos maestros: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
@@ -285,3 +285,15 @@ El usuario puede activar explícitamente Git en el agente con ejecutable autoriz
 - Mostrar estrategia, archivos, criterios y decisiones en tarjetas; no solicitar metadatos ni selección manual de rutas. Una opción explícita por decisión; si no existen decisiones, basta aprobar la estrategia.
 - Reinspeccionar la carpeta y la revisión antes de aprobar; guardar hash, opciones y fecha en comprobante exportable. Solicitudes nuevas bloquean eventos Engineer/Quality sin aprobación previa; solicitudes históricas conservan el protocolo anterior.
 - No ejecutar agentes, verificar la verdad de la especificación ni imponer todavía el alcance a los ZIP recibidos. Las pruebas previstas no son resultados.
+
+## v0.31.2 — Creación de proyectos gestionados
+- REQ-03120: nombre como único texto de identidad obligatorio; origen prominente; selección compatible de tecnologías e identidad visual por manipulación directa. No exigir documentos, objetivos ni fechas para crear o activar un proyecto gestionado.
+- REQ-03121: crear físicamente un repositorio en almacenamiento exclusivo autorizado por el agente. Rechazar nombres inválidos, colisiones, rutas protegidas, cambios de raíz y archivos de importación inconsistentes. No solicitar carpeta externa.
+- REQ-03122: para origen nuevo ejecutar npm create vite@latest con plantilla enumerada, no interactivo y sin instalación inmediata; para origen existente importar ZIP verificado sin ejecutar código entrante. Inicializar Git local sin publicar.
+- REQ-03123: mostrar inventario observado, detectar tecnologías de manifiestos y rutas, vincular referencia automáticamente y abrir página de proyecto. Preservar claves de persistencia y proyectos anteriores.
+- Alcance parcial: no instalación de dependencias ni ejecución inicial, no recuperación automática de ficha si se pierde respuesta o almacenamiento, no creación de stacks no Vite desde cero. Validación real de Windows y navegador pendiente.
+
+## v0.31.2-hotfix.1 — Continuidad de creación
+- La generación y modificación de repositorios gestionados y respaldos no debe activar la vigilancia de código fuente de Glass.
+- Si se interrumpe el registro, se ofrecerá recuperar un repositorio gestionado autorizado sin ficha, sin sobrescribir archivos ni duplicar una raíz ya registrada. No se guardarán credenciales en localStorage.
+- La recuperación reconstruye la ficha desde el inventario; no garantiza recuperar la personalización visual que quedó sin guardar.

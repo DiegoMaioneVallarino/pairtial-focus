@@ -168,12 +168,12 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
       <div className="pf-ws-layout">
       <aside className="pf-ws-nav"><nav aria-label="Secciones del proyecto">{([
         ["overview","Resumen",LayoutDashboard],["develop","Desarrollo",Plus],["versions","Versiones",Package],["docs","Contexto",BookOpen],["requirements","Requisitos",ClipboardList],["capabilities","Capacidades",Layers],["coverage","Cobertura",Grid3X3],["files","Archivos",FolderTree],["tests","Pruebas",FlaskConical],["tasks","Tareas",ListTodo],["git","Git y evidencias",GitBranch],["events","Eventos",Activity],["sense","Sense",Sparkles]
-      ] as const).map(([key,label,Icon])=><button type="button" key={key} aria-current={tab===key?'page':undefined} onClick={()=>setTab(key)}><Icon size={18}/><span>{label}</span>{key==='docs'&&<small>{summary.documents}/3</small>}{key==='versions'&&<small>{workspace.deliveries.length}</small>}{key==='tests'&&summary.failed>0&&<small>{summary.failed}</small>}</button>)}</nav><div className="pf-ws-nav-foot"><span>Carpeta de trabajo</span><strong>{workspace.binding?.rootName??'Sin vincular'}</strong><small>{summary.baseline?'Referencia registrada':'Referencia pendiente'}</small></div></aside>
+      ] as const).map(([key,label,Icon])=><button type="button" key={key} aria-current={tab===key?'page':undefined} onClick={()=>setTab(key)}><Icon size={18}/><span>{label}</span>{key==='docs'&&<small>{summary.documents}/3</small>}{key==='versions'&&<small>{workspace.deliveries.length}</small>}{key==='tests'&&summary.failed>0&&<small>{summary.failed}</small>}</button>)}</nav><div className="pf-ws-nav-foot"><span>{workspace.setup?.managed?'Repositorio gestionado':'Carpeta de trabajo'}</span><strong>{workspace.binding?.rootName??'Sin vincular'}</strong><small>{summary.baseline?'Referencia registrada':'Referencia pendiente'}</small></div></aside>
       <div className="pf-ws-content">
-      {workspace.setup&&tab==="docs"&&<section className="pf-context-setup" aria-label="Preparación del proyecto">
+      {workspace.setup&&!workspace.setup.managed&&tab==="docs"&&<section className="pf-context-setup" aria-label="Preparación del proyecto">
         <div><FileText size={19}/><strong>Contexto inicial · {contextCount(workspace)}/3</strong><small>{contextReady?"Revisado por el usuario":"Preparación pendiente"} · {workspace.setup.origin==='new'?"Desde cero":"Proyecto existente"} · {workspace.setup.technologies.join(', ')||"Tecnologías por definir"}</small></div>
         <div>{contextDocuments.map(d=><span className="pf-context-item" key={d.key}>{hasDocument(workspace[d.key])?<CheckCircle size={15}/>:<Circle size={15}/>} {d.name}</span>)}</div>
-        <div><button type="button" onClick={()=>setTab('docs')}>Editar documentos</button><button type="button" disabled={contextReady||contextCount(workspace)!==3} onClick={()=>{if(window.confirm('¿Confirmas que revisaste el contenido de los tres documentos maestros?'))updateWorkspace(project.id,w=>w.setup?{...w,setup:{...w.setup,reviewedAt:new Date().toISOString()}}:w);}}>Confirmar contexto</button>{project.status==='planning'&&<button type="button" disabled={!contextReady} onClick={()=>updateProject(project.id,{status:'active'})}>Activar proyecto</button>}</div>
+        <div><button type="button" onClick={()=>setTab('docs')}>Editar documentos</button><button type="button" disabled={contextReady||contextCount(workspace)!==3} onClick={()=>{if(window.confirm('¿Confirmas que revisaste el contenido de los tres documentos maestros?'))updateWorkspace(project.id,w=>w.setup?{...w,setup:{...w.setup,reviewedAt:new Date().toISOString()}}:w);}}>Confirmar contexto</button>{project.status==='planning'&&<button type="button" disabled={!contextReady&&!workspace.setup?.managed} onClick={()=>updateProject(project.id,{status:'active'})}>Activar proyecto</button>}</div>
       </section>}
       {tab==="overview"&&<><WorkspaceOverview workspace={workspace} onOpen={setTab}/><div className="pf-workspace-grid"><section className="sf-card sf-project-detail-summary">
         <div className="sf-project-detail-top">
@@ -196,7 +196,7 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
                 <option
                   key={status.value}
                   value={status.value}
-                  disabled={status.value==="active"&&!!workspace.setup&&!contextReady&&project.status!=="active"}
+                  disabled={status.value==="active"&&!!workspace.setup&&!workspace.setup.managed&&!contextReady&&project.status!=="active"}
                 >
                   {status.label}
                 </option>

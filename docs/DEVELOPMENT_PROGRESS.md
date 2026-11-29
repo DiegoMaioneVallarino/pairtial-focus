@@ -1,6 +1,6 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.31.1 — Technical Planning & Decision Engine (intercambio local; no estable)
+## Estado actual: v0.31.2-hotfix.1 — Managed Repository Reload & Recovery (no estable)
 Base de esta entrega: `pairtial-focus-v0.31.0-src.zip` (derivado del ZIP completo del usuario). Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
@@ -351,7 +351,8 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 | 0.30.4 | Automatic Versioning | Entregada; cierre integrado, validación integral pendiente |
 | 0.31.0 | Agent Development Studio | Entregada en alcance de intercambio local; runtime externo pendiente |
 | 0.31.1 | Technical Planning & Decision Engine | Entregada en intercambio local; runtime pendiente |
-| 0.31.2 | Implementation & Supervision | Siguiente |
+| 0.31.2 | Project Creation Redesign & Managed Repositories | Entregada; validación integral pendiente |
+| 0.31.2a | Implementation & Supervision | Reprogramada; pendiente |
 | 0.31.3 | Automated Quality & Correction Loop | Pendiente |
 | 0.31.4 | Convergencia de pipelines | Pendiente |
 | 0.32.0 | Simplificación general y estabilización | Pendiente |
@@ -398,3 +399,19 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Reinspección física y protección frente a cambios concurrentes en el store al aprobar. Comprobante JSON con plan, SHA-256, opciones elegidas y fecha. No es firma, no valida resultados ni autoriza escrituras. No se ejecutan agentes ni se impone todavía el alcance del plan a las entregas ZIP.
 - Validación: 41 suites de Node ejecutadas sin error (excluidos dos generadores de pruebas de navegador); 10 comprobaciones nuevas, 452 acumuladas según el conteo anterior de 442. El test anterior de agentes conserva un fixture explícito de protocolo legado; los nuevos tests verifican la barrera. Sintaxis de 227 TS/TSX y 73 CSS, 930 importaciones locales comprobadas. Instalación npm offline bloqueada por Zustand ausente de caché; build, tipado completo, React, Windows y persistencia real pendientes.
 - Siguiente: v0.31.2 Implementation & Supervision.
+
+## v0.31.2 — Project Creation Redesign & Managed Repositories
+- Prioridad modificada por solicitud del usuario: simplificación de creación de proyectos antes de continuar Implementation & Supervision. Cambio visible de marca a Pairtial Glass; claves de persistencia históricas conservadas.
+- Nombre prominente, tarjetas de origen, selector de framework/lenguaje, identidad visual inferior. Sin campos de descripción, objetivo, fecha ni revisión documental obligatoria.
+- Agente opt-in con `--managed-dir` y `--npm-cli`: Vite oficial en staging con plantilla permitida y Git init main; importación de ZIP con contenido validado por hash, exclusiones y sin ejecutar scripts. Repositorios internos autoautorizados; inventario real y registro sin elegir carpeta externa. Colisiones no sobrescriben.
+- La sesión muestra archivos realmente leídos y navega a la página del proyecto. Contexto existente se importa cuando corresponde sin afirmar revisión humana. Los proyectos anteriores no se migran. El repositorio gestionado no admite desvinculación desde Workspace Binding.
+- Verificación: 452 comprobaciones de 41 suites anteriores, más 13 comprobaciones de dos suites nuevas (465 en total); 228 TS/TSX, 73 CSS, 937 importaciones locales analizadas. HTTP real y Git real en Linux, generador npm simulado para comprobar argumentos y creación de archivos. npm ci offline bloqueado por Zustand. No se ha comprobado create-vite contra registro real, Windows, React o persistencia real en navegador.
+- Límites: 32 MiB por importación de contenido admitido, máximo 2500 archivos; solo plantillas Vite web en origen nuevo. No instala dependencias, no hace commit/push inicial, no conserva historia Git de ZIP. Configuración de comandos de test por raíz sigue siendo explícita. Si la respuesta se pierde tras publicar el repositorio o falla la persistencia, el repositorio físico puede quedar sin ficha; conservarlo, no sobrescribir ni borrar. Eliminar ficha no borra disco.
+- Siguiente: retomar Implementation & Supervision y rediseño de la página del proyecto según instrucciones.
+
+## v0.31.2-hotfix.1 — Corrección de recarga durante creación
+- Base: `pairtial-glass-v0.31.2-src.zip`. Se identifica vigilancia Vite no aislada como causa probable del reinicio reportado. Se excluyen repositorios y respaldos de vigilancia, servicio de archivos y lint.
+- Recuperación por raíces gestionadas identificadas por el agente. Botón para actualizar inventario de raíces y recuperar las que carecen de ficha, sin nueva creación física. Se rechaza duplicar vinculaciones.
+- Pruebas específicas: configuración Vite inspeccionada con adaptador, 6 comprobaciones de cliente y 8 HTTP con Git real. Sintaxis: 228 TS/TSX, 73 CSS, 938 importaciones locales. No se ejecutó Vite real ni Windows; no se confirma todavía la corrección en navegador.
+
+- Suite acumulada: 467 comprobaciones PASS en 44 suites Node (excluidos generadores de pruebas de navegador); ALL_OK.

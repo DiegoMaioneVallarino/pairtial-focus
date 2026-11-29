@@ -1,15 +1,15 @@
 import type {DirectoryHandle} from './workspace-binding';
 import {safePath} from './archive';
-export interface AgentRoot {id:string;name:string}
-interface Connection {port:number;token:string;roots:AgentRoot[];mode:'read-only'|'safe-apply';commands?:boolean;git?:boolean;gitWrite?:boolean}
+export interface AgentRoot {id:string;name:string;managed?:boolean}
+interface Connection {port:number;token:string;roots:AgentRoot[];mode:'read-only'|'safe-apply';commands?:boolean;git?:boolean;gitWrite?:boolean;managed?:boolean;scaffold?:boolean}
 let connection:Connection|undefined;
 const prefix='agent:';
 export const isAgentHandle=(id?:string)=>!!id?.startsWith(prefix);
 export const agentHandleId=(id:string)=>prefix+id;
-export function agentConnection(){return connection?{port:connection.port,mode:connection.mode,commands:!!connection.commands,git:!!connection.git,gitWrite:!!connection.gitWrite,roots:connection.roots.map(r=>({...r}))}:undefined;}
+export function agentConnection(){return connection?{port:connection.port,mode:connection.mode,commands:!!connection.commands,git:!!connection.git,gitWrite:!!connection.gitWrite,managed:!!connection.managed,scaffold:!!connection.scaffold,roots:connection.roots.map(r=>({...r}))}:undefined;}
 export function disconnectAgent(){connection=undefined;}
 async function request(c:Pick<Connection,'port'|'token'>,route:string,query?:Record<string,string>){const u=new URL(`http://127.0.0.1:${c.port}${route}`);if(query)u.search=new URLSearchParams(query).toString();const res=await fetch(u,{headers:{Authorization:`Bearer ${c.token}`},cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(30000)});if(!res.ok){let message=`Agente: HTTP ${res.status}`;try{const body=await res.json();if(typeof body.error==='string')message=body.error;}catch{/* no body */}throw new Error(message);}return res;}
-export async function connectAgent(port:number,token:string){if(!Number.isInteger(port)||port<1024||port>65535||!/^[a-f0-9]{64}$/.test(token))throw new Error('Puerto o token inválido.');const next={port,token,roots:[] as AgentRoot[],mode:'read-only' as Connection['mode'],commands:false,git:false,gitWrite:false};const data=await (await request(next,'/v1/roots')).json();if(data.protocol!==1||!['read-only','safe-apply'].includes(data.mode)||!Array.isArray(data.roots)||data.roots.some((r:AgentRoot)=>typeof r.name!=='string'||!/^[a-f0-9]{64}$/.test(r.id)))throw new Error('Protocolo del agente incompatible.');next.roots=data.roots;next.mode=data.mode;next.commands=data.commands===true;next.git=data.git===true;next.gitWrite=data.gitWrite===true;connection=next;return agentConnection()!;}
+export async function connectAgent(port:number,token:string){if(!Number.isInteger(port)||port<1024||port>65535||!/^[a-f0-9]{64}$/.test(token))throw new Error('Puerto o token inválido.');const next={port,token,roots:[] as AgentRoot[],mode:'read-only' as Connection['mode'],commands:false,git:false,gitWrite:false,managed:false,scaffold:false};const data=await (await request(next,'/v1/roots')).json();if(data.protocol!==1||!['read-only','safe-apply'].includes(data.mode)||!Array.isArray(data.roots)||data.roots.some((r:AgentRoot)=>typeof r.name!=='string'||!/^[a-f0-9]{64}$/.test(r.id)))throw new Error('Protocolo del agente incompatible.');next.roots=data.roots;next.mode=data.mode;next.commands=data.commands===true;next.git=data.git===true;next.gitWrite=data.gitWrite===true;next.managed=data.managed===true;next.scaffold=data.scaffold===true;connection=next;return agentConnection()!;}
 function current(c:Connection){if(c!==connection)throw new Error('La conexión cambió. Reconecta el agente.');return c;}
 class RemoteDirectory implements DirectoryHandle{readonly kind='directory' as const;constructor(private c:Connection,private root:AgentRoot,private relative:string,readonly name:string){}get id(){return agentHandleId(this.root.id);}
  async queryPermission(_options:{mode:'read'}):Promise<PermissionState>{return this.c===connection?'granted':'denied';}
@@ -60,4 +60,20 @@ export interface GitProposal {rootId:string;operation:GitOperation;head:string|n
 export async function agentGitOperation(handleId:string,input:GitOperationInput,proposal?:GitProposal):Promise<GitProposal & {completedAt?:string;result?:GitObservation}>{
  const c=connection,root=c?.roots.find(r=>agentHandleId(r.id)===handleId);if(!c?.gitWrite||!root)throw new Error('Conecta un agente con --git-write yes, Git y respaldos autorizados.');
  const res=await fetch(`http://127.0.0.1:${c.port}/v1/git/${proposal?'execute':'preview'}`,{method:'POST',headers:{Authorization:`Bearer ${c.token}`,'Content-Type':'application/json'},body:JSON.stringify({...input,root:root.id,...(proposal?{confirm:true,fingerprint:proposal.fingerprint}:{})}),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(120000)});const data=await res.json();current(c);if(!res.ok)throw new Error(data.error??`HTTP ${res.status}`);if(data.rootId!==root.id||data.operation!==input.operation||!Array.isArray(data.details)||!/^[a-f0-9]{64}$/.test(data.fingerprint)||proposal&&(!data.completedAt||data.fingerprint!==proposal.fingerprint||data.result?.rootId!==root.id))throw new Error('Respuesta Git incierta. Actualiza el repositorio antes de reintentar.');return data;
+}
+
+export async function createManagedRoot(input:{slug:string;origin:'new'|'existing';template?:string;files?:AgentApplyFile[]}):Promise<AgentRoot>{
+ const c=connection;if(!c?.managed)throw new Error('Conecta Glass Local Agent con repositorios gestionados.');
+ const res=await fetch(`http://127.0.0.1:${c.port}/v1/projects`,{method:'POST',headers:{Authorization:`Bearer ${c.token}`,'Content-Type':'application/json'},body:JSON.stringify(input),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(160000)});
+ const data=await res.json();if(!res.ok)throw new Error(typeof data.error==='string'?data.error:`Agente: HTTP ${res.status}`);
+ current(c);if(!/^[a-f0-9]{64}$/.test(data.id)||data.name!==input.slug||data.origin!==input.origin)throw new Error('Respuesta de repositorio inesperada.');
+ const root={id:data.id as string,name:data.name as string,managed:true};c.roots=[...c.roots.filter(r=>r.id!==root.id),root];return root;
+}
+
+/** Refresh authorized roots after an interrupted creation, without storing credentials. */
+export async function refreshAgentRoots(){
+ const c=connection;if(!c)throw new Error('Reconecta Glass Local Agent.');
+ const data=await (await request(c,'/v1/roots')).json();current(c);
+ if(data.protocol!==1||!Array.isArray(data.roots)||data.roots.some((r:AgentRoot)=>typeof r.name!=='string'||!/^[a-f0-9]{64}$/.test(r.id)))throw new Error('Respuesta de repositorios incompatible.');
+ c.roots=data.roots;return agentConnection()!;
 }
