@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.30.3. Inventario obtenido de la entrega v0.30.2 y las modificaciones de esta versión; incluye configuración de raíz y recursos públicos. Se excluyen dependencias y dist/ antiguo.
+Revisión: v0.30.4. Inventario obtenido de la entrega v0.30.3 y las modificaciones de esta versión; incluye configuración de raíz y recursos públicos. Se excluyen dependencias y dist/ antiguo.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -208,6 +208,12 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `user-test.ts`: reglas de sesión, asociación al job y huella, límites, transiciones inmutables y extracción de URLs loopback. `Delivery.userTests` opcional en store persistente existente; no migración de esquemas. `context-export.ts` exporta solo metadatos y conteos. No confundir aprobación con cierre de versión.
 - `agent/user-test.example.json`: ejemplo externo opt-in. `tests/user-test.cjs`: 11 pruebas de dominio. React, persistencia real y lanzamiento desde navegador pendientes.
 
+## Automatic Versioning (v0.30.4)
+- `automatic-versioning.ts`: cierre por job con puertos de captura, escaneo, snapshots, evidencias, procesos y persistencia; ID determinista de snapshot, comprobación de huella y ámbito, recibo histórico `Delivery.releases`. Reutiliza `diagnosis.ts`, `user-test.ts` y Snapshot Storage.
+- `AutomaticVersioning.tsx` / `automatic-versioning.css`: transición automática desde `UserTestStudio`, estado de captura/reintento y pantalla de cierre; exportación verificada de snapshot y documentos vigentes. Sin nuevas bases de datos ni endpoints.
+- `DevelopmentDiagnosis.tsx` y `AutomaticTestExecution.tsx`: consulta de cierres previos sin iniciar otra suite. `VersionHistory.tsx`: filtro y exportación de cierres históricos. `context-export.ts`: recibos y manual generado, `development-events.ts`: evento de cierre.
+- `tests/automatic-versioning.cjs`: 13 pruebas de lógica con puertos simulados; no prueba IndexedDB, agente o renderizado reales.
+
 ## Inventario de archivos entregados
 
 ```text
@@ -299,6 +305,7 @@ src/features/dashboard/data/dashboard.data.ts
 src/features/development/AIContextBuilder.tsx
 src/features/development/ArchitectureSynchronizer.tsx
 src/features/development/AutomaticTestExecution.tsx
+src/features/development/AutomaticVersioning.tsx
 src/features/development/CapabilityMap.tsx
 src/features/development/CausalDevelopment.tsx
 src/features/development/CommandRunner.tsx
@@ -335,6 +342,8 @@ src/features/development/architecture-sync.ts
 src/features/development/archive.ts
 src/features/development/automatic-tests.css
 src/features/development/automatic-tests.ts
+src/features/development/automatic-versioning.css
+src/features/development/automatic-versioning.ts
 src/features/development/capability-map.css
 src/features/development/capability-map.ts
 src/features/development/causal-development.css
@@ -535,6 +544,7 @@ tests/ai-context.cjs
 tests/architecture-sync.cjs
 tests/automatic-tests.cjs
 tests/automatic-tests.mjs
+tests/automatic-versioning.cjs
 tests/capability-map.cjs
 tests/causal-development.cjs
 tests/command-result.cjs

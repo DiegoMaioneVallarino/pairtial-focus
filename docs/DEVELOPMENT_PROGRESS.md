@@ -1,7 +1,7 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.30.3 — User Test Studio (refactor de UX; no estable)
-Base de esta entrega: `pairtial-focus-v0.30.1-src.zip` (derivado del ZIP completo del usuario). Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.30.4 — Automatic Versioning (refactor de UX; no estable)
+Base de esta entrega: `pairtial-focus-v0.30.3-src.zip` (derivado del ZIP completo del usuario). Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -348,8 +348,8 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 | 0.30.1 | Automatic Test Execution | Entregada en alcance node:test; validación integral pendiente |
 | 0.30.2 | Diagnosis & Commit | Entregada; integración visual y Windows pendientes |
 | 0.30.3 | User Test Studio | Entregada parcialmente; prueba visual y Windows pendientes |
-| 0.30.4 | Automatic Versioning | Siguiente |
-| 0.31.0 | Agent Development Studio | Pendiente |
+| 0.30.4 | Automatic Versioning | Entregada; cierre integrado, validación integral pendiente |
+| 0.31.0 | Agent Development Studio | Siguiente |
 | 0.31.1 | Technical Planning & Decision Engine | Pendiente |
 | 0.31.2 | Implementation & Supervision | Pendiente |
 | 0.31.3 | Automated Quality & Correction Loop | Pendiente |
@@ -375,3 +375,11 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Anotaciones espontáneas con fecha, Ctrl+Enter y guardado de texto pendiente al cerrar. Capturas adjuntas o pegadas mediante Evidence Manager, hasta 30 por sesión; no captura automática de pantalla. Hasta 100 notas de 4096 bytes, 40 sesiones por entrega y 512 KiB de metadatos por proyecto. Los adjuntos viven en IndexedDB; escritura de adjunto y referencia no es atómica y puede quedar evidencia sin vínculo ante fallo. Exportación explícita ZIP con JSON de sesión y capturas verificadas; no se envía a IA ni genera solicitud remota. Exportación normal de contexto incluye metadatos y conteos, no notas ni capturas.
 - App en ventana externa, manualmente o con comando `user-test` autorizado en la configuración externa del agente. Enlaces loopback anunciados por el proceso, salida de proceso y cancelación; no iframe ni captura de consola del navegador. El límite existente es 120 s; para pruebas largas abrir app manualmente. No sandbox. No certifica disponibilidad de URL ni ejecución externa. El cierre requiere detener proceso autorizado; revalidación no atómica respecto a procesos externos.
 - Validación: 38 suites Node ejecutadas con salida 0, 11 comprobaciones nuevas (417 acumuladas según recuento previo). Repetición de AI context y Development Events después de actualizar exportación. Sintaxis 221 TS/TSX, 70 CSS, 890 imports locales sin errores. `npm ci --offline` bloqueado por ENOTCACHED (Zustand); pendientes build integral, tipado completo, React, Windows, IndexedDB y prueba E2E de lanzamiento.
+
+
+## v0.30.4 — Automatic Versioning
+- Aprobar User Test transiciona automáticamente al cierre; reapertura desde Pruebas muestra diagnóstico/cierre registrado sin repetir suite. Se mantiene el identificador de la entrega, no se fabrica SemVer. `Delivery.releases` contiene recibos históricos por job, ligados a sesión humana, huella de inventario, snapshot definitivo, conteos y hash de commit si corresponde exactamente al job. No modifica `verifiedAt` ni las comprobaciones manuales heredadas. No declara estabilidad o publicación.
+- Captura completa de archivos admitidos por las reglas del workspace, validación de bytes de snapshot, comprobación de evidencias vinculadas, ausencia de procesos activos del agente y nuevo escaneo físico antes de registrar cierre. ID determinista por proyecto/entrega/job para reutilizar una captura guardada si el registro se interrumpe. Operación idempotente por job; una nueva suite conserva cierres anteriores. Límite 40 cierres por entrega y 512 KiB de metadatos por proyecto.
+- Vista independiente de finalización con exportación del snapshot definitivo y del contexto documental vigente; historial con filtro de cierres y exportación comprobada por huella. El manual maestro generado incorpora el cierre, arquitectura conserva inventario generado, especificaciones manuales permanecen intactas. Exportación de contexto incluye recibos y evento `delivery.closed` relacionado con aplicación y snapshot. No se escriben documentos físicos del repositorio ni se infieren requisitos.
+- Validación: 39 suites Node con salida 0; 430 comprobaciones (417 anteriores + 13 nuevas). Sintaxis 223 TS/TSX, 71 CSS, 907 importaciones locales sin errores. Pruebas de cierre con adaptadores simulados de persistencia y agente; no equivalen a prueba E2E en navegador. Build y tipado integral pendientes (dependencias sin caché en la entrega anterior), así como React, IndexedDB real y Windows. Captura y guardado de recibo no constituyen una transacción atómica; pueden quedar snapshots sin enlace y no se garantiza exclusión de procesos externos ni persistencia multiventana.
+- Siguiente: v0.31.0 Agent Development Studio; no estable todavía.

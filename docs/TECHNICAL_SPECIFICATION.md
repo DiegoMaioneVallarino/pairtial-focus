@@ -1,12 +1,12 @@
 # Pairtial Focus — Especificación técnica
 
-Revisión vigente: v0.30.3 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.30.4 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
 
 ## Requisitos funcionales
-| ID | Requisito | Estado al cierre de v0.30.3 |
+| ID | Requisito | Estado al cierre de v0.30.4 |
 |---|---|---|
 | REQ-001 | Crear proyectos nuevos o existentes con identidad visual, tipo y tecnologías | Implementado; pruebas de dominio parciales |
 | REQ-002 | Conservar tres documentos maestros: especificación, arquitectura y manual maestro | Preparación, edición, importación, revisión inicial e historial de documentos implementados |
@@ -267,3 +267,9 @@ El usuario puede activar explícitamente Git en el agente con ejecutable autoriz
 - Desde diagnóstico completo, iniciar sesión humana automáticamente tras comprobación de referencia física y huella de la suite. No solicitar campos de documentación. Reanudar sesión vigente; preservar intentos previos. No acreditar aprobación humana por ejecución técnica ni por commit.
 - Ofrecer ejecución externa o comando opt-in `user-test` autorizado por raíz, con enlaces HTTP(S) loopback detectados, salida del proceso y cancelación. No ejecutar comandos del ZIP. No incrustar app de origen no confiable ni asumir disponibilidad. Límite de proceso actual 120 s; sesión humana puede durar más con lanzamiento externo.
 - Registrar anotaciones con timestamp y adjuntos de imagen mediante Evidence Manager; exportar sesión explícitamente. Aprobar o solicitar correcciones tras verificar inventario vigente; correcciones requieren nota o evidencia. No publicar ni cerrar versión automáticamente. No incluir texto de notas ni imágenes en exportación general sin selección explícita.
+
+
+## v0.30.4 — Automatic Versioning
+- Tras aprobar User Test de la última suite completa, con huella vigente, cerrar automáticamente sin campos adicionales. Conservar etiqueta declarada o identificador secuencial de entrega. Bloquear cierre si existen cambios en el inventario, referencias obsoletas, evidencias vinculadas ausentes o procesos activos del agente.
+- Guardar snapshot definitivo verificable de archivos admitidos y un recibo histórico por ejecución; reintentar sin duplicar. Mantener resultados, sesiones, notas y referencias de evidencias originales; incluir commit solo cuando corresponde al mismo job. Sin push ni declaración automática de estabilidad ni modificación de validación manual heredada.
+- Generar registro en historial, documentación de progreso y acontecimientos; exportar snapshot y documentos vigentes. Preservar contenido humano de los tres documentos y no inventar especificaciones. No escribir documentos en la carpeta física del proyecto. Los cierres históricos no acreditan el estado actual.

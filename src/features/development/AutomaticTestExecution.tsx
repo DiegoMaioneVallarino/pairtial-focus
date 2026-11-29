@@ -12,7 +12,7 @@ const pause=(ms:number)=>new Promise<void>(r=>setTimeout(r,ms));
 export function AutomaticTestExecution({projectId,deliveryId,autoStart,onExit,onHistory}:{projectId:string;deliveryId:string;autoStart:boolean;onExit?:()=>void;onHistory?:()=>void}){
  const w=useDevelopmentStore(s=>s.projects[projectId]??emptyWorkspace),d=w.deliveries.find(x=>x.id===deliveryId);
  const [job,setJob]=useState<CommandJob>(),[busy,setBusy]=useState(false),[phase,setPhase]=useState('Preparando suite autorizada'),[error,setError]=useState(''),[matched,setMatched]=useState<boolean|null>(null),[limit,setLimit]=useState(120),[selected,setSelected]=useState<number|null>(null);
- const [showDiagnosis,setShowDiagnosis]=useState(false);
+ const [showDiagnosis,setShowDiagnosis]=useState(()=>!autoStart&&!!d?.automaticTests?.length);
  const launched=useRef(false),running=useRef(false),mounted=useRef(true),active=useRef<{handle:string;id:string}|null>(null);
  const current=()=>useDevelopmentStore.getState().projects[projectId]??emptyWorkspace;
  async function execute(){if(running.current)return;running.current=true;setShowDiagnosis(false);setBusy(true);setJob(undefined);setMatched(null);setError('');setLimit(120);setSelected(null);setPhase('Comprobando referencia y suite autorizada');let started=false;

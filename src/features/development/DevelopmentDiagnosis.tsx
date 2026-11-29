@@ -9,7 +9,7 @@ import './diagnosis.css';
 import {UserTestStudio} from './UserTestStudio';
 export function DevelopmentDiagnosis({projectId,deliveryId,onRetry,onExit,onHistory}:{projectId:string;deliveryId:string;onRetry:()=>void;onExit?:()=>void;onHistory?:()=>void}){
  const w=useDevelopmentStore(s=>s.projects[projectId]??emptyWorkspace),d=w.deliveries.find(x=>x.id===deliveryId);
- const [message,setMessage]=useState(()=>d?suggestedCommit(d):''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[continued,setContinued]=useState(false);const lock=useRef(false);
+ const [message,setMessage]=useState(()=>d?suggestedCommit(d):''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[continued,setContinued]=useState(()=>!!d?.userTests?.some(s=>s.jobId===d.automaticTests?.at(-1)?.jobId&&s.state==='approved'));const lock=useRef(false);
  const last=d?.automaticTests?.at(-1),s=last?.summary,receipt=d?.diagnosisReceipt;let eligible=false;try{diagnosisTarget(w,deliveryId);eligible=true;}catch{/* historical or incomplete */}
  const passed=last?.state==='passed',failed=last?.state==='failed',Icon=passed?CheckCircle:failed?XCircle:AlertTriangle;
  async function commit(){if(lock.current||!message.trim()||message.length>1000)return;lock.current=true;setBusy(true);setError('');setNotice('');try{
