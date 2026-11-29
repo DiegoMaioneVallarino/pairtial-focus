@@ -1,0 +1,10 @@
+[
+  {
+    "root": "C:\\Users\\diext\\mi-proyecto",
+    "id": "user-test",
+    "label": "Aplicación local (Vite)",
+    "executable": "node",
+    "args": ["node_modules/vite/bin/vite.js", "--host", "127.0.0.1"],
+    "timeoutMs": 120000
+  }
+]

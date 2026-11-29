@@ -1,6 +1,6 @@
 # Pairtial Focus — Manual maestro de implementaciones
 
-## Estado actual: v0.30.2 — Diagnosis & Commit (refactor de UX; no estable)
+## Estado actual: v0.30.3 — User Test Studio (refactor de UX; no estable)
 Base de esta entrega: `pairtial-focus-v0.30.1-src.zip` (derivado del ZIP completo del usuario). Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Histórico de referencia
@@ -347,8 +347,8 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 | 0.30.0 | ZIP Development Studio | Entregada; validación integral pendiente |
 | 0.30.1 | Automatic Test Execution | Entregada en alcance node:test; validación integral pendiente |
 | 0.30.2 | Diagnosis & Commit | Entregada; integración visual y Windows pendientes |
-| 0.30.3 | User Test Studio | Siguiente |
-| 0.30.4 | Automatic Versioning | Pendiente |
+| 0.30.3 | User Test Studio | Entregada parcialmente; prueba visual y Windows pendientes |
+| 0.30.4 | Automatic Versioning | Siguiente |
 | 0.31.0 | Agent Development Studio | Pendiente |
 | 0.31.1 | Technical Planning & Decision Engine | Pendiente |
 | 0.31.2 | Implementation & Supervision | Pendiente |
@@ -369,3 +369,9 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Huella SHA-256 del inventario verificado, raíz y exclusiones asociada al resultado. Reescaneo antes de stage/commit, comprobación de propuesta, HEAD/rama, cambios ajenos, índice parcial y rutas ocultas; entregas con resolución manual y resultados previos sin huella requieren revisión/repetición o Git manual. Registro de hash, rama, mensaje, job y fecha en la entrega y exportación.
 - Se añaden tipos `TestReport` y `AuthorizedCommand.reporter` ausentes en el cliente anterior. User Test completo queda para v0.30.3; el acceso actual informa que está pendiente y no valida la versión.
 - Validación: 37 suites Node, 406 comprobaciones (397 previas + 9 nuevas). Tras ajustes de huella/exportación se repitieron diagnosis, AI context y Test Center. Sintaxis 219 TS/TSX, 69 CSS, 880 imports locales sin errores. `npm ci --offline` bloqueado por ENOTCACHED (Zustand). Pendientes: tipado integral, build Vite, React, Windows, IndexedDB y prueba E2E del botón de commit. Las operaciones stage y commit no son una transacción atómica; ante error comprobar índice/HEAD antes de repetir.
+
+## v0.30.3 — User Test Studio
+- Transición directa desde diagnóstico; sesión automática vinculada al job de pruebas y huella de inventario. Reescaneo físico antes de iniciar, lanzar la app y cerrar. Reanudar sesión del mismo job sin duplicar; un nuevo job conserva sesiones anteriores. Aprobación humana independiente del resultado técnico y de `verifiedAt`; cierre de versión en v0.30.4.
+- Anotaciones espontáneas con fecha, Ctrl+Enter y guardado de texto pendiente al cerrar. Capturas adjuntas o pegadas mediante Evidence Manager, hasta 30 por sesión; no captura automática de pantalla. Hasta 100 notas de 4096 bytes, 40 sesiones por entrega y 512 KiB de metadatos por proyecto. Los adjuntos viven en IndexedDB; escritura de adjunto y referencia no es atómica y puede quedar evidencia sin vínculo ante fallo. Exportación explícita ZIP con JSON de sesión y capturas verificadas; no se envía a IA ni genera solicitud remota. Exportación normal de contexto incluye metadatos y conteos, no notas ni capturas.
+- App en ventana externa, manualmente o con comando `user-test` autorizado en la configuración externa del agente. Enlaces loopback anunciados por el proceso, salida de proceso y cancelación; no iframe ni captura de consola del navegador. El límite existente es 120 s; para pruebas largas abrir app manualmente. No sandbox. No certifica disponibilidad de URL ni ejecución externa. El cierre requiere detener proceso autorizado; revalidación no atómica respecto a procesos externos.
+- Validación: 38 suites Node ejecutadas con salida 0, 11 comprobaciones nuevas (417 acumuladas según recuento previo). Repetición de AI context y Development Events después de actualizar exportación. Sintaxis 221 TS/TSX, 70 CSS, 890 imports locales sin errores. `npm ci --offline` bloqueado por ENOTCACHED (Zustand); pendientes build integral, tipado completo, React, Windows, IndexedDB y prueba E2E de lanzamiento.

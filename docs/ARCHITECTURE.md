@@ -1,6 +1,6 @@
 # Pairtial Focus — Arquitectura
 
-Revisión: v0.30.2. Inventario obtenido de la entrega v0.30.1 y las modificaciones de esta versión; incluye configuración de raíz y recursos públicos. Se excluyen dependencias y dist/ antiguo.
+Revisión: v0.30.3. Inventario obtenido de la entrega v0.30.2 y las modificaciones de esta versión; incluye configuración de raíz y recursos públicos. Se excluyen dependencias y dist/ antiguo.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -203,6 +203,11 @@ Contexto y metadatos se mantienen en un único workspace por proyecto; no se cop
 - `AutomaticTestExecution.tsx` transiciona al guardar el resultado; `automatic-tests.ts` guarda huella opcional compatible con historial. `Delivery.diagnosisReceipt` registra el commit real; exportación de contexto conserva el vínculo. Se reutiliza Git Operations, sin nuevos endpoints. El acceso User Test no acredita aprobación.
 - `tests/diagnosis.cjs`: 9 pruebas de dominio; integración de botón en navegador pendiente.
 
+## User Test Studio (v0.30.3)
+- `UserTestStudio.tsx` / `user-test.css`: superficie contextual después de `DevelopmentDiagnosis`, inicio/reanudación, lanzamiento autorizado o ventana externa, anotaciones, adjuntos/pegado, cierre y exportación ZIP. Reutiliza `local-agent.ts`, `workspace-binding.ts`, `snapshot-storage.ts`, `evidence-manager.ts` y `context-export.ts`; no endpoints nuevos.
+- `user-test.ts`: reglas de sesión, asociación al job y huella, límites, transiciones inmutables y extracción de URLs loopback. `Delivery.userTests` opcional en store persistente existente; no migración de esquemas. `context-export.ts` exporta solo metadatos y conteos. No confundir aprobación con cierre de versión.
+- `agent/user-test.example.json`: ejemplo externo opt-in. `tests/user-test.cjs`: 11 pruebas de dominio. React, persistencia real y lanzamiento desde navegador pendientes.
+
 ## Inventario de archivos entregados
 
 ```text
@@ -219,6 +224,7 @@ agent/local-agent.mjs
 agent/node-test-reporter.mjs
 agent/safe-apply.mjs
 agent/test-report.mjs
+agent/user-test.example.json
 docs/ARCHITECTURE.md
 docs/DELIVERY_PROTOCOL.md
 docs/DEVELOPMENT_PROGRESS.md
@@ -316,6 +322,7 @@ src/features/development/RestorePanel.tsx
 src/features/development/SenseDevelopment.tsx
 src/features/development/SnapshotPanel.tsx
 src/features/development/TestCenter.tsx
+src/features/development/UserTestStudio.tsx
 src/features/development/VersionGraph.tsx
 src/features/development/VersionHistory.tsx
 src/features/development/WorkspaceBindingPanel.tsx
@@ -376,6 +383,8 @@ src/features/development/snapshot-storage.css
 src/features/development/snapshot-storage.ts
 src/features/development/test-center.css
 src/features/development/test-center.ts
+src/features/development/user-test.css
+src/features/development/user-test.ts
 src/features/development/version-graph.css
 src/features/development/version-graph.ts
 src/features/development/version-history.css
@@ -555,6 +564,7 @@ tests/sense-development.cjs
 tests/snapshot-browser.cjs
 tests/snapshot-storage.cjs
 tests/test-center.cjs
+tests/user-test.cjs
 tests/version-graph.cjs
 tests/version-history.cjs
 tests/workspace-binding.cjs
