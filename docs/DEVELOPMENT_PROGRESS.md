@@ -1,7 +1,56 @@
-# Pairtial Focus — Manual maestro de implementaciones
+# Pairtial Glass: Lucid Build — Manual maestro de implementaciones
 
-## Estado actual: v0.31.2-hotfix.1 — Managed Repository Reload & Recovery (no estable)
-Base de esta entrega: `pairtial-focus-v0.31.0-src.zip` (derivado del ZIP completo del usuario). Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.32.0-hotfix.1 — Glass Desktop Foundation (no estable)
+Base de esta entrega: `glass.zip` del usuario (383 archivos de fuente coinciden con v0.31.2-hotfix.1; se excluyen dist antiguo, repositorios y respaldos privados). Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+
+## Roadmap vigente — Lucid Build
+
+40 implementaciones, diez fases. Prioridad: el usuario imagina, incorpora builds, prueba y decide. Inspección técnica opcional salvo autorización o bloqueo necesario. Reutilizar motores anteriores. No declarar estabilidad por numeración.
+
+| Fase | Versión | Implementación | Estado |
+|---|---|---|---|
+| 1 · Glass Desktop | 0.32.0 | Glass Desktop Foundation | Entregada como código; aceptación nativa pendiente |
+| 1 · Glass Desktop | 0.32.1 | Native Bridge | Pendiente |
+| 1 · Glass Desktop | 0.32.2 | Environment Manager | Pendiente |
+| 1 · Glass Desktop | 0.32.3 | Managed Repositories | Pendiente |
+| 2 · Creative Environment | 0.33.0 | Identidad Lucid Build y navegación | Pendiente |
+| 2 · Creative Environment | 0.33.1 | Studio | Pendiente |
+| 2 · Creative Environment | 0.33.2 | Projects | Pendiente |
+| 2 · Creative Environment | 0.33.3 | Project Creation | Pendiente |
+| 3 · Build Playground | 0.34.0 | Project Workspace | Pendiente |
+| 3 · Build Playground | 0.34.1 | Universal ZIP Pipeline | Pendiente |
+| 3 · Build Playground | 0.34.2 | Build Preparation | Pendiente |
+| 3 · Build Playground | 0.34.3 | Keep or Discard | Pendiente |
+| 4 · Build Gallery | 0.35.0 | Galería con capturas reales | Pendiente |
+| 4 · Build Gallery | 0.35.1 | Timeline | Pendiente |
+| 4 · Build Gallery | 0.35.2 | Time Travel | Pendiente |
+| 4 · Build Gallery | 0.35.3 | Comparación funcional e historial | Pendiente |
+| 5 · Experiment Lab | 0.36.0 | Save Slots | Pendiente |
+| 5 · Experiment Lab | 0.36.1 | Variants | Pendiente |
+| 5 · Experiment Lab | 0.36.2 | Visual Compare | Pendiente |
+| 5 · Experiment Lab | 0.36.3 | Promote Variant | Pendiente |
+| 6 · Visual Feedback | 0.37.0 | Capturas y anotaciones | Pendiente |
+| 6 · Visual Feedback | 0.37.1 | Selección y dibujo | Pendiente |
+| 6 · Visual Feedback | 0.37.2 | Idea Board | Pendiente |
+| 6 · Visual Feedback | 0.37.3 | Feedback Package | Pendiente |
+| 7 · Creative Intelligence | 0.38.0 | Smart Repair | Pendiente |
+| 7 · Creative Intelligence | 0.38.1 | Automatic Context | Pendiente |
+| 7 · Creative Intelligence | 0.38.2 | Software Genome | Pendiente |
+| 7 · Creative Intelligence | 0.38.3 | Sense | Pendiente |
+| 8 · Modular Creation | 0.39.0 | Feature Studio | Pendiente |
+| 8 · Modular Creation | 0.39.1 | Module Context | Pendiente |
+| 8 · Modular Creation | 0.39.2 | Creative Library | Pendiente |
+| 8 · Modular Creation | 0.39.3 | Module Integration | Pendiente |
+| 9 · Agent Playground | 0.40.0 | Provider Bridge | Pendiente |
+| 9 · Agent Playground | 0.40.1 | Agent Runtime Bridge | Pendiente |
+| 9 · Agent Playground | 0.40.2 | Autonomous Builds | Pendiente |
+| 9 · Agent Playground | 0.40.3 | Human Creative Loop | Pendiente |
+| 10 · Public Release | 0.41.0 | Developer Tools y protocolos | Pendiente |
+| 10 · Public Release | 0.41.1 | Rendimiento y almacenamiento | Pendiente |
+| 10 · Public Release | 0.41.2 | Instalador y pruebas de usuario | Pendiente |
+| 10 · Public Release | 0.41.3 | Release Candidate | Pendiente |
+
+Hitos: 0.34.3 Developer Preview, 0.36.3 Early Access, 0.38.3 Public Alpha, 0.40.3 Public Beta, 0.41.3 RC; v1.0.0 solo tras criterios de aceptación. Las antiguas fases de agentes no se descartan: se integran en el nuevo roadmap.
 
 ## Histórico de referencia
 - v0.21.5: [Pearl Experience](PEARL_EXPERIENCE_v0.21.5.md)
@@ -21,7 +70,7 @@ Base de esta entrega: `pairtial-focus-v0.31.0-src.zip` (derivado del ZIP complet
 - Sintaxis TS/TSX, importaciones locales y sintaxis CSS inspeccionadas (155 TS/TSX, 39 CSS).
 - Pendientes: build Vite, comprobación semántica completa TypeScript, React en navegador, hidratación real y pruebas de cuota/recuperación de localStorage. El ZIP base no contiene package.json, configuración ni dependencias. El guardado en dos stores no es una transacción durable; recuperación ante fallos de disco se aborda posteriormente.
 
-## Roadmap vigente
+## Roadmap histórico (v0.22–v0.31; conservado)
 | Fase | Versión | Implementación | Estado |
 |---|---|---|---|
 | I | 0.22.0 | Project Creation Studio | Entregada; validación completa pendiente |
@@ -415,3 +464,20 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Pruebas específicas: configuración Vite inspeccionada con adaptador, 6 comprobaciones de cliente y 8 HTTP con Git real. Sintaxis: 228 TS/TSX, 73 CSS, 938 importaciones locales. No se ejecutó Vite real ni Windows; no se confirma todavía la corrección en navegador.
 
 - Suite acumulada: 467 comprobaciones PASS en 44 suites Node (excluidos generadores de pruebas de navegador); ALL_OK.
+
+
+## v0.32.0 — Glass Desktop Foundation
+- Integración Electron 45.5.0 independiente del paquete React; ventana, perfil estable, protocolo propio, IPC limitado y motor existente en proceso principal con puerto efímero y token no expuesto. Las operaciones siguen pasando por las validaciones anteriores. No requiere Vite ni agente en terminal al abrir la compilación. La CLI anterior continúa disponible.
+- Detección inicial Node, Git y npm; uso de Node externo para el generador y comandos autorizados. Config opcional fuera del ZIP, no instalación automática de herramientas. Conservación de repositorios y respaldos; no renombrar la carpeta ni operar simultáneamente con la CLI.
+- Transferencia explícita de estado anterior por archivo de perfil, 17 claves conocidas, tres bases IndexedDB, blobs con hash, destino vacío, marcador de importación interrumpida, límite 256 MiB. Sin copiar permisos del navegador, fusionar perfiles o migrar físicamente repositorios. Pantalla de bienvenida antes de hidratar stores.
+- Validación ejecutada: **46/46 suites de Node, 485 comprobaciones PASS** (467 anteriores, 12 nuevas del motor y adaptador, 6 del codec de perfil). Git y HTTP reales con repositorios temporales, bytes/respaldos, reinicio, comandos autorizados con Node externo, rutas permitidas, respuesta binaria y degradación de herramientas. 231 TS/TSX, 74 CSS, 949 imports locales, sin errores de sintaxis o resolución local. Comprobación semántica aislada del bridge/codec con TypeScript 5.8.3, Node 22.16. Todos los JS/MJS/CJS comprobados con node --check.
+- Bloqueos: registro npm no alcanzable (EAI_AGAIN); npm ci offline ENOTCACHED (Zustand); instalación Electron/lockfile independiente ENOTCACHED; build incompleto por tipos de vite/client y node ausentes. Los harness HTML se generaron, pero Chromium bloqueó navegación localhost por política del entorno (ERR_BLOCKED_BY_ADMINISTRATOR). No se ejecutó Electron ni se validó IPC real, perfil IndexedDB real, render React, build integral ni Windows. Los 485 resultados son pruebas Node, no certificación E2E.
+- Siguiente: v0.32.1 Native Bridge, con aceptación manual de la fundación antes de ampliar el transporte.
+
+## v0.32.0-hotfix.1 — Corrección del bloqueo de compilación TypeScript
+- El usuario confirmó instalación de npm y Electron en Windows. `tsc -b` reportó seis errores antes de iniciar Vite/Electron (4 TS1294, 1 TS2367, 1 TS6133).
+- `RemoteDirectory` declara propiedades y realiza asignaciones explícitas en el constructor, conservando comportamiento y `erasableSyntaxOnly`. `WorkspaceOverview` elimina la comparación inalcanzable con `docs` (contexto sigue accesible). `getPlannerCandidates` deja de extraer `preferences` sin utilizar, conservando el contrato de entrada.
+- Sin cambios de dependencias, configuración de TypeScript, persistencia ni motor Electron. Se conserva versión npm 0.32.0; etiqueta visible y entrega identifican hotfix.1.
+- Regresión ejecutada: 46/46 suites Node, 485 líneas PASS; transpilación de los tres archivos con TS 5.8.3 sin diagnósticos, sin propiedades de parámetros. npm ci offline bloqueado por Zustand no cacheado; compilación integral con TS 6.0.3 y arranque Electron Windows pendientes de verificar.
+- En instalación existente basta extraer el código actualizado y ejecutar `npm run desktop`; no hace falta reinstalar dependencias. No ejecutar npm audit fix indiscriminadamente.
+- Siguiente: verificar build y ventana real antes de v0.32.1.

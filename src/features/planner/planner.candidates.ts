@@ -65,7 +65,6 @@ export function getPlannerCandidates({
   progress,
   blocks,
   date,
-  preferences,
 }: PlannerCandidateSources): PlannerCandidate[] {
   const candidates: PlannerCandidate[] = [];
 

@@ -1,0 +1,23 @@
+// Generate HTML for a fresh Chromium profile on localhost. Do not run in a real Glass origin.
+const fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
+const source=ts.transpileModule(fs.readFileSync(path.join(__dirname,'../src/features/desktop/profile-transfer.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+const run=String.raw`async()=>{
+ const P=m.exports;let count=0;const check=(v,msg)=>{if(!v)throw Error(msg);count++;};const rejects=async(fn,msg)=>{let failed=false;try{await fn();}catch{failed=true;}check(failed,msg);};
+ const dbs=['pairtial-snapshot-storage','pairtial-evidence','pairtial-restore-history'];
+ const request=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+ async function insert(name,store,value,key){const db=await request(indexedDB.open(name,1));try{await new Promise((ok,no)=>{const tx=db.transaction(store,'readwrite');tx.oncomplete=ok;tx.onerror=()=>no(tx.error);tx.onabort=()=>no(tx.error);const s=tx.objectStore(store);key===undefined?s.add(value):s.add(value,key);});}finally{db.close();}}
+ async function read(name,store,key){const db=await request(indexedDB.open(name,1));try{return await request(db.transaction(store).objectStore(store).get(key));}finally{db.close();}}
+ if(sessionStorage.getItem('glass-profile-test')){const n=Number(sessionStorage.getItem('glass-profile-test'));sessionStorage.removeItem('glass-profile-test');const data=await read(dbs[0],'blobs',['p','hash']);if((await data.arrayBuffer()).byteLength!==3||!P.hasProfile())throw Error('reload persistence');document.body.textContent='PASS '+(n+1)+' browser profile checks';return;}
+ await P.exportProfile(); // create the same schema as the app
+ const state=JSON.stringify({state:{projects:[{id:'p',name:'Demo'}]},version:0});localStorage.setItem('silvana-projects',state);localStorage.setItem('pairtial-development-v1',JSON.stringify({state:{projects:{p:{baseline:[],deliveries:[]}}},version:0}));
+ localStorage.setItem('pairtial-pearl-demo-v1','removed');localStorage.setItem('unrelated-secret','do not copy');
+ await insert(dbs[0],'manifests',{id:'s',projectId:'p',files:[]});await insert(dbs[0],'blobs',new Blob([Uint8Array.of(0,255,2)]),['p','hash']);await insert(dbs[1],'records',{id:'e',projectId:'p'});await insert(dbs[1],'blobs',new Blob(['evidence'],{type:'text/plain'}),'e');await insert(dbs[2],'plans',{plan:{id:'r',projectId:'p'}});
+ const backup=await P.exportProfile(),raw=JSON.parse(await backup.text());check(raw.storage['silvana-projects']===state,'projects');check(raw.storage['unrelated-secret']===undefined,'key allowlist');check(raw.databases[dbs[0]].blobs[0].value.size===3,'binary export');check(raw.databases[dbs[2]].plans[0].key==='r','restore export');await rejects(()=>P.importProfile(new File([backup],'profile.json')),'nonempty destination blocked');
+ // Clear only the disposable test browser profile, not any user data.
+ for(const db of dbs)await request(indexedDB.deleteDatabase(db));localStorage.clear();
+ const corrupted=JSON.parse(await backup.text());corrupted.databases[dbs[0]].blobs[0].value.sha256='0'.repeat(64);await rejects(()=>P.importProfile(new File([JSON.stringify(corrupted)],'bad.json')),'corrupted blob blocked');check(!P.hasProfile(),'validation before writing');
+ await P.importProfile(new File([backup],'profile.json'));check(localStorage.getItem('silvana-projects')===state,'storage restored');check((await read(dbs[0],'manifests','s')).id==='s','snapshot metadata');check(new Uint8Array(await (await read(dbs[0],'blobs',['p','hash'])).arrayBuffer())[1]===255,'snapshot exact bytes');check(await (await read(dbs[1],'blobs','e')).text()==='evidence','evidence exact bytes');check((await read(dbs[2],'plans','r')).plan.id==='r','restore plan');check(!localStorage.getItem(P.pendingKey),'marker removed');await rejects(()=>P.importProfile(new File([backup],'profile.json')),'no overwrite');
+ // Exercise recovery in a disposable profile only, simulating partial import into an initially empty target.
+ localStorage.setItem(P.pendingKey,'1');await P.resetInterruptedImport();check(!P.hasProfile()&&!await read(dbs[0],'manifests','s'),'recovery clears incomplete destination');await rejects(()=>P.resetInterruptedImport(),'no cleanup without marker');await P.importProfile(new File([backup],'profile.json'));sessionStorage.setItem('glass-profile-test',String(count));location.reload();
+}`;
+console.log(`<!doctype html><meta charset=utf-8><body>RUNNING</body><script>const m={exports:{}};new Function('module','exports',${JSON.stringify(source).replace(/</g,'\\u003c')})(m,m.exports);(${run})().catch(e=>document.body.textContent='FAIL '+e.stack);</script>`);

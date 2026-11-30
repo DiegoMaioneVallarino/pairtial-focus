@@ -1,6 +1,6 @@
-# Pairtial Focus — Arquitectura
+# Pairtial Glass: Lucid Build — Arquitectura
 
-Revisión: v0.31.2-hotfix.1. Inventario obtenido de la entrega v0.31.1 y las modificaciones de esta versión; incluye configuración de raíz y recursos públicos. Se excluyen dependencias y dist/ antiguo.
+Revisión: v0.32.0-hotfix.1. Base glass.zip, coincidente en 383 archivos de código con v0.31.2-hotfix.1. Inventario de la entrega de fuente; se excluyen dependencias, dist, repositorios y respaldos privados.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -249,6 +249,13 @@ agent/safe-apply.mjs
 agent/start-glass.cmd
 agent/test-report.mjs
 agent/user-test.example.json
+desktop/README.md
+desktop/assets.mjs
+desktop/config.example.json
+desktop/engine.mjs
+desktop/main.mjs
+desktop/package.json
+desktop/preload.cjs
 docs/AGENT_DEVELOPMENT_PROTOCOL.md
 docs/ARCHITECTURE.md
 docs/DELIVERY_PROTOCOL.md
@@ -321,6 +328,10 @@ src/features/dashboard/components/ProjectsOverview.tsx
 src/features/dashboard/components/TodaySchedule.tsx
 src/features/dashboard/components/UpcomingReminders.tsx
 src/features/dashboard/data/dashboard.data.ts
+src/features/desktop/ProfileTransfer.tsx
+src/features/desktop/bridge.ts
+src/features/desktop/desktop.css
+src/features/desktop/profile-transfer.ts
 src/features/development/AIContextBuilder.tsx
 src/features/development/AgentDevelopmentStudio.tsx
 src/features/development/ArchitectureSynchronizer.tsx
@@ -566,6 +577,7 @@ src/styles/pearl-compact.css
 src/styles/pearl-focus.css
 src/styles/pearl-materials.css
 src/styles/tokens.css
+start-glass-desktop.cmd
 tests/agent-development.cjs
 tests/ai-context.cjs
 tests/architecture-sync.cjs
@@ -580,6 +592,9 @@ tests/conflict-resolver.cjs
 tests/coverage-matrix.cjs
 tests/delivery-import.cjs
 tests/delivery-protocol.cjs
+tests/desktop-engine.mjs
+tests/desktop-profile-browser.cjs
+tests/desktop-profile.cjs
 tests/development-analytics.cjs
 tests/development-events.cjs
 tests/diagnosis.cjs
@@ -598,6 +613,7 @@ tests/pearl-smoke.cjs
 tests/regression-tracker.cjs
 tests/requirements-registry.cjs
 tests/restore-engine.cjs
+tests/run-suites.mjs
 tests/safe-apply-plan.cjs
 tests/safe-apply.mjs
 tests/sense-development.cjs
@@ -635,3 +651,15 @@ vite.config.ts
 - `vite.config.ts`: excluye `repositories/` y `managed-backups/` de vigilancia y servicio de archivos; mantiene HMR de Glass.
 - `agent/local-agent.mjs` identifica raíces gestionadas; `local-agent.ts` permite refrescar las raíces autorizadas sin persistir el token.
 - `ProjectCreationStudio` recupera mediante lectura e inventario repositorios gestionados sin ficha; excluye las raíces ya vinculadas. No escribe ni regenera los archivos al recuperar.
+
+
+## Glass Desktop Foundation (v0.32.0)
+- `desktop/main.mjs`: ciclo de vida Electron, perfil appData/Pairtial Glass, protocolo estándar y seguro `glass://studio/`, ventana aislada, validación de frame emisor, menú y bloqueo de cierre mientras el motor trabaja. `desktop/assets.mjs` sirve solo `dist` y bloquea redirecciones de archivo; rutas SPA y CSP. No se carga contenido de proyectos en la ventana privilegiada.
+- `desktop/preload.cjs`: solo `status` y `request`; IPC restringido, sin exponer el objeto ipcRenderer, Node ni token. `desktop/engine.mjs`: inicio del mismo `createAgent`, token aleatorio privado y puerto efímero en loopback, allowlist de rutas y métodos, límites de cuerpos/respuestas y adaptación binaria. Reutiliza Managed Projects, Safe Apply, Recovery, Command Runner y Git. CLI sin cambios de contrato. `nodeExecutable` explícito evita confundir Electron con Node en npm y tests.
+- `src/features/desktop/bridge.ts` y `local-agent.ts`: adaptador IPC/Response en desktop y HTTP legado en web; todos los endpoints existentes se mantienen. `main.tsx`: conexión antes de montar App, avisos no bloqueantes. `ProjectCreationStudio`, `LocalAgentPanel`: el modo escritorio no pide tokens; modo web intacto.
+- `profile-transfer.ts`, `ProfileTransfer.tsx`, `desktop.css`: página aislada antes de hidratar stores, exportación de 17 claves conocidas, tres DB de snapshots/evidencias/restauraciones, blobs SHA-256, importación destino vacío y marcador de recuperación. File System Access no portable. No copia archivos de repositorio. No atomicidad global.
+- Almacenamiento: conserva `repositories/`, `managed-backups/`, identidad de raíces y claves existentes. Configuración avanzada local opcional `glass-desktop.local.json` (ignorada). No abrir simultáneamente el agente web sobre los mismos repositorios.
+- Dependencia Electron independiente en `desktop/package.json` (45.5.0), instalador pendiente. `start-glass-desktop.cmd`, scripts npm y documentación de migración. `tests/desktop-engine.mjs`, `tests/desktop-profile.cjs` y harness de Chromium. Pruebas del motor real y codec, no prueba de Electron/IPC real ni migración IndexedDB real.
+
+## Corrección de compilación v0.32.0-hotfix.1
+- `RemoteDirectory` usa propiedades explícitas y constructor con asignaciones compatibles con `erasableSyntaxOnly`; el adaptador y el protocolo permanecen iguales. La vista de resumen sigue la navegación efectiva de `workspaceSummary`, con contexto opcional. El planificador conserva su contrato de entrada sin extraer valores no utilizados. No hay cambios de inventario, almacenamiento o transporte.

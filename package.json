@@ -1,13 +1,17 @@
 {
   "name": "pairtial-glass",
   "private": true,
-  "version": "0.31.2-hotfix.1",
+  "version": "0.32.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "desktop:install": "npm --prefix desktop install --no-audit --no-fund",
+    "desktop": "npm run build && npm --prefix desktop start",
+    "desktop:open": "npm --prefix desktop start",
+    "test": "node tests/run-suites.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.60.0",

@@ -1,82 +1,45 @@
-# React + TypeScript + Vite
+# Pairtial Glass: Lucid Build
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Imagine. Build. Play. Repeat.**
 
-Currently, two official plugins are available:
+## v0.32.0 — Glass Desktop Foundation (en desarrollo, no estable)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+La aplicación React y sus motores anteriores se mantienen. Electron proporciona una ventana de escritorio y arranca el motor local automáticamente, sin copiar tokens ni iniciar un segundo servidor. Esta entrega contiene código fuente, no un instalador ni binarios Electron.
 
-## React Compiler
+### Arranque Windows
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Desde la carpeta original de Glass (no mover ni renombrar si contiene repositorios):
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```cmd
+npm ci && npm run desktop:install && npm run desktop
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+`npm ci` instala las dependencias de la interfaz desde su lockfile. `desktop:install` instala Electron 45.5.0 en el subproyecto `desktop/` y genera su lockfile; este ZIP no contiene el lockfile nuevo porque el registro npm no estuvo disponible en la verificación. `desktop` compila la interfaz y abre Electron, sin Vite dev ni la terminal del agente. En sesiones posteriores puedes abrir `start-glass-desktop.cmd` o `npm run desktop`; `npm run desktop:open` abre la última compilación existente sin recompilar.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Requiere Node/npm compatibles con las dependencias existentes (recomendado Node 24 LTS) y Git para nuevos repositorios. El motor detecta instalaciones ordinarias en PATH y ubicaciones habituales de Windows. Si una herramienta falta, la interfaz puede iniciar en modo degradado. No se instalan herramientas de sistema automáticamente. Detén el agente web previo antes de usar el escritorio; no operes ambos motores sobre los mismos repositorios.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Si ya utilizabas Glass en el navegador
 
-```
+Electron tiene su propio perfil, no accede directamente al localStorage ni IndexedDB de Chrome/Edge. Antes de abrir el escritorio por primera vez:
 
-## Pairtial Glass v0.31.2
+1. Actualiza la carpeta de Glass con este ZIP sin borrar `repositories/` ni `managed-backups/`.
+2. Ejecuta `npm run dev` y abre **exactamente el mismo origen anterior** (host y puerto, por ejemplo `http://localhost:5174`). Si era 5174, inicia Vite con `npm run dev -- --port 5174 --strictPort`.
+3. En la barra lateral, abre **Transferir datos**, o visita `/profile-transfer` en ese mismo origen. Exporta tu perfil y guarda el archivo JSON de forma privada. Cierra las demás pestañas de Glass durante la exportación para evitar cambios concurrentes.
+4. Detén Vite y el agente anterior. Arranca Electron y elige **Importar datos del navegador** en la bienvenida, antes de crear proyectos o cargar datos demo. La importación se admite solo sobre un perfil vacío y conserva el original. Si prefieres empezar sin importar, también puedes recuperar las fichas de repositorios físicos gestionados desde la creación de proyectos, pero eso no reconstruye el historial previo.
 
-Arranca la interfaz con `npm run dev`. En otra terminal Windows, desde esta carpeta, ejecuta `agent\start-glass.cmd`; copia el token de la terminal en el Studio. Los proyectos nuevos se crean en `repositories/<slug>/` mediante Vite o se importan desde ZIP; Git se inicializa localmente. No hace falta vincular una carpeta ni completar contexto antes de comenzar. Los datos anteriores conservan las mismas claves de almacenamiento. Consulta `agent/README.md` para permisos, límites y configuración de tests.
+La transferencia incorpora las 17 claves conocidas de Zustand/demo y los almacenes de snapshots, evidencias e historial de restauración. Los blobs conservan sus bytes y SHA-256. Límite del paquete JSON: 256 MiB; por encima se rechaza sin exportación parcial. No se exportan credenciales, handles de carpetas ligados al navegador, configuraciones de comandos ni archivos físicos. No hay fusión de perfiles. La transferencia es una función nueva aún no validada en navegador real en esta entrega; conserva siempre la copia original. En escritorio los datos se guardan en el perfil `Pairtial Glass` de appData y no dependen del puerto temporal del motor.
 
-### Recuperación tras una recarga durante la creación
-Con el hotfix v0.31.2-hotfix.1, detén Vite y el agente, actualiza los archivos y reinicia ambos. Conecta el agente con el nuevo token. Abre la creación de proyecto y, si aparece «Repositorios sin ficha en Glass», pulsa «Recuperar proyecto». Si aún no aparece, usa «Actualizar repositorios». No borres `repositories/` ni `managed-backups/`.
+### Repositorios y permisos
+
+`repositories/` y `managed-backups/` permanecen en la carpeta original del proyecto. No están incluidos en la entrega de código y no se eliminan al actualizar. La raíz se identifica con las mismas reglas que el agente previo, por lo que las fichas importadas pueden conservar su vinculación si la ruta física y la identidad de directorio no han cambiado. Las carpetas externas previamente vinculadas pueden requerir autorización de nuevo. Copia `desktop/config.example.json` a `glass-desktop.local.json` si necesitas configurar raíces externas, ejecutables absolutos o un archivo externo de comandos autorizado. Consulta `desktop/README.md`. La configuración explícita de comandos se conserva como opt-in y solo debe apuntar a código de confianza.
+
+### Modo web anterior
+
+`npm run dev` + `agent\start-glass.cmd` continúa disponible. En este modo todavía se requiere el token de sesión del agente. Conserva las funciones anteriores, incluidos los mecanismos de recuperación, ZIP, tests, Git, contexto, desarrollo y agentes. Los proyectos importados no se ejecutan automáticamente por el simple hecho de importarlos.
+
+### Verificación
+
+`npm test` ejecuta las suites Node sin generadores HTML de navegador. Ver `docs/DEVELOPMENT_PROGRESS.md`, `docs/TECHNICAL_SPECIFICATION.md`, `docs/ARCHITECTURE.md` y `desktop/README.md` para alcance y limitaciones. El instalador, el gestor de herramientas completo, el puente nativo definitivo y la validación de Electron en Windows son trabajo de las siguientes versiones.
+
+### Hotfix 0.32.0-hotfix.1
+Corrige seis diagnósticos TypeScript sin desactivar comprobaciones. Si npm y Electron ya están instalados, extraer sobre el proyecto existente y ejecutar `npm run desktop`. Mantener repositorios y respaldos.

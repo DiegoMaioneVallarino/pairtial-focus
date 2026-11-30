@@ -7,7 +7,7 @@ import {createTestReport} from './test-report.mjs';
 import {backupRoot} from './safe-apply.mjs';
 const MAX_LOG=32768,MAX_JOBS=40;
 const same=(a,b)=>process.platform==='win32'?a.toLowerCase()===b.toLowerCase():a===b;
-export async function authorizeCommands(input,roots){
+export async function authorizeCommands(input,roots,nodeExecutable=process.execPath){
  if(!path.isAbsolute(input))throw Error('--command-config requiere ruta absoluta.');
  const config=await realpath(input),s=await lstat(config);if(!s.isFile()||s.size>65536)throw Error('Configuración de comandos inválida.');
  for(const r of roots.values()){const rel=path.relative(r.root,config);if(!rel||!path.isAbsolute(rel)&&rel!=='..'&&!rel.startsWith('..'+path.sep))throw Error('La configuración de comandos debe estar fuera de las raíces autorizadas.');}
@@ -15,7 +15,7 @@ export async function authorizeCommands(input,roots){
  const result=new Map();for(const row of data){
   if(!row||typeof row.root!=='string'||!path.isAbsolute(row.root)||typeof row.id!=='string'||!/^[a-zA-Z0-9_-]{1,64}$/.test(row.id)||typeof row.label!=='string'||!row.label.trim()||row.label.length>120||!Array.isArray(row.args)||row.args.length>40||row.args.some(a=>typeof a!=='string'||a.length>1024||a.includes('\0'))||!Number.isInteger(row.timeoutMs)||row.timeoutMs<100||row.timeoutMs>120000)throw Error('Definición de comando inválida.');
   const target=await realpath(row.root),root=[...roots.values()].find(r=>same(r.root,target));if(!root)throw Error('Comando para raíz no autorizada.');
-  const executable=row.executable==='node'?process.execPath:row.executable;if(typeof executable!=='string'||!path.isAbsolute(executable))throw Error('Usa node o un ejecutable absoluto.');
+  const executable=row.executable==='node'?nodeExecutable:row.executable;if(typeof executable!=='string'||!path.isAbsolute(executable))throw Error('Usa node o un ejecutable absoluto.');
   const exe=await realpath(executable),stat=await lstat(exe);if(!stat.isFile()||process.platform==='win32'&&!/\.exe$/i.test(exe))throw Error('Ejecutable nativo requerido; no se admite .cmd/.bat ni shell implícita.');
   if(row.reporter!==undefined&&(row.reporter!=='node-test'||row.executable!=='node'||row.args[0]!=='--test'||row.args.some(a=>a.startsWith('--test-reporter'))))throw Error('Reporter requiere node --test sin reporter propio.');
   const key=root.id+':'+row.id;if(result.has(key))throw Error('ID de comando duplicado.');const item={id:row.id,label:row.label,rootId:root.id,executable:exe,args:[...row.args],timeoutMs:row.timeoutMs,...(row.reporter?{reporter:row.reporter}:{})};item.revision=createHash('sha256').update(JSON.stringify(item)).digest('hex');result.set(key,item);

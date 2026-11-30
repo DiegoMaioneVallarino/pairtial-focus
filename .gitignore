@@ -26,3 +26,7 @@ dist-ssr
 # Managed project repositories (never commit nested projects)
 /repositories/
 /managed-backups/
+
+# Local desktop authorization (never commit)
+/glass-desktop.local.json
+/pairtial-glass-profile*.json

@@ -1,6 +1,6 @@
-# Pairtial Focus — Especificación técnica
+# Pairtial Glass: Lucid Build — Especificación técnica
 
-Revisión vigente: v0.31.2-hotfix.1 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.32.0-hotfix.1 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
@@ -297,3 +297,16 @@ El usuario puede activar explícitamente Git en el agente con ejecutable autoriz
 - La generación y modificación de repositorios gestionados y respaldos no debe activar la vigilancia de código fuente de Glass.
 - Si se interrumpe el registro, se ofrecerá recuperar un repositorio gestionado autorizado sin ficha, sin sobrescribir archivos ni duplicar una raíz ya registrada. No se guardarán credenciales en localStorage.
 - La recuperación reconstruye la ficha desde el inventario; no garantiza recuperar la personalización visual que quedó sin guardar.
+
+
+## v0.32.0 — Glass Desktop Foundation
+- REQ-03200: alojar la interfaz compilada en una ventana Electron, con origen estable, rutas SPA y perfil de usuario propio. Mantener el modo web y las interfaces/motores previos; identidad visual Pearl sin rediseño general hasta v0.33.0.
+- REQ-03201: iniciar el motor existente con el ciclo de vida del escritorio; conexión automática antes de hidratar la app, token aleatorio solo en main, IPC con origen/frame y métodos/rutas permitidos. Electron no sustituye Node al ejecutar npm ni comandos autorizados. Los permisos, comprobantes, protección de rutas y confirmaciones del motor se conservan. No mostrar entradas de token en modo escritorio.
+- REQ-03202: preservar los repositorios y respaldos en sus ubicaciones actuales, recuperar IDs sin moverlos, aceptar configuración local explícita para raíces externas y comandos. No ejecutar simultáneamente CLI y escritorio sobre el mismo almacenamiento.
+- REQ-03203: separar perfiles web y escritorio, transferir explícitamente claves de estado conocidas y tres bases de IndexedDB con blobs verificados; destino vacío, límite 256 MiB y 100000 registros, marcador de interrupción, sin borrar el original ni transferir credenciales o handles. No es un backup universal ni una transacción entre almacenes; el usuario conserva el archivo original.
+- REQ-03204: aplicación con sandbox del renderer, contexto aislado, CSP, protocolo propio acotado a dist, navegación externa denegada, enlaces de preview loopback externos, instancia única y cierre normal protegido durante actividad del motor. El motor interno sigue siendo HTTP local autenticado; el puente nativo directo completo se reserva para v0.32.1. No se garantiza seguridad de código ejecutado por comandos opt-in.
+- Criterios pendientes de aceptación real: instalar Electron y dependencias, compilar, probar primera apertura y migración desde un perfil web de prueba, generar Vite, aplicar ZIP, ejecutar tests, recuperar, persistir y cerrar/reabrir en Windows. No hay instalador, no se han comprobado los permisos de carpeta nativos, no hay migración automática ni fusión. El gestor integral de herramientas se abordará en v0.32.2.
+
+## Criterio de compilación v0.32.0-hotfix.1
+- Mantener `erasableSyntaxOnly`, `noUnusedLocals` y `noUnusedParameters`. Corregir los seis diagnósticos reportados por Windows sin suprimir el chequeo de tipos. Contexto documental opcional en el resumen; contrato de preferencias del planificador conservado.
+- Aceptación pendiente: `npm run build` con dependencias fijadas y apertura Electron real. Regresión Node: 46 suites, 485 comprobaciones correctas en el entorno de prueba.
