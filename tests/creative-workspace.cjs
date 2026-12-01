@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+require.extensions['.ts']=(mod,file)=>mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,file);
+const {creativeSelection}=require('../src/features/development/creative-workspace.ts');
+const d=(id,appliedAt=null)=>({id,version:id,appliedAt,checks:[],createdAt:'2026-11-30'});
+const a=d('a','2026-11-29'),b=d('b','2026-11-30'),c=d('c');
+const w={deliveries:[a,b,c],binding:{handleId:'agent:demo'}};
+assert.equal(creativeSelection(w).selected.id,'b');assert.equal(creativeSelection(w,'a').current,false);assert.equal(creativeSelection(w,'c').current,false);assert.equal(creativeSelection(w,'b').canTest,false);assert.equal(creativeSelection({...w,lastRestore:{verifiedAt:'2026-12-01'}}).current,false);assert.equal(creativeSelection({...w,referenceNeedsReview:true}).current,false);assert.equal(creativeSelection({deliveries:[]}).selected,undefined);
+const record={jobId:'job',state:'passed',complete:true,inventoryMatched:true,inventoryFingerprint:'x',summary:{success:true,total:1,passed:1}};
+const eligible={...w,deliveries:[a,{...b,automaticTests:[record]}]};assert.equal(creativeSelection(eligible).canTest,true);assert.equal(creativeSelection({...eligible,deliveries:[...eligible.deliveries,c]}).canTest,false);
+console.log('PASS creative workspace: real selection, historical safety, restored reference, eligibility');

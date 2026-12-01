@@ -19,6 +19,7 @@ interface ProjectsState {
     changes: UpdateProjectInput
   ) => void;
   deleteProject: (id: string) => void;
+  recoverProject: (id:string,name:string) => void;
 }
 
 export const useProjectsStore = create<ProjectsState>()(
@@ -66,6 +67,11 @@ export const useProjectsStore = create<ProjectsState>()(
           }),
         })),
 
+      recoverProject: (id,name) => {
+        const w=useDevelopmentStore.getState().projects[id];
+        if(!w?.binding?.handleId?.startsWith('agent:')||!name.trim()||name.length>100) throw Error('No hay una ficha recuperable.');
+        set(state=>{if(state.projects.some(p=>p.id===id))throw Error('La ficha ya existe.');return {projects:[...state.projects,{id,name,description:'',color:'#873cff',goalId:null,dueDate:null,status:'active',createdAt:w.binding!.boundAt,completedAt:null}]};});
+      },
       deleteProject: (id) =>
         set((state) => ({
           projects: state.projects.filter(

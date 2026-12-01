@@ -13,11 +13,12 @@ import "../../styles/pearl-materials.css";
 import "../../styles/pearl-brand-bridge.css";
 import "../../styles/pearl-compact.css";
 import "../../styles/pearl-adaptive.css";
+import "../../features/lucid/lucid.css";
 import { PearlArt } from "../../features/pearl/PearlArt";
 
 export function AppShell() {
   const path = useLocation().pathname;
-  const pearl = ["/","/calendar","/projects"].includes(path) || path.startsWith("/projects/");
+  const pearl = ["/","/calendar","/projects","/playground","/gallery","/library","/developer-tools"].includes(path) || path.startsWith("/projects/");
   return (
     <div className={`sf-app ${pearl?"pf-pearl pt-pearl-scope":""} ${path==="/"?"pf-home":""}`}>
       <ProgressionSync />

@@ -1,6 +1,6 @@
 # Pairtial Glass: Lucid Build — Especificación técnica
 
-Revisión vigente: v0.32.2 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.33.1 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
@@ -327,3 +327,20 @@ El usuario puede activar explícitamente Git en el agente con ejecutable autoriz
 - ENV-03: presentar el estado en lenguaje accesible y permitir actualización; detalles de versiones, scripts detectados, bibliotecas y autorización de arranque opcionales. Ningún diagnóstico habilita ejecución de código sin consentimiento/autorización ni bloquea por sí mismo el flujo ZIP. No guardar el resultado como evidencia de una build validada.
 - ENV-04: la vista nativa existente puede probar anchos adaptables de escritorio, tablet y móvil, con captura real según la superficie visible. No afirmar emulación de dispositivo físico ni disponibilidad de servicios externos.
 - Aceptación Windows pendiente: abrir Glass, consultar herramientas, comprobar proyecto autorizado con y sin dependencias, refrescar después de cambios, probar una URL local de confianza en tres tamaños y capturar una build. Mantener las operaciones previas de User Test, ZIP, Git y respaldos. Instalación automática, comprobación de compatibilidad y ejecución gestionada quedan para Build Preparation.
+
+## v0.32.3 — Requisitos Managed Repositories
+- Actualizar el catálogo en Proyectos sin reiniciar ni solicitar un token en escritorio. Mantener autorizaciones externas. No publicar un catálogo vacío si falla la inspección.
+- Solo admitir repositorios directos gestionados con identidad válida; ignorar staging, enlaces y rutas no autorizadas. No efectuar escaneo recursivo del sistema.
+- Separar fichas registradas, repositorios sin ficha, workspaces sin ficha, identidades ausentes y conflictos de vinculación. Nunca reconectar por coincidencia de nombre.
+- Recuperación explícita: nueva ficha con inspección del inventario si no existe workspace; si existe uno único con identidad exacta, recrear la ficha con su projectId original. No borrar historial ni modificar archivos. La identidad visual original de una ficha desaparecida no se reconstruye automáticamente.
+- La pérdida completa del perfil requiere copia previa o recuperación como proyecto nuevo; la presencia de archivos no implica recuperar historial perdido. Probar reinicio, restauración y vista real en Windows antes de declarar estable.
+
+## v0.33.0 — Identidad y navegación
+
+- Cinco espacios creativos y Developer Tools accesibles por teclado, con estado de ruta activo y vista compacta.
+- Mantener rutas anteriores y acceso a entregas, pruebas, historial y transferencia de perfil.
+- No presentar ilustraciones como capturas ni funciones futuras como implementadas.
+- Validación pendiente: compilación con dependencias fijadas y prueba visual en Electron Windows.
+
+## v0.33.1 — Project Workspace
+La ruta de proyecto sin tab abre playground; overview explícito conserva el resumen. CreativeWorkspace proyecta entregas y evidencias, sin modificar disco ni inferir ejecución. creativeSelection distingue referencia actual, restauración e historial y usa userTestTarget para elegibilidad. UserTestStudio conserva verificaciones físicas y autorización. HoldConfirm exige pulsación continua; no altera contratos de persistencia. La navegación global y el dashboard de constancia permanecen intactos. La ejecución directa incrustada, el autoarranque de proyectos y el destino GitHub corresponden a versiones posteriores. El diseño anti-formularios exige tarjetas visuales y confirmación sostenida para decisiones importantes; no se cambia diseño sin aprobación.

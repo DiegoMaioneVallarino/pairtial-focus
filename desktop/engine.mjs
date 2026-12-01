@@ -12,7 +12,7 @@ import {authorizeGit} from '../agent/git-integration.mjs';
 import {authorizeCommands} from '../agent/command-runner.mjs';
 const readRoutes=new Set(['/v1/roots','/v1/entries','/v1/file','/v1/recovery','/v1/commands','/v1/git']);
 const writeRoutes=new Set(['/v1/projects','/v1/apply','/v1/recovery','/v1/command/start','/v1/command/cancel','/v1/git/preview','/v1/git/execute']);
-const queryKeys={ '/v1/roots':[], '/v1/entries':['root','path'], '/v1/file':['root','path'], '/v1/recovery':['root','id'], '/v1/commands':['root','id'], '/v1/git':['root'] };
+const queryKeys={ '/v1/roots':['refresh'], '/v1/entries':['root','path'], '/v1/file':['root','path'], '/v1/recovery':['root','id'], '/v1/commands':['root','id'], '/v1/git':['root'] };
 const limit=50*1024*1024+65536;
 export function validateRequest(input){
  if(!input||typeof input.route!=='string'||input.route.length>32768||!['GET','POST'].includes(input.method)||!input.route.startsWith('/v1/')||/[\\\u0000-\u001f#]/.test(input.route))throw Error('Operación local no válida.');

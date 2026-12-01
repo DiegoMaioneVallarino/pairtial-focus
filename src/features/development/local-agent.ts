@@ -90,9 +90,12 @@ export async function createManagedRoot(input:{slug:string;origin:'new'|'existin
 }
 
 /** Refresh authorized roots after an interrupted creation, without storing credentials. */
+let refreshing: {connection:Connection;promise:Promise<NonNullable<ReturnType<typeof agentConnection>>>}|undefined;
 export async function refreshAgentRoots(){
- const c=connection;if(!c)throw new Error('Reconecta Glass Local Agent.');
- const data=await (await request(c,'/v1/roots')).json();current(c);
+ const c=connection;if(!c)throw new Error('Reconecta el motor local.');
+ if(refreshing?.connection===c)return refreshing.promise;
+ const promise=(async()=>{const data=await (await request(c,'/v1/roots',{refresh:'1'})).json();current(c);
  if(data.protocol!==1||!Array.isArray(data.roots)||data.roots.some((r:AgentRoot)=>typeof r.name!=='string'||!/^[a-f0-9]{64}$/.test(r.id)))throw new Error('Respuesta de repositorios incompatible.');
- c.roots=data.roots;return agentConnection()!;
+ c.roots=data.roots;return agentConnection()!;})();
+ refreshing={connection:c,promise};try{return await promise;}finally{if(refreshing?.promise===promise)refreshing=undefined;}
 }

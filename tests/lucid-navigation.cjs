@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const ts=require('typescript');
+const source=fs.readFileSync('src/features/lucid/navigation.ts','utf8');
+const mod={exports:{}};
+new Function('exports','module',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(mod.exports,mod);
+const {creativeSpaces,developerSpaces,projectDestination}=mod.exports;
+assert.deepEqual(creativeSpaces.map(x=>x.path),['/','/projects','/playground','/gallery','/library']);
+assert.equal(new Set(creativeSpaces.map(x=>x.id)).size,5);
+const app=fs.readFileSync('src/app/App.tsx','utf8');
+for(const {path} of creativeSpaces)assert(app.includes(`path="${path==='/'?path:path.slice(1)}"`));
+assert(app.includes('path="developer-tools"'));
+const workspace=fs.readFileSync('src/features/development/workspace-view.ts','utf8');
+for(const {tab} of developerSpaces)assert(workspace.includes(`'${tab}'`));
+assert.equal(projectDestination('a/b?c','tests'),'/projects/a%2Fb%3Fc?tab=tests');
+assert.equal(require('../package.json').version,'0.33.1');
+assert.equal(require('../desktop/package.json').version,'0.33.1');
+console.log('PASS Lucid navigation routes, workspace destinations and version parity (static/domain)');

@@ -1,7 +1,7 @@
 # Pairtial Glass: Lucid Build — Manual maestro de implementaciones
 
-## Estado actual: v0.32.2 — Environment Manager (no estable)
-Base de esta entrega: `pairtial-glass-v0.32.1-src.zip`. El usuario confirmó compilación de TypeScript/Vite y apertura nativa de v0.32.0 en Windows tras limpiar NODE_OPTIONS. Se excluyen dist, dependencias, repositorios y respaldos privados. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.33.1 — Project Workspace (no estable)
+Base de esta entrega: v0.32.3 (`rep.zip` y `assets.zip` con desktop). El usuario confirmó compilación de TypeScript/Vite y apertura nativa de v0.32.0 en Windows tras limpiar NODE_OPTIONS. Se excluyen dist, dependencias, repositorios y respaldos privados. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Roadmap vigente — Lucid Build
 
@@ -12,15 +12,15 @@ Base de esta entrega: `pairtial-glass-v0.32.1-src.zip`. El usuario confirmó com
 | 1 · Glass Desktop | 0.32.0 | Glass Desktop Foundation | Arranque nativo confirmado por el usuario; aceptación integral pendiente |
 | 1 · Glass Desktop | 0.32.1 | Native Bridge | Entregada como código; verificación Electron pendiente |
 | 1 · Glass Desktop | 0.32.2 | Environment Manager | Entregada como código; verificación Windows pendiente |
-| 1 · Glass Desktop | 0.32.3 | Managed Repositories | Pendiente |
-| 2 · Creative Environment | 0.33.0 | Identidad Lucid Build y navegación | Pendiente |
-| 2 · Creative Environment | 0.33.1 | Studio | Pendiente |
-| 2 · Creative Environment | 0.33.2 | Projects | Pendiente |
+| 1 · Glass Desktop | 0.32.3 | Managed Repositories | Entregada como código; verificación Windows pendiente |
+| 2 · Creative Environment | 0.33.0 | Identidad Lucid Build y navegación | Implementada; aceptación visual y Electron pendientes |
+| 2 · Creative Environment | 0.33.1 | Project Workspace | Implementada; validación visual pendiente |
+| 2 · Creative Environment | 0.33.2 | Application Viewer | Pendiente |
 | 2 · Creative Environment | 0.33.3 | Project Creation | Pendiente |
-| 3 · Build Playground | 0.34.0 | Project Workspace | Pendiente |
-| 3 · Build Playground | 0.34.1 | Universal ZIP Pipeline | Pendiente |
-| 3 · Build Playground | 0.34.2 | Build Preparation | Pendiente |
-| 3 · Build Playground | 0.34.3 | Keep or Discard | Pendiente |
+| 3 · Build Playground | 0.34.0 | Incorporación ZIP desde Workspace | Pendiente |
+| 3 · Build Playground | 0.34.1 | Preparación automática y pruebas | Pendiente |
+| 3 · Build Playground | 0.34.2 | Evaluación humana | Pendiente |
+| 3 · Build Playground | 0.34.3 | GitHub Integration | Pendiente |
 | 4 · Build Gallery | 0.35.0 | Galería con capturas reales | Pendiente |
 | 4 · Build Gallery | 0.35.1 | Timeline | Pendiente |
 | 4 · Build Gallery | 0.35.2 | Time Travel | Pendiente |
@@ -500,3 +500,35 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Native Preview: presets PC/Tablet/Móvil cambian dimensiones de la superficie WebContentsView. Tablet hasta 768 px, móvil hasta 390 × 844 px, acotados a la ventana y zoom de Glass. No emulan hardware ni navegador móvil; se mantienen las capturas y comparación previa. No se habilita ejecución de proyectos no autorizados.
 - Validación ejecutada: 48/48 suites Node, 503 líneas PASS (492 anteriores y 11 nuevas). Pruebas de versión real Node, archivos reales, dependencias, rutas, marcadores, seguridad de raíz y endpoint nativo. Análisis sintáctico: 235 TS/TSX, 76 CSS, 972 imports locales; node --check del motor y escritorio. npm ci offline bloqueado ENOTCACHED por Zustand; build integral, Electron/IPC real, tamaños de viewport y render Windows pendientes. No se declara estable.
 - Preparación e instalación automática de dependencias, ejecución y pruebas de nuevas builds siguen en v0.34.2; esta versión no descarga runtimes, no modifica PATH, no instala paquetes ni ejecuta comandos no autorizados. Siguiente: v0.32.3 Managed Repositories, consolidación de persistencia y recuperación.
+
+## v0.32.3 — Managed Repositories · biblioteca local
+- Reconcilia fichas y repositorios por identidad física exacta, no por nombre.
+- Actualización real del catálogo al abrir Proyectos y mediante botón. El motor conserva raíces externas autorizadas, revoca las gestionadas ausentes y rechaza cambios en la identidad de la carpeta contenedora.
+- Recuperación de repositorios sin ficha desde Proyectos. No ejecuta código, no sobrescribe archivos. Si existe un workspace huérfano con la misma identidad, recuperar su ficha mantiene el projectId, contexto, referencias de capturas, snapshots e historial; identidad visual y nombre de ficha se reconstruyen con valores por defecto.
+- Advierte si una carpeta no se localiza o si varias fichas reclaman un repositorio. No reasigna automáticamente por nombre ni borra datos. No se detectan carpetas fuera del almacenamiento autorizado.
+- Conserva la infraestructura visual de v0.32.1 y v0.32.2. Siguiente: v0.33.0 — identidad Lucid Build y navegación, sin volver a implementar los motores.
+- Validación: 513 comprobaciones superadas en 50 suites (503 anteriores y 10 nuevas). Análisis de sintaxis de 237 TS/TSX, 77 CSS y 981 imports relativos sin errores. npm ci --offline bloqueado por Zustand 5.0.15 ausente de caché; compilación integral, recuperación de fichas en UI y Electron Windows pendientes.
+
+## v0.33.0 — Lucid Build Identity & Navigation
+
+- Nueva marca vectorial de placas translúcidas, navegación Studio / Projects / Playground / Gallery / Library y acceso separado Developer Tools.
+- Playground conecta con incorporación y pruebas existentes; Gallery conecta con historial real; Library informa que su catálogo aún no existe. Las portadas son arte Pearl, no capturas.
+- Developer Tools conserva acceso a inspección por proyecto y rutas personales anteriores. Studio conserva el dashboard previo hasta v0.33.1. No se cambian contratos IPC, almacenamiento ni permisos.
+- Navegación adaptativa, foco visible y respeto a movimiento reducido.
+- Verificación: consultar VALIDATION_v0.33.0.md. Siguiente: v0.33.1 Studio.
+
+### v0.33.0 — Corrección visual del menú (solicitada por el usuario)
+- Se restaura el Sidebar de v0.32.3 exactamente, salvo el indicador de versión.
+- Se retiran los estilos específicos del menú Lucid; se conservan las rutas nuevas, sin añadir accesos visuales no aprobados.
+- Cualquier cambio de diseño futuro requiere aprobación explícita previa del usuario.
+- Verificación: comparación de fuentes con v0.32.3; pendiente ejecución visual en Electron.
+
+## v0.33.1 — Project Workspace (roadmap reformulado y aprobado)
+- Dashboard de constancia, mosaico y menú global preservados (solo número de versión).
+- Entrada por defecto al espacio creativo; inspector derecho opcional conserva las secciones técnicas y sus URLs explícitas.
+- Historial horizontal de entregas reales, selección sin restaurar archivos, miniaturas solo de evidencias existentes.
+- Acceso a User Test si la referencia y suite son elegibles; en otro caso se dirige a pruebas o historial. Se conservan los controles de autorización e inventario.
+- HoldConfirm: pulsación continua de 1100 ms, ratón/táctil/teclado, cancelación al soltar, perder foco o salir del control. Aplicado a aprobación humana existente. No publica ni ejecuta Git.
+- Paradigma anti-formularios: acciones principales grandes, iconos vectoriales, respuesta a la interacción; futuras decisiones GitHub mediante tarjetas visuales, no radio buttons.
+- Product Discovery se planificará aparte: intención, segmentación humana y traducción a especificaciones técnicas, sin decisiones de producto no autorizadas.
+- Siguiente v0.33.2 Application Viewer: integración directa de ejecución en lienzo. Autoarranque al crear en v0.33.3; GitHub en v0.34.3.

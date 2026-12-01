@@ -18,6 +18,16 @@ export async function authorizeManagedDir(input,roots,backupPath){
 }
 async function check(m){const s=await lstat(m.root);if(!s.isDirectory()||s.isSymbolicLink()||identity(s)!==m.identity||canonical(await realpath(m.root))!==canonical(m.root))throw Error('La carpeta gestionada cambió.');}
 export async function managedPaths(m){await check(m);const out=[];for(const e of await readdir(m.root,{withFileTypes:true})){if(!e.isDirectory()||!validSlug(e.name))continue;const p=path.join(m.root,e.name);try{const g=await lstat(path.join(p,'.git'));if(g.isDirectory()&&!g.isSymbolicLink()&&canonical(await realpath(p))===canonical(p))out.push(p);}catch(e){if(e.code!=='ENOENT')throw e;}}return out;}
+// Refresh as a single catalog transaction. Never substitute a new identity for an old ID.
+export async function refreshManagedRoots(managed,roots,authorizeRoots){
+ const discovered=await authorizeRoots(await managedPaths(managed));
+ await check(managed);
+ const external=[...roots].filter(([,r])=>canonical(path.dirname(r.root))!==canonical(managed.root));
+ const next=new Map(external);
+ for(const [id,r] of discovered){if(canonical(path.dirname(r.root))!==canonical(managed.root)||!validSlug(r.name))throw Error('Repositorio gestionado redirigido.');if([...external].some(([,e])=>overlaps(e.root,r.root)))throw Error('Repositorio gestionado solapado con una raíz externa.');next.set(id,r);}
+ roots.clear();for(const [id,r] of next)roots.set(id,r);
+ return discovered.size;
+}
 export async function authorizeNpm(input){if(!path.isAbsolute(input))throw Error('--npm-cli requiere ruta absoluta a npm-cli.js.');const p=await realpath(input);if(path.basename(p)!=='npm-cli.js'||!(await lstat(p)).isFile())throw Error('npm-cli.js inválido.');return p;}
 async function runNpm(npmCli,stage,slug,template,nodeExecutable=process.execPath){await exec(nodeExecutable,[npmCli,'create','--yes','vite@latest',slug,'--','--template',template,'--no-interactive','--no-immediate'],{cwd:stage,shell:false,windowsHide:true,timeout:120000,maxBuffer:1024*1024,env:{...process.env,CI:'1',npm_config_yes:'true'}});}
 async function initGit(executable,cwd){const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>!/^GIT_/i.test(k)));await exec(executable,['init','--initial-branch=main','--template='],{cwd,shell:false,windowsHide:true,timeout:10000,env:{...env,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:process.platform==='win32'?'NUL':'/dev/null'}});}

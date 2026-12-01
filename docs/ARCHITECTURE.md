@@ -1,6 +1,6 @@
 # Pairtial Glass: Lucid Build — Arquitectura
 
-Revisión: v0.32.2. Base v0.32.1. Inventario de la entrega de fuente; se excluyen dependencias, dist, repositorios y respaldos privados.
+Revisión: v0.33.1. Base v0.32.3. Inventario de la entrega de fuente; se excluyen dependencias, dist, repositorios y respaldos privados.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -527,11 +527,14 @@ src/features/projects/components/ProjectCreationStudio.tsx
 src/features/projects/components/ProjectForm.tsx
 src/features/projects/components/ProjectLogo.tsx
 src/features/projects/components/ProjectTasks.tsx
+src/features/projects/components/RepositoryRecovery.css
+src/features/projects/components/RepositoryRecovery.tsx
 src/features/projects/managed-project.ts
 src/features/projects/project-creation.ts
 src/features/projects/projects.store.ts
 src/features/projects/projects.types.ts
 src/features/projects/projects.utils.ts
+src/features/projects/repository-catalog.ts
 src/features/sense/components/SenseBubble.css
 src/features/sense/components/SenseBubble.tsx
 src/features/sense/components/SensePlannerBridge.tsx
@@ -625,6 +628,8 @@ tests/native-bridge.mjs
 tests/path-mapping.cjs
 tests/pearl-smoke.cjs
 tests/regression-tracker.cjs
+tests/repository-catalog.cjs
+tests/repository-refresh.mjs
 tests/requirements-registry.cjs
 tests/restore-engine.cjs
 tests/run-suites.mjs
@@ -692,3 +697,15 @@ vite.config.ts
 - `desktop/engine.mjs`: `environment(rootId?)` consulta exclusiva respecto a mutaciones del motor y no inicia trabajos durante operaciones existentes. Cache de versiones por 15 s, consulta de proyecto nueva cada vez. `main.mjs` valida origen y frame, `preload.cjs` solo expone operación específica, `bridge.ts` contrato tipado. No cambia HTTP legado, stores ni formatos de perfiles.
 - `EnvironmentCard.tsx`, `environment.css`: estado efímero, consulta manual, evita resultados de otra raíz tras navegación, detalles técnicos plegados. Se integra en WorkspaceOverview, LocalAgentPanel y UserTestStudio. NativePreview agrega presets de dimensiones reales vía ResizeObserver y el puente existente; no agrega APIs privilegiadas al contenido de prueba.
 - `tests/environment-manager.mjs`: once casos, incluido endpoint con raíz real y herramientas reales, sin ejecutar código del proyecto. Pendiente prueba UI/Electron real, compatibilidad de versiones y preparación automática.
+
+## Managed Repositories (v0.32.3)
+- `refreshManagedRoots` en `agent/managed-projects.mjs`: prepara un mapa de raíces gestionadas verificadas antes de publicarlo, conserva raíces externas. `GET /v1/roots?refresh=1` se serializa respecto de mutaciones/comandos y está admitido por el puente nativo. El cliente comparte una solicitud simultánea.
+- `repository-catalog.ts`: proyección pura de identidad, fichas y workspaces. `RepositoryRecovery.tsx` la muestra en Proyectos; recuperación de archivos reutiliza `ProjectCreationStudio`; recuperación de ficha huérfana reutiliza su ID y store existente. No cambia los esquemas de snapshots, evidencias o entregas.
+- Límites: las identidades dependen de ruta canónica e identidad de directorio; mover o sustituir la carpeta requiere revisión explícita. No hay vigilancia continua, migración de carpetas o restauración de un perfil eliminado sin respaldo.
+
+## Lucid Build Navigation (v0.33.0)
+
+`features/lucid/navigation.ts` define destinos creativos y técnicos; `LucidMark` dibuja la identidad; `CreativeSpace` conecta stores existentes a rutas de proyecto sin escribir datos. AppShell aplica Pearl a las nuevas rutas. Los motores, claves persistentes y perfil Electron permanecen intactos.
+
+## v0.33.1 — Project Workspace
+La ruta de proyecto sin tab abre playground; overview explícito conserva el resumen. CreativeWorkspace proyecta entregas y evidencias, sin modificar disco ni inferir ejecución. creativeSelection distingue referencia actual, restauración e historial y usa userTestTarget para elegibilidad. UserTestStudio conserva verificaciones físicas y autorización. HoldConfirm exige pulsación continua; no altera contratos de persistencia. La navegación global y el dashboard de constancia permanecen intactos. La ejecución directa incrustada, el autoarranque de proyectos y el destino GitHub corresponden a versiones posteriores. El diseño anti-formularios exige tarjetas visuales y confirmación sostenida para decisiones importantes; no se cambia diseño sin aprobación.

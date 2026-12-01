@@ -6,6 +6,7 @@ import {
 } from "react-router-dom";
 
 import { ActivityExplorerPage } from "../pages/ActivityExplorerPage";
+import { CreativeSpace } from "../features/lucid/CreativeSpace";
 import { AppShell } from "../components/layout/AppShell";
 
 import { DashboardPage } from "../pages/DashboardPage";
@@ -34,6 +35,10 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<AppShell />}>
+          <Route path="playground" element={<CreativeSpace space="playground" />} />
+          <Route path="gallery" element={<CreativeSpace space="gallery" />} />
+          <Route path="library" element={<CreativeSpace space="library" />} />
+          <Route path="developer-tools" element={<CreativeSpace space="developer" />} />
           <Route path="activity-explorer" element={<ActivityExplorerPage />} />
           {/* Dashboard */}
           <Route

@@ -16,7 +16,7 @@ import { DevelopmentPanel } from "../features/development/DevelopmentPanel";
 
 import { useState, useEffect, useRef, type CSSProperties } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Pencil, Trash2, CheckCircle, Circle, FileText, LayoutDashboard, Package, FolderTree, FlaskConical, ListTodo, GitBranch, Plus, BookOpen, ClipboardList, Layers, Grid3X3, Activity, Sparkles } from "lucide-react";
+import { ArrowLeft, Pencil, Trash2, CheckCircle, Circle, FileText, LayoutDashboard, Package, FolderTree, FlaskConical, ListTodo, GitBranch, Plus, BookOpen, ClipboardList, Layers, Grid3X3, Activity, Sparkles, PanelRight, Monitor } from "lucide-react";
 
 import { useProjectsStore } from "../features/projects/projects.store";
 import { useTasksStore } from "../features/tasks/tasks.store";
@@ -28,6 +28,7 @@ import type { ProjectStatus } from "../features/projects/projects.types";
 
 import "./ProjectsPage.css";
 import "./ProjectWorkspace.css";
+import { CreativeWorkspace } from "../features/development/CreativeWorkspace";
 import { WorkspaceOverview } from "../features/development/WorkspaceOverview";
 import { ContextStudio } from "../features/development/ContextStudio";
 import { readWorkspaceTab, workspaceSummary, type WorkspaceTab } from "../features/development/workspace-view";
@@ -70,12 +71,13 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
   const [editing, setEditing] = useState(false);
   const [logoError,setLogoError]=useState("");
   const tab=readWorkspaceTab(searchParams.get("tab"));
+  const [inspector,setInspector]=useState(false);
   const deliveryId=searchParams.get("delivery");
   const currentNavigation=useRef({tab,setSearchParams});
   currentNavigation.current={tab,setSearchParams};
   const mounted=useRef(false);
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
-  function setTab(next:WorkspaceTab, delivery?:string){setSearchParams(old=>{const p=new URLSearchParams(old);if(next==='overview')p.delete('tab');else p.set('tab',next);if(delivery&&(next==='versions'||next==='tests'))p.set('delivery',delivery);else if(next!=='tests'&&next!=='versions')p.delete('delivery');return p;});}
+  function setTab(next:WorkspaceTab, delivery?:string){setSearchParams(old=>{const p=new URLSearchParams(old);if(next==='playground')p.delete('tab');else p.set('tab',next);if(delivery&&(next==='versions'||next==='tests'||next==='playground'))p.set('delivery',delivery);else if(next!=='tests'&&next!=='versions'&&next!=='playground')p.delete('delivery');return p;});}
   function selectDelivery(id:string){const current=currentNavigation.current;if(!mounted.current||!['versions','tests'].includes(current.tab))return;current.setSearchParams(old=>{const p=new URLSearchParams(old);p.set('delivery',id);return p;});}
   const workspace=useDevelopmentStore(s=>s.projects[projectId??""]??emptyWorkspace);
   const updateWorkspace=useDevelopmentStore(s=>s.update);
@@ -126,15 +128,15 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
         Todos los proyectos
       </Link>
 
-      <header className="sf-projects-header pf-project-hero">
-        <PearlArt color={project.color} variant={workspace.coverVariant??Array.from(project.name).reduce((a,c)=>a+c.charCodeAt(0),0)%3}/>
+      <header className="sf-projects-header pf-project-hero pf-creative-header">
+
         <div className="pf-ws-identity"><span className="pf-mini-icon" style={{color:project.color}}><ProjectLogo project={project}/></span><div>
           <h2>{project.name}</h2>
-          <p className="sf-muted">{project.description}</p>
+          
           <small>Última entrega: {versionLabel} · Aplicada: {versionDetail}</small>
         </div></div>
 
-        <div className="sf-project-header-actions"><button className="pf-ws-primary" onClick={()=>setTab("develop")}><Plus size={17}/> Incorporar ZIP</button>
+        <div className="sf-project-header-actions"><button type="button" aria-label="Herramientas del proyecto" title="Herramientas del proyecto" aria-expanded={inspector||tab!=="playground"} onClick={()=>{if(tab!=="playground"){setTab("playground");setInspector(false);}else setInspector(v=>!v);}}><PanelRight size={20}/></button>
           <button
             onClick={() => setEditing(!editing)}
             title="Editar proyecto"
@@ -165,11 +167,12 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
         </section>
       )}
 
-      <div className="pf-ws-layout">
-      <aside className="pf-ws-nav"><nav aria-label="Secciones del proyecto">{([
-        ["overview","Resumen",LayoutDashboard],["develop","Desarrollo",Plus],["versions","Versiones",Package],["docs","Contexto",BookOpen],["requirements","Requisitos",ClipboardList],["capabilities","Capacidades",Layers],["coverage","Cobertura",Grid3X3],["files","Archivos",FolderTree],["tests","Pruebas",FlaskConical],["tasks","Tareas",ListTodo],["git","Git y evidencias",GitBranch],["events","Eventos",Activity],["sense","Sense",Sparkles]
+      <div className={`pf-ws-layout pf-creative-layout ${inspector||tab!=="playground"?"with-inspector":""}`}>
+      <aside className="pf-ws-nav pf-creative-inspector" hidden={!inspector&&tab==="playground"}><nav aria-label="Secciones del proyecto">{([
+        ["playground","Aplicación",Monitor],["overview","Resumen",LayoutDashboard],["develop","Desarrollo",Plus],["versions","Versiones",Package],["docs","Contexto",BookOpen],["requirements","Requisitos",ClipboardList],["capabilities","Capacidades",Layers],["coverage","Cobertura",Grid3X3],["files","Archivos",FolderTree],["tests","Pruebas",FlaskConical],["tasks","Tareas",ListTodo],["git","Git y evidencias",GitBranch],["events","Eventos",Activity],["sense","Sense",Sparkles]
       ] as const).map(([key,label,Icon])=><button type="button" key={key} aria-current={tab===key?'page':undefined} onClick={()=>setTab(key)}><Icon size={18}/><span>{label}</span>{key==='docs'&&<small>{summary.documents}/3</small>}{key==='versions'&&<small>{workspace.deliveries.length}</small>}{key==='tests'&&summary.failed>0&&<small>{summary.failed}</small>}</button>)}</nav><div className="pf-ws-nav-foot"><span>{workspace.setup?.managed?'Repositorio gestionado':'Carpeta de trabajo'}</span><strong>{workspace.binding?.rootName??'Sin vincular'}</strong><small>{summary.baseline?'Referencia registrada':'Referencia pendiente'}</small></div></aside>
       <div className="pf-ws-content">
+      {tab==="playground"&&<CreativeWorkspace key={project.id} projectId={project.id} workspace={workspace} deliveryId={deliveryId} onOpen={setTab}/>}
       {workspace.setup&&!workspace.setup.managed&&tab==="docs"&&<section className="pf-context-setup" aria-label="Preparación del proyecto">
         <div><FileText size={19}/><strong>Contexto inicial · {contextCount(workspace)}/3</strong><small>{contextReady?"Revisado por el usuario":"Preparación pendiente"} · {workspace.setup.origin==='new'?"Desde cero":"Proyecto existente"} · {workspace.setup.technologies.join(', ')||"Tecnologías por definir"}</small></div>
         <div>{contextDocuments.map(d=><span className="pf-context-item" key={d.key}>{hasDocument(workspace[d.key])?<CheckCircle size={15}/>:<Circle size={15}/>} {d.name}</span>)}</div>

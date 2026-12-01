@@ -1,0 +1,30 @@
+import {useEffect,useState} from 'react';
+import {Monitor,Play,Package,Plus,GitBranch,FlaskConical,Image,ArrowLeft} from 'lucide-react';
+import type {Workspace} from './development.store';
+import type {WorkspaceTab} from './workspace-view';
+import {deliveryState} from './workspace-view';
+import {deliveryLabel} from './version-history';
+import {creativeSelection} from './creative-workspace';
+import {listEvidence,readEvidence} from './evidence-manager';
+import {UserTestStudio} from './UserTestStudio';
+const labels={received:'Recibida',applied:'Aplicada',verified:'Validación registrada',failed:'Pruebas fallidas',abandoned:'Descartada'};
+export function CreativeWorkspace({projectId,workspace,deliveryId,onOpen}:{projectId:string;workspace:Workspace;deliveryId:string|null;onOpen:(tab:WorkspaceTab,id?:string)=>void}){
+ const {selected,current,canTest,restored}=creativeSelection(workspace,deliveryId);
+ const [testing,setTesting]=useState(false),[captures,setCaptures]=useState<Record<string,string>>({});
+ useEffect(()=>{let disposed=false;const urls:Record<string,string>={};setCaptures({});void(async()=>{try{for(const r of await listEvidence(projectId)){if(disposed)break;if(r.kind!=='screenshot'||r.preview!=='image'||urls[r.deliveryId]||!workspace.deliveries.some(d=>d.id===r.deliveryId))continue;try{const b=await readEvidence(r);if(disposed)break;if(b)urls[r.deliveryId]=URL.createObjectURL(b);}catch{/* unavailable evidence is not a screenshot */}}if(!disposed)setCaptures({...urls});}catch{/* no evidence available */}})();return()=>{disposed=true;Object.values(urls).forEach(URL.revokeObjectURL);};},[projectId,workspace.deliveries]);
+ const capture=selected?captures[selected.id]:undefined;
+ if(testing&&canTest&&selected)return <div className="pf-creative-stage"><button className="pf-ws-link" onClick={()=>setTesting(false)}><ArrowLeft size={16}/> Volver al espacio creativo</button><UserTestStudio key={selected.id} projectId={projectId} deliveryId={selected.id} onBack={()=>setTesting(false)} onExit={()=>setTesting(false)}/></div>;
+ return <div className="pf-creative-stage">
+ <section className="sf-card pf-creative-canvas">
+ <header><div><Monitor size={18}/><strong>{selected?deliveryLabel(workspace.deliveries,selected):'Tu aplicación'}</strong></div><small>{selected?(current?'Referencia actual':'Registro histórico o pendiente'):'Sin entregas'}</small></header>
+ <div className="pf-creative-surface">{capture?<><img src={capture} alt={`Captura guardada de ${selected?.version}`}/><span className="pf-creative-capture-label">Captura guardada · no es ejecución en vivo</span></>:<div className="pf-creative-empty"><Monitor size={54}/><h3>{selected?'Explora tu aplicación':'Tu próxima build empieza aquí'}</h3><p>{selected?(restored?'Se restauró una referencia; esta entrega no identifica el contenido actual.':current?'Abre la prueba de la aplicación cuando esté disponible.':'Puedes explorar esta entrega sin modificar la versión actual.'):'Incorpora una entrega o vincula el proyecto para comenzar.'}</p></div>}</div>
+ <div className="pf-creative-actions">
+ {selected&&(canTest?<button className="pf-ws-primary" onClick={()=>setTesting(true)}><Play size={23}/> Probar aplicación</button>:<button className="pf-ws-primary" onClick={()=>onOpen(current?'tests':'versions',selected.id)}>{current?<FlaskConical size={23}/>:<Package size={23}/>} {current?'Preparar prueba':'Explorar entrega'}</button>)}
+ {!selected&&<button className="pf-ws-primary" onClick={()=>onOpen(workspace.binding?'develop':'files')}><Plus size={23}/> {workspace.binding?'Incorporar build':'Vincular proyecto'}</button>}
+ <button className="pf-creative-tool" onClick={()=>onOpen('git')}><GitBranch size={20}/> Git y evidencias</button>
+ </div></section>
+ <section className="pf-creative-history"><header><h3>Versiones</h3><button className="pf-ws-link" onClick={()=>onOpen('versions',selected?.id)}>Historial completo</button></header><div className="pf-creative-strip">
+ {[...workspace.deliveries].reverse().map(d=><button type="button" key={d.id} className="pf-creative-build" aria-pressed={selected?.id===d.id} onClick={()=>{setTesting(false);onOpen('playground',d.id);}}><span className="pf-creative-thumb">{captures[d.id]?<img src={captures[d.id]} alt="Captura guardada"/>:<Image size={28}/>}</span><strong>{deliveryLabel(workspace.deliveries,d)}</strong><small>{labels[deliveryState(d)]}</small></button>)}
+ <button type="button" className="pf-creative-build pf-creative-add" onClick={()=>onOpen('develop')}><span className="pf-creative-thumb"><Plus size={32}/></span><strong>Nueva build</strong><small>Incorporar ZIP</small></button>
+ </div></section></div>;
+}

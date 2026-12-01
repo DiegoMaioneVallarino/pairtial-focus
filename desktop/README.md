@@ -45,3 +45,6 @@ Esta sección reemplaza la descripción del puerto efímero de v0.32.0 para el e
 
 ## Environment Manager v0.32.2
 En Resumen del proyecto, User Test o el motor integrado, pulsa **Comprobar**. Glass consulta Node, npm y Git con argumentos de versión fijos y analiza la raíz vinculada. Los detalles están plegados por defecto. No instala herramientas ni bibliotecas; reinicia Glass tras una instalación externa. La presencia de bibliotecas directas no valida sus versiones ni la ejecución. En User Test se puede probar una aplicación web local ya iniciada en tres tamaños de viewport, sin emulación de hardware. Se mantienen las autorizaciones anteriores y los límites de la vista local.
+
+## Managed Repositories v0.32.3
+En Proyectos, «Tu biblioteca local» comprueba los repositorios gestionados al entrar y permite actualizar la lista. Recuperar un repositorio crea su ficha sin sobrescribir archivos. Si el workspace anterior sigue presente y su identidad coincide exactamente, «Recuperar historial» conserva el ID anterior. No se recupera automáticamente un perfil eliminado ni se repara una carpeta trasladada.
