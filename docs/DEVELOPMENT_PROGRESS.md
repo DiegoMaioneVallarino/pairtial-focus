@@ -1,6 +1,6 @@
 # Pairtial Glass: Lucid Build — Manual maestro de implementaciones
 
-## Estado actual: v0.33.2 — Application Viewer (no estable)
+## Estado actual: v0.33.3 — Project Creation (no estable)
 Base de esta entrega: v0.32.3 (`rep.zip` y `assets.zip` con desktop). El usuario confirmó compilación de TypeScript/Vite y apertura nativa de v0.32.0 en Windows tras limpiar NODE_OPTIONS. Se excluyen dist, dependencias, repositorios y respaldos privados. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Roadmap vigente — Lucid Build
@@ -16,7 +16,7 @@ Base de esta entrega: v0.32.3 (`rep.zip` y `assets.zip` con desktop). El usuario
 | 2 · Creative Environment | 0.33.0 | Identidad Lucid Build y navegación | Implementada; aceptación visual y Electron pendientes |
 | 2 · Creative Environment | 0.33.1 | Project Workspace | Implementada; validación visual pendiente |
 | 2 · Creative Environment | 0.33.2 | Application Viewer | Implementada; validación Electron pendiente |
-| 2 · Creative Environment | 0.33.3 | Project Creation | Pendiente |
+| 2 · Creative Environment | 0.33.3 | Project Creation | Implementación parcial; ejecución condicionada a autorización; validación Electron pendiente |
 | 3 · Build Playground | 0.34.0 | Incorporación ZIP desde Workspace | Pendiente |
 | 3 · Build Playground | 0.34.1 | Preparación automática y pruebas | Pendiente |
 | 3 · Build Playground | 0.34.2 | Evaluación humana | Pendiente |
@@ -539,3 +539,6 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - No se cambia el dashboard general, menú (salvo número de versión), Pearl ni las aprobaciones. Las capturas se asocian a la build solo si el proceso fue iniciado desde su referencia comprobada y se vuelve a verificar el inventario. Los procesos recuperados sin procedencia no generan evidencia de build.
 - Vista aislada de Electron, solo origen local; se oculta fuera del área visible. Cerrar el visor conserva el proceso hasta detenerlo o vencer el límite de 120 s. No hay ejecución de builds históricas ni emulación móvil.
 - La evaluación humana conserva sus requisitos previos; ejecutar o capturar no equivale a aprobar. Siguiente: v0.33.3 Project Creation.
+
+## v0.33.3 — Project Creation
+Selector de cuatro tarjetas visuales (GitHub informativo hasta 0.34.3), creación Vite, importación ZIP, registro de raíces locales previamente autorizadas sin copiar archivos. Confirmación HoldConfirm y navegación directa al Workspace. Referencia inicial sin entrega: visor local, lanzamiento único en memoria tras confirmación si existe user-test autorizado y la referencia coincide. Sin aprobación automática, sin evidencias de entrega inicial ficticias. No se instala software ni se ejecutan scripts importados sin autorización; la preparación automática se abordará en 0.34.1. El límite de 120 s se conserva. Dashboard, menú y Pearl global intactos salvo indicador de versión.

@@ -1,6 +1,6 @@
 # Pairtial Glass: Lucid Build — Arquitectura
 
-Revisión: v0.33.2. Base v0.32.3. Inventario de la entrega de fuente; se excluyen dependencias, dist, repositorios y respaldos privados.
+Revisión: v0.33.3. Base v0.32.3. Inventario de la entrega de fuente; se excluyen dependencias, dist, repositorios y respaldos privados.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -716,3 +716,6 @@ La ruta de proyecto sin tab abre playground; overview explícito conserva el res
 - No se cambia el dashboard general, menú (salvo número de versión), Pearl ni las aprobaciones. Las capturas se asocian a la build solo si el proceso fue iniciado desde su referencia comprobada y se vuelve a verificar el inventario. Los procesos recuperados sin procedencia no generan evidencia de build.
 - Vista aislada de Electron, solo origen local; se oculta fuera del área visible. Cerrar el visor conserva el proceso hasta detenerlo o vencer el límite de 120 s. No hay ejecución de builds históricas ni emulación móvil.
 - La evaluación humana conserva sus requisitos previos; ejecutar o capturar no equivale a aprobar. Siguiente: v0.33.3 Project Creation.
+
+## v0.33.3 — Project Creation
+Selector de cuatro tarjetas visuales (GitHub informativo hasta 0.34.3), creación Vite, importación ZIP, registro de raíces locales previamente autorizadas sin copiar archivos. Confirmación HoldConfirm y navegación directa al Workspace. Referencia inicial sin entrega: visor local, lanzamiento único en memoria tras confirmación si existe user-test autorizado y la referencia coincide. Sin aprobación automática, sin evidencias de entrega inicial ficticias. No se instala software ni se ejecutan scripts importados sin autorización; la preparación automática se abordará en 0.34.1. El límite de 120 s se conserva. Dashboard, menú y Pearl global intactos salvo indicador de versión.
