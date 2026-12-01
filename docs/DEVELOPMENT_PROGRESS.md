@@ -1,6 +1,6 @@
 # Pairtial Glass: Lucid Build — Manual maestro de implementaciones
 
-## Estado actual: v0.34.2 — Human Evaluation (no estable)
+## Estado actual: v0.34.3 — GitHub Integration (parcial, no estable)
 Base de esta entrega: v0.32.3 (`rep.zip` y `assets.zip` con desktop). El usuario confirmó compilación de TypeScript/Vite y apertura nativa de v0.32.0 en Windows tras limpiar NODE_OPTIONS. Se excluyen dist, dependencias, repositorios y respaldos privados. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Roadmap vigente — Lucid Build
@@ -20,7 +20,7 @@ Base de esta entrega: v0.32.3 (`rep.zip` y `assets.zip` con desktop). El usuario
 | 3 · Build Playground | 0.34.0 | Incorporación ZIP desde Workspace | Implementada; validación Electron pendiente |
 | 3 · Build Playground | 0.34.1 | Preparación automática y pruebas | Implementada; validación Electron pendiente |
 | 3 · Build Playground | 0.34.2 | Evaluación humana | Implementación parcial; restauración manual y validación Electron pendiente |
-| 3 · Build Playground | 0.34.3 | GitHub Integration | Pendiente |
+| 3 · Build Playground | 0.34.3 | GitHub Integration | Parcial: commit local; publicación remota manual |
 | 4 · Build Gallery | 0.35.0 | Galería con capturas reales | Pendiente |
 | 4 · Build Gallery | 0.35.1 | Timeline | Pendiente |
 | 4 · Build Gallery | 0.35.2 | Time Travel | Pendiente |
@@ -564,3 +564,6 @@ Tras aplicar el ZIP con HoldConfirm, el Workspace verifica la referencia física
 - Reutiliza sesiones, capturas, observaciones y cierre local; instrucciones de corrección TXT y exportación ZIP de evidencias existente. No realiza operaciones Git remotas.
 - Descarte solicitado es un estado persistente separado de restauración física. Se verifica el snapshot previo exacto, raíz, exclusiones y contenidos; se utiliza el motor de restauración manual con inventario exacto, comprobación de procesos y hashes. No se borran archivos automáticamente.
 - Se conserva el dashboard, Pearl global y menú salvo versión. La evaluación requiere suite completa vigente y detener procesos antes de cerrar. Validación Electron y compilación completa pendientes. Siguiente: v0.34.3 GitHub Integration.
+
+## v0.34.3 — GitHub Integration (parcial)
+Selector visual de destino al cerrar una build aprobada: rama actual, nueva alternativa, rama local existente con idéntico HEAD, o snapshot local. HoldConfirm autoriza commit local. La previsualización verifica la suite vigente, el inventario, rutas de la entrega y hashes; el agente bloquea cambios ajenos, índice previamente preparado y ramas divergentes. Registra hash y rama por suite, exportables en contexto. Si falla tras cambiar rama o preparar índice, no hay rollback automático: inspeccionar Git antes de repetir. No hay OAuth, clon remoto, push automático ni resolución de divergencias; publicación manual tras revisar origin y credenciales. Conserva dashboard, Pearl y menú salvo versión. Siguiente: v0.35.0 Build Gallery. Validación Electron pendiente.

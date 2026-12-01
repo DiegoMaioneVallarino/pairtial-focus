@@ -1,0 +1,2 @@
+# Validación v0.34.3
+58/58 suites aprobadas, incluidas 13 pruebas Git con repositorios temporales reales y la suite build-git. Compilación bloqueada por tipos vite/client y node ausentes. No se verificó Electron ni publicación remota. Las operaciones locales pueden dejar rama o índice modificados ante fallos intermedios; no se deben repetir sin inspeccionar. No se realiza push, OAuth ni clon remoto.

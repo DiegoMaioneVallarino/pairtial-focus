@@ -9,13 +9,21 @@ async function absent(p,reject){try{await lstat(p);reject(409,'Repositorio ocupa
 async function indexHash(root,reject){const p=path.join(root.root,'.git','index');try{const s=await lstat(p);if(!s.isFile()||s.isSymbolicLink()||s.nlink!==1||s.size>32*1024*1024||await realpath(p)!==p)reject(409,'Índice Git no admitido.');return digest(await readFile(p));}catch(e){if(e.code==='ENOENT')return null;throw e;}}
 export async function gitOperation(ctx,body,execute=false){const {root,executable,reject,parts,read,backup}=ctx;
  if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).some(k=>!['root','operation','paths','message','branch','fingerprint','confirm'].includes(k)))reject(400,'Solicitud Git inválida.');
- const op=body.operation;if(!['stage','unstage','commit','branch','switch'].includes(op))reject(400,'Operación Git no admitida.');
+ const op=body.operation;if(!['stage','unstage','commit','branch','switch','build-commit'].includes(op))reject(400,'Operación Git no admitida.');
  if(execute&&(body.confirm!==true||typeof body.fingerprint!=='string'))reject(400,'Confirmación y propuesta requeridas.');
  await backupRoot(backup);await absent(path.join(backup.root,root.id+'.lock'),reject);
  const gitDir=path.join(root.root,'.git');await plainRepository(root,ctx.resolveEntry,reject);for(const marker of ['index.lock','HEAD.lock','MERGE_HEAD','CHERRY_PICK_HEAD','REVERT_HEAD','rebase-merge','rebase-apply','sequencer','BISECT_START'])await absent(path.join(gitDir,marker),reject);
  const git=(args)=>run(executable,root,args,reject);const index=await indexHash(root,reject);const state=await inspectGit(ctx);const flags=(await git(['ls-files','-v','-z'])).split('\0').filter(Boolean);if(flags.some(r=>!r.startsWith('H ')))reject(409,'Índice con archivos omitidos, ocultos o conflictos no admitido.');const indexed=(await git(['ls-files','--stage','-z'])).split('\0').filter(Boolean);if(indexed.some(r=>!/^100(?:644|755) [a-f0-9]+ 0\t/.test(r)))reject(409,'Índice con enlaces, submódulos o entradas no ordinarias no admitido.');if(!state.branch)reject(409,'HEAD separado: utiliza Git manualmente.');if(state.hidden)reject(409,'Hay cambios protegidos ocultos. Revisa Git manualmente.');if(state.changes.some(c=>c.index==='U'||c.worktree==='U'||['AA','DD'].includes(c.index+c.worktree)))reject(409,'Conflictos Git pendientes.');
  const paths=body.paths??[];let args=[],details=[],branch=null,message=null;
- if(op==='stage'||op==='unstage'){
+ if(op==='build-commit'){
+  message=body.message;branch=body.branch??state.branch;
+  if(typeof message!=='string'||!message.trim()||message.length>1000||/[\x00-\x08\x0b-\x1f\x7f]/.test(message))reject(400,'Mensaje inválido.');
+  if(!state.head||state.moreBranches||typeof branch!=='string'||branch.length>100||!/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(branch))reject(400,'Rama inválida.');
+  await git(['check-ref-format','--branch',branch]);const target=state.branches.find(b=>b.name===branch);if(target&&target.hash!==state.head)reject(409,'La rama destino tiene otra base; integración manual requerida.');
+  if(!Array.isArray(paths)||!paths.length||paths.length>100||new Set(paths).size!==paths.length||state.changes.length!==paths.length||state.changes.some(c=>!paths.includes(c.path)||![' M','??'].includes(c.index+c.worktree)))reject(409,'Solo cambios explícitos sin índice previo.');
+  for(const p of paths){parts(p);const file=await read(root,p);details.push({path:p,sha256:digest(file.buffer)});}
+  args=['add','--',...paths];
+ }else if(op==='stage'||op==='unstage'){
   if(!Array.isArray(paths)||!paths.length||paths.length>100||new Set(paths).size!==paths.length)reject(400,'Selecciona de 1 a 100 rutas únicas.');
   for(const p of paths){parts(p);const row=state.changes.find(c=>c.path===p);if(!row)reject(409,'Ruta no presente en los cambios observados.');if(op==='stage'){if(row.worktree===' '||row.worktree==='D'||row.worktree==='T')reject(409,'Solo se preparan archivos regulares nuevos o modificados.');const file=await read(root,p);details.push({path:p,sha256:digest(file.buffer)});}else{if(!state.head||row.index===' '||row.index==='?')reject(409,'No hay cambio preparado que retirar o HEAD inicial ausente.');details.push({path:p});}}
   args=op==='stage'?['add','--',...paths]:['restore','--staged','--',...paths];
@@ -37,5 +45,10 @@ export async function gitOperation(ctx,body,execute=false){const {root,executabl
  if(!execute)return proposal;if(body.fingerprint!==fingerprint||await indexHash(root,reject)!==index)reject(409,'La propuesta Git quedó desactualizada. Inspecciona nuevamente.');
  await absent(path.join(backup.root,root.id+'.lock'),reject);
  // Git provides its own mandatory index/ref locks. External concurrent processes remain outside our lock.
- await git(args);const result=await inspectGit(ctx);return {...proposal,completedAt:new Date().toISOString(),result};
+ if(op==='build-commit'){
+  if(branch!==state.branch){const target=state.branches.find(b=>b.name===branch);await git(target?['switch','--no-guess','--no-overwrite-ignore',branch]:['switch','--no-overwrite-ignore','-c',branch]);}
+  await git(args);const staged=await inspectGit(ctx);if(staged.branch!==branch||staged.head!==state.head||staged.changes.length!==paths.length||staged.changes.some(c=>!paths.includes(c.path)||!['M','A'].includes(c.index)||c.worktree!==' '))reject(409,'Índice inesperado; inspecciona Git manualmente.');
+  for(const d of details){if(digest((await read(root,d.path)).buffer)!==d.sha256)reject(409,'Los archivos cambiaron durante la preparación.');const expected=(await git(['hash-object','--',d.path])).trim();const indexed=(await git(['rev-parse','--verify',':'+d.path])).trim();if(expected!==indexed)reject(409,'El contenido preparado no coincide con el archivo revisado.');}
+  await git(['commit','--no-verify','--no-gpg-sign','-m',message]);
+ }else await git(args);const result=await inspectGit(ctx);return {...proposal,completedAt:new Date().toISOString(),result};
 }
