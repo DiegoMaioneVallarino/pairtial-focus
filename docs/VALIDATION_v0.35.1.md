@@ -1,0 +1,4 @@
+
+## v0.35.1 — Interactive Timeline
+Modo alternativo de Build Gallery, con selección compartida por ID de entrega, miniaturas verificadas y portada persistida existente. Cabezal desplazable por puntero, rueda horizontal y navegación por teclado (flechas, Home, End). Orden de registro, no orden semántico de versión. Marcadores de evaluación humana y referencias explícitas de rama, restauración o padre no consecutivo; no se inventa genealogía ni se dibuja un grafo Git completo. La exploración no ejecuta ni restaura builds. Dashboard, Pearl global y menú (salvo versión) intactos. No se implementa reproducción automática ni inercia. Siguiente: v0.35.2 Time Travel, previa aprobación.
+Validación: 60/60 suites, incluida prueba de dominio y sintaxis TSX; compilación completa bloqueada por tipos vite/client y node ausentes. Interacción real en Electron pendiente.
