@@ -1,0 +1,5 @@
+import path from 'node:path';
+import {open} from 'node:fs/promises';
+export const MAX_ZIP=100*1024*1024;
+// Path comes only from a native file dialog, never from the renderer.
+export async function readSelectedZip(filename){if(typeof filename!=='string'||!path.isAbsolute(filename)||path.extname(filename).toLowerCase()!=='.zip')throw Error('Selecciona un archivo ZIP.');const fd=await open(filename,'r');try{const before=await fd.stat();if(!before.isFile()||before.size<22||before.size>MAX_ZIP)throw Error('ZIP inválido o superior a 100 MiB.');const bytes=Buffer.alloc(before.size);let offset=0;while(offset<bytes.length){const {bytesRead}=await fd.read(bytes,offset,bytes.length-offset,offset);if(!bytesRead)throw Error('El ZIP cambió durante la lectura.');offset+=bytesRead;}const after=await fd.stat();if(after.size!==before.size||after.mtimeMs!==before.mtimeMs||after.ctimeMs!==before.ctimeMs)throw Error('El ZIP cambió durante la lectura.');return {name:path.basename(filename),lastModified:Math.trunc(before.mtimeMs),bytes:bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)};}finally{await fd.close();}}

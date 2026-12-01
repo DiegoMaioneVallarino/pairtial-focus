@@ -1,6 +1,6 @@
 # Pairtial Glass: Lucid Build — Arquitectura
 
-Revisión: v0.32.0-hotfix.1. Base glass.zip, coincidente en 383 archivos de código con v0.31.2-hotfix.1. Inventario de la entrega de fuente; se excluyen dependencias, dist, repositorios y respaldos privados.
+Revisión: v0.32.2. Base v0.32.1. Inventario de la entrega de fuente; se excluyen dependencias, dist, repositorios y respaldos privados.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -253,9 +253,15 @@ desktop/README.md
 desktop/assets.mjs
 desktop/config.example.json
 desktop/engine.mjs
+desktop/environment.mjs
+desktop/launch.mjs
 desktop/main.mjs
+desktop/native-files.mjs
+desktop/native-transport.mjs
 desktop/package.json
 desktop/preload.cjs
+desktop/preview-policy.mjs
+desktop/preview.mjs
 docs/AGENT_DEVELOPMENT_PROTOCOL.md
 docs/ARCHITECTURE.md
 docs/DELIVERY_PROTOCOL.md
@@ -328,15 +334,20 @@ src/features/dashboard/components/ProjectsOverview.tsx
 src/features/dashboard/components/TodaySchedule.tsx
 src/features/dashboard/components/UpcomingReminders.tsx
 src/features/dashboard/data/dashboard.data.ts
+src/features/desktop/EnvironmentCard.tsx
+src/features/desktop/NativePreview.tsx
 src/features/desktop/ProfileTransfer.tsx
 src/features/desktop/bridge.ts
 src/features/desktop/desktop.css
+src/features/desktop/environment.css
+src/features/desktop/native-preview.css
 src/features/desktop/profile-transfer.ts
 src/features/development/AIContextBuilder.tsx
 src/features/development/AgentDevelopmentStudio.tsx
 src/features/development/ArchitectureSynchronizer.tsx
 src/features/development/AutomaticTestExecution.tsx
 src/features/development/AutomaticVersioning.tsx
+src/features/development/BuildCaptureCompare.tsx
 src/features/development/CapabilityMap.tsx
 src/features/development/CausalDevelopment.tsx
 src/features/development/CommandRunner.tsx
@@ -380,6 +391,7 @@ src/features/development/automatic-versioning.css
 src/features/development/automatic-versioning.ts
 src/features/development/capability-map.css
 src/features/development/capability-map.ts
+src/features/development/capture-comparison.ts
 src/features/development/causal-development.css
 src/features/development/causal-development.ts
 src/features/development/command-runner.css
@@ -598,6 +610,7 @@ tests/desktop-profile.cjs
 tests/development-analytics.cjs
 tests/development-events.cjs
 tests/diagnosis.cjs
+tests/environment-manager.mjs
 tests/evidence-browser.cjs
 tests/evidence-manager.cjs
 tests/file-diff.cjs
@@ -608,6 +621,7 @@ tests/local-agent.mjs
 tests/managed-project.cjs
 tests/managed-projects.mjs
 tests/managed-watch.cjs
+tests/native-bridge.mjs
 tests/path-mapping.cjs
 tests/pearl-smoke.cjs
 tests/regression-tracker.cjs
@@ -663,3 +677,18 @@ vite.config.ts
 
 ## Corrección de compilación v0.32.0-hotfix.1
 - `RemoteDirectory` usa propiedades explícitas y constructor con asignaciones compatibles con `erasableSyntaxOnly`; el adaptador y el protocolo permanecen iguales. La vista de resumen sigue la navegación efectiva de `workspaceSummary`, con contexto opcional. El planificador conserva su contrato de entrada sin extraer valores no utilizados. No hay cambios de inventario, almacenamiento o transporte.
+
+
+## Native Bridge (v0.32.1)
+- `agent/local-agent.mjs`: handler común, reutilizado en servidor web o adaptador nativo. `desktop/native-transport.mjs` adapta streams de entrada/salida y cabeceras en memoria; `desktop/engine.mjs` no llama listen, conserva controles y counters de operaciones. Sin token expuesto ni servidor HTTP interno. `desktop/main.mjs` valida emisor y reintenta inicialización fallida; `local-agent.ts` conserva identidad de conexión nativa.
+- `desktop/launch.mjs`: ejecuta binario CLI de paquete Electron vía Node local, entorno hijo saneado. `desktop/native-files.mjs`: lectura acotada del ZIP seleccionado en diálogo del proceso principal. `preload.cjs` y `bridge.ts` exponen operaciones específicas, no rutas arbitrarias. Integración en `DeliveryImporter` y `ProjectCreationStudio` conserva ruta de navegador y drag/drop.
+- `desktop/preview-policy.mjs` y `preview.mjs`: política de origen y geometría, WebContentsView efímero, sin preload, Node ni permisos. Vista adjunta a ventana principal, cierre al abandonar, navegar o cerrar; captura de contenido real mediante capturePage. No se amplía la CSP privilegiada del Studio para renderizar proyectos.
+- `src/features/desktop/NativePreview.tsx`, `native-preview.css`: superficie modal con controles y geometría sincronizada. `UserTestStudio` enlaza captura con evidencia ya existente y muestra miniaturas. `capture-comparison.ts` selecciona sesiones históricas aprobadas anteriores; `BuildCaptureCompare.tsx` presenta comparación opcional de capturas con arrastre y deslizador. Sin nuevo esquema persistente ni duplicación de blobs.
+- `tests/native-bridge.mjs`: siete comprobaciones de políticas, transporte, selector y comparación; `tests/desktop-engine.mjs` verifica motor nativo sin puerto. No se ha ejecutado Electron en este entorno. El modo web y sus pruebas se mantienen.
+
+
+## Environment Manager (v0.32.2)
+- `desktop/environment.mjs`: probes fijos de versión de herramientas detectadas por `engine.mjs`, entorno hijo saneado, límite de salida y timeout. Inspección de raíz autorizada, identidad física, manifiesto de máximo 256 KiB con hash y lectura estable, marcadores de proyecto, detección de gestor y conteo de dependencias directas en node_modules (máximo 200). Enlaces, rutas no verificables, exceso de dependencias y gestores alternativos son incertidumbre explícita. No ejecuta scripts de la aplicación, no sigue rutas arbitrarias, no interpreta semver ni instala dependencias.
+- `desktop/engine.mjs`: `environment(rootId?)` consulta exclusiva respecto a mutaciones del motor y no inicia trabajos durante operaciones existentes. Cache de versiones por 15 s, consulta de proyecto nueva cada vez. `main.mjs` valida origen y frame, `preload.cjs` solo expone operación específica, `bridge.ts` contrato tipado. No cambia HTTP legado, stores ni formatos de perfiles.
+- `EnvironmentCard.tsx`, `environment.css`: estado efímero, consulta manual, evita resultados de otra raíz tras navegación, detalles técnicos plegados. Se integra en WorkspaceOverview, LocalAgentPanel y UserTestStudio. NativePreview agrega presets de dimensiones reales vía ResizeObserver y el puente existente; no agrega APIs privilegiadas al contenido de prueba.
+- `tests/environment-manager.mjs`: once casos, incluido endpoint con raíz real y herramientas reales, sin ejecutar código del proyecto. Pendiente prueba UI/Electron real, compatibilidad de versiones y preparación automática.

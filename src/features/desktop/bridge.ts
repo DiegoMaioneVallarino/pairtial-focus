@@ -1,6 +1,8 @@
-export interface DesktopStatus {ready:boolean;port:number;warnings:string[]}
+export interface DesktopStatus {ready:boolean;port:number;warnings:string[];transport?:'ipc'}
 export interface DesktopRequest {method:'GET'|'POST';route:string;body?:string}
-interface DesktopBridge {status():Promise<DesktopStatus>;request(input:DesktopRequest):Promise<{status:number;headers:[string,string][];bytes:ArrayBuffer}>}
+export interface PreviewRect {x:number;y:number;width:number;height:number}
+export interface EnvironmentReport {tools:{name:string;state:'available'|'missing'|'unknown';version:string|null}[];checkedAt:string;project:null|{type:string;manifest:string;manifestHash:string|null;technologies:string[];manager:string|null;lockfiles:string[];scripts:string[];dependencies:{total:number;present:number;missing:string[];unknown:number;limited:boolean};authorizedLaunch:boolean;status:string;message:string}}
+interface DesktopBridge {environment(rootId?:string):Promise<EnvironmentReport>;pickZip():Promise<{name:string;lastModified:number;bytes:ArrayBuffer}|null>;previewOpen(input:{id:string;url:string;rect:PreviewRect}):Promise<{id:string}>;previewResize(id:string,rect:PreviewRect):Promise<void>;previewCapture(id:string):Promise<ArrayBuffer>;previewReload(id:string):Promise<void>;previewClose(id:string):Promise<void>;status():Promise<DesktopStatus>;request(input:DesktopRequest):Promise<{status:number;headers:[string,string][];bytes:ArrayBuffer}>}
 export function desktopBridge():DesktopBridge|undefined{return typeof window==='undefined'?undefined:(window as Window & {glassDesktop?:DesktopBridge}).glassDesktop;}
 export async function nativeResponse(route:string,init?:RequestInit){
  const bridge=desktopBridge();if(!bridge)throw Error('Motor de escritorio no disponible.');
@@ -8,3 +10,5 @@ export async function nativeResponse(route:string,init?:RequestInit){
  const result=await bridge.request({method,route,...(body===undefined?{}:{body})});
  return new Response(result.bytes,{status:result.status,headers:result.headers});
 }
+
+export async function pickDesktopZip(){const bridge=desktopBridge();if(!bridge)throw Error('Selector nativo no disponible.');const result=await bridge.pickZip();return result?new File([result.bytes],result.name,{type:'application/zip',lastModified:result.lastModified}):null;}

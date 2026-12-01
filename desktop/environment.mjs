@@ -1,0 +1,39 @@
+// Read-only environment discovery. Never runs a project's scripts or installs packages.
+import path from 'node:path';
+import {lstat,realpath,open} from 'node:fs/promises';
+import {constants} from 'node:fs';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {createHash} from 'node:crypto';
+const exec=promisify(execFile),MAX_MANIFEST=256*1024,MAX_DEPS=200;
+const same=(a,b)=>process.platform==='win32'?a.toLowerCase()===b.toLowerCase():a===b;
+const stamp=s=>`${s.dev}:${s.ino}:${s.size}:${s.mtimeMs}:${s.ctimeMs}`;
+async function assertRoot(root){const s=await lstat(root.root);if(!s.isDirectory()||s.isSymbolicLink()||!same(await realpath(root.root),root.root)||`${s.dev}:${s.ino}`!==root.identity)throw Error('La carpeta autorizada cambió. Reinicia Glass.');}
+async function entry(root,parts){await assertRoot(root);let p=root.root;try{for(const [i,part] of parts.entries()){p=path.join(p,part);const s=await lstat(p);if(s.isSymbolicLink()||!same(await realpath(p),p))return {state:'unknown'};if(i===parts.length-1)return {state:'present',path:p,stat:s};if(!s.isDirectory())return {state:'unknown'};}}catch(e){return {state:e.code==='ENOENT'?'missing':'unknown'};}return {state:'unknown'};}
+async function manifest(root){const r=await entry(root,['package.json']);if(r.state!=='present')return {state:r.state};if(!r.stat.isFile()||r.stat.nlink!==1||r.stat.size>MAX_MANIFEST)return {state:'unknown'};
+ try{const f=await open(r.path,constants.O_RDONLY|(constants.O_NOFOLLOW??0)|(constants.O_NONBLOCK??0));try{const s=await f.stat();if(stamp(s)!==stamp(r.stat))return {state:'unknown'};const b=Buffer.alloc(s.size);let offset=0;while(offset<b.length){const {bytesRead}=await f.read(b,offset,b.length-offset,offset);if(!bytesRead)return {state:'unknown'};offset+=bytesRead;}const after=await entry(root,['package.json']);if(after.state!=='present'||stamp(after.stat)!==stamp(s)||stamp(await f.stat())!==stamp(s))return {state:'unknown'};const data=JSON.parse(b.toString('utf8').replace(/^\uFEFF/,''));if(!data||typeof data!=='object'||Array.isArray(data))return {state:'invalid'};return {state:'present',data,hash:createHash('sha256').update(b).digest('hex')};}finally{await f.close();}}catch(e){return {state:e instanceof SyntaxError?'invalid':'unknown'};}}
+const validName=n=>typeof n==='string'&&n.length<=214&&/^(?:@[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\/)?[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/.test(n)&&!n.split('/').some(p=>/[. ]$/.test(p)||/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(p));
+function cleanEnv(env){return Object.fromEntries(Object.entries(env).filter(([k])=>!['NODE_OPTIONS','NODE_PATH','ELECTRON_RUN_AS_NODE','NODE_EXTRA_CA_CERTS'].includes(k.toUpperCase())));}
+async function probe(name,exe,args,cwd,env){if(!exe)return {name,state:'missing',version:null};try{const {stdout}=await exec(exe,args,{cwd,env:cleanEnv(env),timeout:4000,maxBuffer:16384,windowsHide:true,shell:false});const text=stdout.trim();const version=text.match(/^(?:git version |v)?(\d+\.\d+\.\d+(?:[-+.][\w.-]+)?)$/)?.[1];return {name,state:version?'available':'unknown',version:version??null};}catch{return {name,state:'unknown',version:null};}}
+export async function inspectTools(tools,cwd,env=process.env){return Promise.all([probe('Node.js',tools.nodeExecutable,['--version'],cwd,env),probe('npm',tools.nodeExecutable&&tools.npmCli?tools.nodeExecutable:undefined,[tools.npmCli,'--version'],cwd,env),probe('Git',tools.gitExecutable,['--version'],cwd,env)]);}
+const markers=['package-lock.json','npm-shrinkwrap.json','pnpm-lock.yaml','yarn.lock','bun.lock','bun.lockb','project.godot','Cargo.toml','pyproject.toml','requirements.txt','index.html'];
+export async function inspectProjectEnvironment(root,tools,commands=[]){await assertRoot(root);const m=await manifest(root);const files=new Set();for(const name of markers){const r=await entry(root,[name]);if(r.state==='present'&&r.stat.isFile())files.add(name);}
+ const type=m.state==='present'?'node':m.state!=='missing'?'unknown':files.has('project.godot')?'godot':files.has('Cargo.toml')?'rust':files.has('pyproject.toml')||files.has('requirements.txt')?'python':files.has('index.html')?'static':'unknown';
+ const result={type,manifest:m.state,manifestHash:m.hash??null,technologies:[],manager:null,lockfiles:[],scripts:[],dependencies:{total:0,present:0,missing:[],unknown:0,limited:false},authorizedLaunch:commands.some(c=>c.id==='user-test'&&!c.reporter),status:'unknown',message:'No se ha identificado un entorno compatible.'};
+ if(type!=='node'){result.message=m.state==='invalid'?'El archivo de configuración del proyecto no se puede interpretar.':m.state==='unknown'?'No se pudo leer la configuración de forma segura.':type==='static'?'Página estática detectada. Puedes probarla desde un servidor local de confianza.':type==='unknown'?'No se encontró una configuración reconocida en la raíz.':'Proyecto '+type+' detectado. Su preparación automática aún no está disponible.';return result;}
+ const p=m.data;const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);const deps={...(obj(p.dependencies)?p.dependencies:{}),...(obj(p.devDependencies)?p.devDependencies:{})};const names=Object.keys(deps);result.technologies=['Node.js',...Object.entries({react:'React',vue:'Vue',svelte:'Svelte',vite:'Vite',typescript:'TypeScript',electron:'Electron',expo:'Expo','react-native':'React Native',next:'Next.js'}).filter(([key])=>Object.hasOwn(deps,key)).map(([,label])=>label)];
+ result.scripts=['dev','start','build','test','preview'].filter(k=>obj(p.scripts)&&typeof p.scripts[k]==='string'&&p.scripts[k].trim());
+ result.lockfiles=markers.slice(0,6).filter(n=>files.has(n));const managers=new Set(result.lockfiles.map(n=>n.startsWith('npm')||n==='package-lock.json'?'npm':n.startsWith('pnpm')?'pnpm':n.startsWith('yarn')?'yarn':'bun'));const declared=typeof p.packageManager==='string'?p.packageManager.match(/^(npm|pnpm|yarn|bun)@/)?.[1]:undefined;if(declared)managers.add(declared);result.manager=managers.size>1?'conflict':managers.size===1?[...managers][0]:'npm';
+ const d=result.dependencies;d.total=names.length;d.limited=names.length>MAX_DEPS;d.unknown=Math.max(0,names.length-MAX_DEPS);
+ for(const name of names.slice(0,MAX_DEPS)){if(!validName(name)){d.unknown++;continue;}const r=await entry(root,['node_modules',...name.split('/'),'package.json']);if(r.state==='present'&&r.stat.isFile())d.present++;else if(r.state==='missing')d.missing.push(name);else d.unknown++;}
+ await assertRoot(root);const after=await manifest(root);if(after.hash!==m.hash)throw Error('El proyecto cambió durante la comprobación. Vuelve a revisar.');
+ const node=tools.find(t=>t.name==='Node.js')?.state==='available',npm=tools.find(t=>t.name==='npm')?.state==='available';
+ if(result.manager==='conflict'){result.status='review';result.message='Hay varios gestores de paquetes declarados. Revisa los detalles antes de preparar la aplicación.';}
+ else if(result.manager!=='npm'||p.workspaces||typeof p.packageManager==='string'&&!declared){result.status='review';result.message='Este proyecto utiliza una configuración de paquetes especial. La preparación automática no está disponible.';}
+ else if(!node||!npm){result.status='needs-tools';result.message='Faltan herramientas para preparar esta aplicación o no se pudieron comprobar.';}
+ else if(d.unknown){result.status='review';result.message='No fue posible comprobar todas las bibliotecas locales.';}
+ else if(d.missing.length){result.status='needs-dependencies';result.message='Hay bibliotecas del proyecto que aún no se encontraron en disco.';}
+ else if(!result.scripts.some(s=>s==='dev'||s==='start')&&!result.authorizedLaunch){result.status='review';result.message='No encontramos una forma de iniciar la aplicación desde su configuración.';}
+ else {result.status='ready-to-attempt';result.message='Las herramientas y bibliotecas directas parecen disponibles. Falta comprobar que la aplicación arranque.';}
+ return result;
+}

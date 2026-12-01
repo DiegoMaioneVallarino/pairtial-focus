@@ -1,3 +1,4 @@
+import {EnvironmentCard} from '../desktop/EnvironmentCard';
 import {isAgentHandle} from './local-agent';
 import {deliveryLabel} from './version-history';
 import { ArrowRight, BookOpen, FolderOpen, Package, FlaskConical, GitBranch, CheckCircle, Clock, FileText } from 'lucide-react';
@@ -10,6 +11,7 @@ export function WorkspaceOverview({workspace:w,onOpen}:{workspace:Workspace;onOp
  const nextLabel=s.next==='files'?'Establecer referencia de archivos':s.pending?'Comprobar aplicación de la entrega':s.next==='tests'?'Registrar resultados de pruebas':'Incorporar ZIP';
  return <div className="pf-ws-overview">
  <section className="sf-card pf-ws-next"><div><small>CONTINUAR DESARROLLO</small><h3>{nextLabel}</h3><p>{s.pending?`${s.pending.version} · ${s.pending.intention}`:s.next==='files'&&w.referenceNeedsReview?'Confirma el inventario actual tras un descarte o restauración.':s.next==='files'?'Vincula la raíz original del proyecto o registra un inventario manual.':s.next==='tests'?'La aplicación está registrada; falta validar los resultados.':'Arrastra la implementación y compara los archivos automáticamente.'}</p></div><button className="pf-ws-primary" onClick={()=>onOpen(s.next,s.next==='versions'||s.next==='tests'?s.pending?.id??s.active?.id:undefined)}>Continuar <ArrowRight size={17}/></button></section>
+ {w.binding?.handleId&&<EnvironmentCard handleId={w.binding.handleId}/>}
  {w.lastRestore&&<section className="sf-card pf-ws-card"><h3>Última restauración comprobada</h3><p>{new Date(w.lastRestore.verifiedAt).toLocaleString()} · Coincidencia de archivos, no validación funcional. Las entregas y sus pruebas anteriores son registros históricos.</p><button className="pf-ws-row" onClick={()=>onOpen('files')}>Consultar restauraciones <ArrowRight size={16}/></button></section>}
  <div className="pf-ws-versions">{[{label:'Última entrega recibida',d:s.latest,Icon:Package},{label:'Última aplicación comprobada',d:s.applied,Icon:FolderOpen},{label:'Última validación declarada',d:s.verified,Icon:CheckCircle}].map(({label,d,Icon})=><button key={label} className="sf-card pf-ws-version" disabled={!d} onClick={()=>onOpen('versions',d?.id)}><Icon size={20}/><small>{label}</small><strong>{d?deliveryLabel(w.deliveries,d):'Sin registro'}</strong><span>{d?statusLabels[deliveryState(d)]:'Todavía no registrada'}</span></button>)}</div>
  <div className="pf-ws-resources">

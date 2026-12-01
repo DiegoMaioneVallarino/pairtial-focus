@@ -1,7 +1,7 @@
 # Pairtial Glass: Lucid Build — Manual maestro de implementaciones
 
-## Estado actual: v0.32.0-hotfix.1 — Glass Desktop Foundation (no estable)
-Base de esta entrega: `glass.zip` del usuario (383 archivos de fuente coinciden con v0.31.2-hotfix.1; se excluyen dist antiguo, repositorios y respaldos privados). Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
+## Estado actual: v0.32.2 — Environment Manager (no estable)
+Base de esta entrega: `pairtial-glass-v0.32.1-src.zip`. El usuario confirmó compilación de TypeScript/Vite y apertura nativa de v0.32.0 en Windows tras limpiar NODE_OPTIONS. Se excluyen dist, dependencias, repositorios y respaldos privados. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Roadmap vigente — Lucid Build
 
@@ -9,9 +9,9 @@ Base de esta entrega: `glass.zip` del usuario (383 archivos de fuente coinciden 
 
 | Fase | Versión | Implementación | Estado |
 |---|---|---|---|
-| 1 · Glass Desktop | 0.32.0 | Glass Desktop Foundation | Entregada como código; aceptación nativa pendiente |
-| 1 · Glass Desktop | 0.32.1 | Native Bridge | Pendiente |
-| 1 · Glass Desktop | 0.32.2 | Environment Manager | Pendiente |
+| 1 · Glass Desktop | 0.32.0 | Glass Desktop Foundation | Arranque nativo confirmado por el usuario; aceptación integral pendiente |
+| 1 · Glass Desktop | 0.32.1 | Native Bridge | Entregada como código; verificación Electron pendiente |
+| 1 · Glass Desktop | 0.32.2 | Environment Manager | Entregada como código; verificación Windows pendiente |
 | 1 · Glass Desktop | 0.32.3 | Managed Repositories | Pendiente |
 | 2 · Creative Environment | 0.33.0 | Identidad Lucid Build y navegación | Pendiente |
 | 2 · Creative Environment | 0.33.1 | Studio | Pendiente |
@@ -481,3 +481,22 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Regresión ejecutada: 46/46 suites Node, 485 líneas PASS; transpilación de los tres archivos con TS 5.8.3 sin diagnósticos, sin propiedades de parámetros. npm ci offline bloqueado por Zustand no cacheado; compilación integral con TS 6.0.3 y arranque Electron Windows pendientes de verificar.
 - En instalación existente basta extraer el código actualizado y ejecutar `npm run desktop`; no hace falta reinstalar dependencias. No ejecutar npm audit fix indiscriminadamente.
 - Siguiente: verificar build y ventana real antes de v0.32.1.
+
+
+## v0.32.1 — Native Bridge · primer laboratorio visual
+- Base hotfix.1. Mantiene perfil, repositorios, backups, stores y modo web. El usuario confirmó apertura de la versión anterior en Windows; no se extrapola a la versión nueva.
+- Se sustituye HTTP interno por adaptador en memoria del mismo handler autorizado, sin socket escuchando en escritorio. IPC conserva allowlist, límites de entrada/salida y controles de raíces, Git, comandos y recuperación. El CLI web sigue usando HTTP autenticado. Reintento de inicio sin volver a pedir tokens; actualizar la conexión nativa mantiene los handles existentes y las operaciones en curso no se reintentan automáticamente.
+- Lanzador Node ejecuta el CLI Electron instalado localmente sin shell, eliminando NODE_OPTIONS y ELECTRON_RUN_AS_NODE solo del entorno hijo. Se conserva la configuración global del sistema.
+- Selector nativo ZIP para creación/importación y entregas; cancelación no modifica datos, máximo 100 MiB, bytes con nombre/mtime, sin dar ruta absoluta a React. El parser anterior sigue validando el archivo. Drag & drop y modo web conservados.
+- User Test incluye vista nativa local mediante WebContentsView, sesión temporal separada sin preload/Node/IPC privilegiado. Se restringe a HTTP(S) loopback con puerto y mismo origen; permisos, ventanas emergentes y descargas denegados. No es aislamiento del proceso servidor que ejecuta la app. El usuario abre una URL ya ejecutándose (sugerida desde salida del comando autorizado o introducida manualmente). Captura PNG real de hasta 10 MiB, vinculada a sesión y entrega por el gestor de evidencias, con miniaturas verificadas. Comparación opcional por deslizador/arrastre o lado a lado contra una sesión anterior aprobada con captura disponible, no comparación semántica de CSS. Sin inventar imágenes de builds antiguas.
+- UX: crear, incorporar, probar, conservar/descartar es el norte; la información de ingeniería queda disponible, no se añade como requisito de inspección. El piloto mantiene los requisitos existentes de entrada a User Test. La simplificación integral del ciclo, galería global, panel de gestures/anotaciones, lanzamiento automático y comparador avanzado de estilos siguen en fases posteriores.
+- Validación de código: 492 comprobaciones PASS en 47 suites; 7 nuevas pruebas de entorno de lanzamiento, política y geometría de preview, transporte y selector ZIP, selección de capturas históricas. Se verificó motor real con archivos, Git, respaldos y comandos sin listener. Análisis sintáctico de 234 TS/TSX, 75 CSS y 967 imports locales. npm ci offline bloqueado por caché ausente de Zustand; compilación integral, comportamiento de WebContentsView, captura real, selector nativo y prueba visual en Windows pendientes. No se declara estable.
+
+
+## v0.32.2 — Environment Manager · preparación visual
+- Reutiliza v0.32.1 sin migrar perfil, claves, repositorios, backups ni alterar el ciclo de aplicación/validación anterior. Consulta nativa explícita y de solo lectura de herramientas; versiones reales de Node, npm y Git con argumentos fijos, timeout y salida limitada. Sin ejecutar scripts de proyectos ni instalar dependencias. Las rutas de herramientas se resuelven al arrancar, por lo que nuevas instalaciones requieren reiniciar Glass. Cache de las comprobaciones de versión de 15 s.
+- Detección en raíz autorizada: package.json, gestores/lockfiles, tecnologías declaradas, nombres de scripts habituales y presencia física de bibliotecas directas (hasta 200). Reconoce marcadores de Godot/Rust/Python/HTML sin gestionar esos runtimes. Distingue no encontrado, no comprobado, configuración ambigua y preparado para intentar arrancar. No comprueba versiones, dependencias transitivas, compatibilidad ni ejecución. Se rechazan raíces no autorizadas, no se siguen enlaces y la lectura del manifiesto es acotada y verificada; cambios externos concurrentes siguen siendo posibles. No se devuelven scripts completos, rutas absolutas ni secretos.
+- Tarjeta Pearl de preparación en resumen, User Test y panel de motor integrado. Resultado comprensible con detalles opcionales, no es un requisito previo para probar ni incorporar builds. Para raíces web o referencias manuales no se simula diagnóstico.
+- Native Preview: presets PC/Tablet/Móvil cambian dimensiones de la superficie WebContentsView. Tablet hasta 768 px, móvil hasta 390 × 844 px, acotados a la ventana y zoom de Glass. No emulan hardware ni navegador móvil; se mantienen las capturas y comparación previa. No se habilita ejecución de proyectos no autorizados.
+- Validación ejecutada: 48/48 suites Node, 503 líneas PASS (492 anteriores y 11 nuevas). Pruebas de versión real Node, archivos reales, dependencias, rutas, marcadores, seguridad de raíz y endpoint nativo. Análisis sintáctico: 235 TS/TSX, 76 CSS, 972 imports locales; node --check del motor y escritorio. npm ci offline bloqueado ENOTCACHED por Zustand; build integral, Electron/IPC real, tamaños de viewport y render Windows pendientes. No se declara estable.
+- Preparación e instalación automática de dependencias, ejecución y pruebas de nuevas builds siguen en v0.34.2; esta versión no descarga runtimes, no modifica PATH, no instala paquetes ni ejecuta comandos no autorizados. Siguiente: v0.32.3 Managed Repositories, consolidación de persistencia y recuperación.

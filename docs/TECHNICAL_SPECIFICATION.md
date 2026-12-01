@@ -1,6 +1,6 @@
 # Pairtial Glass: Lucid Build — Especificación técnica
 
-Revisión vigente: v0.32.0-hotfix.1 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.32.2 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
@@ -310,3 +310,20 @@ El usuario puede activar explícitamente Git en el agente con ejecutable autoriz
 ## Criterio de compilación v0.32.0-hotfix.1
 - Mantener `erasableSyntaxOnly`, `noUnusedLocals` y `noUnusedParameters`. Corregir los seis diagnósticos reportados por Windows sin suprimir el chequeo de tipos. Contexto documental opcional en el resumen; contrato de preferencias del planificador conservado.
 - Aceptación pendiente: `npm run build` con dependencias fijadas y apertura Electron real. Regresión Node: 46 suites, 485 comprobaciones correctas en el entorno de prueba.
+
+
+## v0.32.1 — Requisitos Native Bridge y experiencia visual
+- NB-01: escritorio sin HTTP escuchando, credenciales manuales ni acceso genérico a IPC. Reutilizar handler y autorización de operaciones; conservar web HTTP. Los reintentos no deben duplicar escrituras. Comprobado en motor Node; IPC Electron pendiente.
+- NB-02: iniciar Electron sin variables incompatibles heredadas, sin modificar configuración del usuario. Recuperar arranque del motor mediante reintento explícito si falló. Prueba del entorno hijo realizada; Windows pendiente.
+- NB-03: seleccionar ZIP nativo autorizado por usuario, máximo 100 MiB, mantener drag/drop, verificar rutas y contenido en motor previo. Cancelar no cambia el proyecto.
+- NB-04: probar aplicación web local de confianza dentro de una superficie nativa separada, sin APIs privilegiadas del Studio, sesión no persistente y limitación de navegación y solicitudes al origen local elegido. No ejecutar código automáticamente; el proceso local debe existir o iniciarse por comando previamente autorizado. Servicios externos no admitidos en esta vista inicial, con alternativa externa existente. La restricción de navegador no convierte la ejecución del servidor en un sandbox.
+- NB-05: capturas PNG reales vinculadas a la sesión/entrega, máximo 10 MiB y límites de evidencia preexistentes. Mostrar miniaturas de contenido verificado y comparar con una captura anterior aprobada cuando exista, usando arrastre y control de rango accesible. Si no hay evidencia, no generar una imagen ficticia. No afirmar equivalencia visual ni detectar diferencias de estilo automáticamente.
+- Criterio de aceptación pendiente en Windows: ejecutar npm run desktop, sin limpiar variables manualmente; abrir/recuperar proyecto, elegir ZIP, probar URL local en User Test, capturar, comprobar persistencia tras reinicio y comparación de dos builds. Las pruebas de lógica no sustituyen esta aceptación.
+
+
+## v0.32.2 — Requisitos Environment Manager
+- ENV-01: consultar versión real de Node/npm/Git con ejecutables detectados al inicio. Si faltan o no responden a la comprobación, no declarar disponibilidad. Argumentos fijos y timeout, sin ejecución de scripts del proyecto ni cambios globales de entorno.
+- ENV-02: a partir de ID de raíz autorizado, detectar configuración de proyecto y tecnologías declaradas, gestores y lockfiles. No admitir rutas proporcionadas por el renderer. No seguir enlaces ni leer manifiestos de más de 256 KiB; verificar identidad y hash. Inventariar presencia física de un máximo de 200 bibliotecas directas, sin afirmar que están instaladas correctamente. Dependencias enlazadas, monorepos, gestores alternativos y configuraciones ambiguas requieren revisión. Godot, Rust, Python y HTML solo reconocidos por marcadores.
+- ENV-03: presentar el estado en lenguaje accesible y permitir actualización; detalles de versiones, scripts detectados, bibliotecas y autorización de arranque opcionales. Ningún diagnóstico habilita ejecución de código sin consentimiento/autorización ni bloquea por sí mismo el flujo ZIP. No guardar el resultado como evidencia de una build validada.
+- ENV-04: la vista nativa existente puede probar anchos adaptables de escritorio, tablet y móvil, con captura real según la superficie visible. No afirmar emulación de dispositivo físico ni disponibilidad de servicios externos.
+- Aceptación Windows pendiente: abrir Glass, consultar herramientas, comprobar proyecto autorizado con y sin dependencias, refrescar después de cambios, probar una URL local de confianza en tres tamaños y capturar una build. Mantener las operaciones previas de User Test, ZIP, Git y respaldos. Instalación automática, comprobación de compatibilidad y ejecución gestionada quedan para Build Preparation.

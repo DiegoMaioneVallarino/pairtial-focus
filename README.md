@@ -43,3 +43,6 @@ La transferencia incorpora las 17 claves conocidas de Zustand/demo y los almacen
 
 ### Hotfix 0.32.0-hotfix.1
 Corrige seis diagnósticos TypeScript sin desactivar comprobaciones. Si npm y Electron ya están instalados, extraer sobre el proyecto existente y ejecutar `npm run desktop`. Mantener repositorios y respaldos.
+
+## v0.32.1 — Native Bridge (en desarrollo)
+El escritorio utiliza IPC directo sin servidor HTTP interno; el modo web continúa disponible. `npm run desktop` recompila e inicia, `npm run desktop:open` abre el build existente. El nuevo launcher elimina opciones Node incompatibles únicamente en el hijo Electron. No es necesario reinstalar si ya está instalado Electron 45.5.0. Mantén repositorios y respaldos existentes. En User Test, **Probar dentro de Glass** abre una URL local de confianza ya en ejecución; **Captura** registra un PNG real en la sesión. Si existen capturas de una build anterior aprobada, el comparador visual permite deslizar o ver lado a lado. El piloto no automatiza lanzamiento de todas las aplicaciones ni reemplaza todavía el Playground previsto. Compilación y funcionamiento nativo de esta versión pendientes de verificar en Windows.

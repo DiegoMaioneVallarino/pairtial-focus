@@ -1,5 +1,7 @@
-// The same authorized engine as web mode, hosted by Electron's main process.
+// The same authorized engine as web mode, invoked in-process without a listening socket.
 import path from 'node:path';
+import {inspectTools,inspectProjectEnvironment} from './environment.mjs';
+import {dispatchNative} from './native-transport.mjs';
 import {mkdir,realpath,lstat,readFile,access} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {randomBytes} from 'node:crypto';
@@ -48,19 +50,20 @@ export async function startEngine(root,{config={},tools}={}){
  if(!nodeExecutable||!npmCli)warnings.push('Node/npm no está disponible. No se pueden generar plantillas nuevas.');
  if(config.commandConfig){try{if(!nodeExecutable)throw Error('Node no disponible');commands=await authorizeCommands(config.commandConfig,roots,nodeExecutable);}catch(e){warnings.push('Comandos no habilitados: '+e.message);}}
  const token=randomBytes(32).toString('hex');const server=createAgent({roots,token,port:0,backup,commands,managed,gitExecutable,gitWrite:!!gitExecutable&&config.gitWrite!==false,npmCli:nodeExecutable?npmCli:undefined,nodeExecutable,origins:[]});
- await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',()=>{server.removeListener('error',reject);resolve();});});
- const port=server.address().port;let closing=false,inflight=0;
+ let closing=false,inflight=0,environmentBusy=false;
+ let toolCache,toolTime=0;
  return {
-  status:()=>({ready:!closing,port, warnings:[...warnings]}),
+  status:()=>({ready:!closing,port:0,warnings:[...warnings],transport:'ipc'}),
   busy:()=>inflight>0||server.isBusy(),
-  async request(input){if(closing)throw Error('Glass se está cerrando.');const {route,method,body}=validateRequest(input);if(inflight>=4)throw Error('Demasiadas operaciones simultáneas.');inflight++;try{
-   const timeout=method==='GET'?30000:route.startsWith('/v1/command/')?15000:180000;
-   const res=await fetch(`http://127.0.0.1:${port}${route}`,{method,headers:{Authorization:`Bearer ${token}`,...(body!==undefined?{'Content-Type':'application/json'}:{})},body,redirect:'error',signal:AbortSignal.timeout(timeout)});
-   const size=Number(res.headers.get('content-length')??0);if(size>limit)throw Error('Respuesta del motor demasiado grande.');
-   const chunks=[];let total=0;for await(const chunk of res.body??[]){total+=chunk.byteLength;if(total>limit)throw Error('Respuesta del motor demasiado grande.');chunks.push(chunk);}
-   const buffer=Buffer.concat(chunks);const bytes=buffer.buffer.slice(buffer.byteOffset,buffer.byteOffset+buffer.byteLength);
-   return {status:res.status,headers:[...res.headers].filter(([name])=>['content-type','content-length','x-file-mtime'].includes(name)),bytes};
+  async environment(rootId){if(closing||environmentBusy||inflight||server.isBusy())throw Error('Glass está realizando otra operación. Inténtalo de nuevo.');if(rootId!==undefined&&(typeof rootId!=='string'||!roots.has(rootId)))throw Error('Proyecto no autorizado.');environmentBusy=true;inflight++;try{
+   if(!toolCache||Date.now()-toolTime>15000){toolCache=await inspectTools(detected,base);toolTime=Date.now();}
+   const project=rootId===undefined?null:await inspectProjectEnvironment(roots.get(rootId),toolCache,[...(commands?.values()??[])].filter(c=>c.rootId===rootId));
+   return {tools:toolCache,project,checkedAt:new Date().toISOString()};
+  }finally{environmentBusy=false;inflight--;}},
+  async request(input){if(closing)throw Error('Glass se está cerrando.');const request=validateRequest(input);if(environmentBusy&&request.method==='POST')throw Error('Comprobando entorno. Reintenta la operación.');if(inflight>=4)throw Error('Demasiadas operaciones simultáneas.');inflight++;try{
+   return await dispatchNative(server.handleRequest,request,token,limit);
   }finally{inflight--;}},
-  async close(){if(closing)return;if(inflight||server.isBusy())throw Error('Hay operaciones en curso.');closing=true;server.stopCommands();await new Promise((resolve,reject)=>{server.close(e=>e?reject(e):resolve());server.closeIdleConnections?.();});}
+  async close(){if(closing)return;if(inflight||server.isBusy())throw Error('Hay operaciones en curso.');closing=true;server.stopCommands();}
+
  };
 }

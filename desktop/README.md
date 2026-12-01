@@ -38,3 +38,10 @@ Perfil estable en appData/Pairtial Glass (`glass://studio/`), independiente de l
 No hay instalador ni binario en el ZIP. Las dependencias de escritorio requieren acceso a npm y al distribuidor de Electron. El lockfile independiente debe generarse al instalar, revisarse y versionarse posteriormente. No declarar estable por pasar solo las pruebas Node.
 
 Referencias de implementación: https://www.electronjs.org/docs/latest/tutorial/security y https://www.electronjs.org/docs/latest/api/protocol/ . Versión seleccionada: https://releases.electronjs.org/release/v45.5.0 (estable publicada el 24-11-2026).
+
+## Native Bridge v0.32.1
+Esta sección reemplaza la descripción del puerto efímero de v0.32.0 para el escritorio: se invoca el handler compartido en memoria, sin escuchar HTTP. El servidor web antiguo mantiene su protocolo. El launcher `launch.mjs` sanea el entorno hijo y utiliza el CLI Electron instalado. La vista local temporal restringe solicitudes al origen seleccionado, no comparte almacenamiento ni preload del Studio y no es un sandbox del servidor local. La captura y el selector nativo requieren validación real en Electron. El máximo de un ZIP seleccionado es 100 MiB y el de una captura PNG es 10 MiB. Prueba de aplicación dentro del User Test mantiene sus condiciones de entrada anteriores.
+
+
+## Environment Manager v0.32.2
+En Resumen del proyecto, User Test o el motor integrado, pulsa **Comprobar**. Glass consulta Node, npm y Git con argumentos de versión fijos y analiza la raíz vinculada. Los detalles están plegados por defecto. No instala herramientas ni bibliotecas; reinicia Glass tras una instalación externa. La presencia de bibliotecas directas no valida sus versiones ni la ejecución. En User Test se puede probar una aplicación web local ya iniciada en tres tamaños de viewport, sin emulación de hardware. Se mantienen las autorizaciones anteriores y los límites de la vista local.
