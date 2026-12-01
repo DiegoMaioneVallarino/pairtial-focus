@@ -73,13 +73,15 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
   const tab=readWorkspaceTab(searchParams.get("tab"));
   const [inspector,setInspector]=useState(false);
   const [importOpen,setImportOpen]=useState(false),[importBusy,setImportBusy]=useState(false);
+  const importBusyRef=useRef(false);
+  const updateImportBusy=useRef((value:boolean)=>{importBusyRef.current=value;setImportBusy(value);}).current;
   const creativeImport=tab==='playground'&&importOpen;
   const deliveryId=searchParams.get("delivery");
   const currentNavigation=useRef({tab,setSearchParams});
   currentNavigation.current={tab,setSearchParams};
   const mounted=useRef(false);
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
-  function setTab(next:WorkspaceTab, delivery?:string){if(importBusy)return;setImportOpen(false);setSearchParams(old=>{const p=new URLSearchParams(old);if(next==='playground')p.delete('tab');else p.set('tab',next);if(delivery&&(next==='versions'||next==='tests'||next==='playground'))p.set('delivery',delivery);else if(next!=='tests'&&next!=='versions'&&next!=='playground')p.delete('delivery');return p;});}
+  function setTab(next:WorkspaceTab, delivery?:string){if(importBusyRef.current)return;setImportOpen(false);setSearchParams(old=>{const p=new URLSearchParams(old);if(next==='playground')p.delete('tab');else p.set('tab',next);if(delivery&&(next==='versions'||next==='tests'||next==='playground'))p.set('delivery',delivery);else if(next!=='tests'&&next!=='versions'&&next!=='playground')p.delete('delivery');return p;});}
   function selectDelivery(id:string){const current=currentNavigation.current;if(!mounted.current||!['versions','tests'].includes(current.tab))return;current.setSearchParams(old=>{const p=new URLSearchParams(old);p.set('delivery',id);return p;});}
   const workspace=useDevelopmentStore(s=>s.projects[projectId??""]??emptyWorkspace);
   const updateWorkspace=useDevelopmentStore(s=>s.update);
@@ -252,7 +254,7 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
       <div hidden={tab!=="capabilities"} className="pf-ws-pane"><CapabilityMap key={project.id} projectId={project.id} onRequirements={()=>setTab("requirements")}/></div>
       {tab==="coverage"&&<CoverageMatrix key={project.id} projectId={project.id} onRequirements={()=>setTab("requirements")} onTests={id=>setTab("tests",id)}/> }
       <div hidden={tab!=="files"} className="pf-ws-pane"><DevelopmentPanel projectId={project.id} view="files"/></div>
-      <div hidden={!creativeImport&&tab!=="versions"&&tab!=="tests"&&tab!=="develop"} className="pf-ws-pane">{creativeImport&&<button type="button" className="pf-ws-link" disabled={importBusy} onClick={()=>setImportOpen(false)}><ArrowLeft size={17}/> Volver a la aplicación</button>}<DevelopmentPanel projectId={project.id} view={creativeImport||tab==='develop'?'develop':tab==='tests'?'tests':'versions'} creativeImport={creativeImport} onImportBusy={setImportBusy} deliveryId={deliveryId} onDeliverySelect={selectDelivery} onOpen={setTab}/></div>
+      <div hidden={!creativeImport&&tab!=="versions"&&tab!=="tests"&&tab!=="develop"} className="pf-ws-pane">{creativeImport&&<button type="button" className="pf-ws-link" disabled={importBusy} onClick={()=>setImportOpen(false)}><ArrowLeft size={17}/> Volver a la aplicación</button>}<DevelopmentPanel projectId={project.id} view={creativeImport||tab==='develop'?'develop':tab==='tests'?'tests':'versions'} creativeImport={creativeImport} onImportBusy={updateImportBusy} deliveryId={deliveryId} onDeliverySelect={selectDelivery} onOpen={setTab}/></div>
       {tab==="sense"&&<SenseDevelopment key={project.id} projectId={project.id} onOpen={setTab}/>}
       {tab==="events"&&<DevelopmentEvents key={project.id} projectId={project.id} onDelivery={id=>setTab("versions",id)}/>}
       {tab==="git"&&<><GitIntegration key={workspace.binding?.handleId??"unbound"} projectId={project.id}/><ProjectEvidence projectId={project.id}/></>}

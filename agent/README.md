@@ -120,3 +120,7 @@ La carpeta de respaldos debe existir. No autorices a la vez la raíz padre de Gl
 ## v0.32.0: motor integrado en Glass Desktop
 
 En escritorio ya no se ejecuta manualmente este script ni se copia el token. El proceso principal Electron aloja `createAgent`, conserva autenticación interna y aplica las mismas restricciones. El modo CLI sigue disponible; no se debe ejecutar CLI y desktop simultáneamente sobre los mismos repositorios. Consulta `../desktop/README.md` para la configuración de herramientas, comandos, raíces y límites. Los permisos de ejecución de código siguen siendo opt-in. No se instala automáticamente Node/Git/npm ni se ejecuta un ZIP entrante sin el flujo de autorización correspondiente.
+
+### Preparación automática (v0.34.1)
+
+`build-preparation.example.json` muestra los tres comandos autorizados para un proyecto npm/Vite con lockfile y pruebas Node. Adapta raíz, ruta de npm y argumentos a tu proyecto; integra las entradas en la configuración externa `--command-config` existente, sin duplicar IDs. `npm ci` puede ejecutar scripts de dependencias y solo debe autorizarse para proyectos de confianza. No se instala nada si no se detectaron cambios de manifiestos/lockfiles en la entrega. Se requiere una suite `node-test` completa y aprobada antes de lanzar `user-test`. El proceso de preparación no es un sandbox y conserva los límites de tiempo del agente.
