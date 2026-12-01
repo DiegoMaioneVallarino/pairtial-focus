@@ -1,6 +1,6 @@
 # Pairtial Glass: Lucid Build — Arquitectura
 
-Revisión: v0.34.1. Base v0.32.3. Inventario de la entrega de fuente; se excluyen dependencias, dist, repositorios y respaldos privados.
+Revisión: v0.34.2. Base v0.32.3. Inventario de la entrega de fuente; se excluyen dependencias, dist, repositorios y respaldos privados.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -734,3 +734,10 @@ Selector de cuatro tarjetas visuales (GitHub informativo hasta 0.34.3), creació
 ## v0.34.1 — Automatic Build Preparation
 
 Tras aplicar el ZIP con HoldConfirm, el Workspace verifica la referencia física y la copia de respaldo, detecta manifiestos/lockfiles modificados, ejecuta `dependency-install` solo si hay cambios y existe autorización externa, y ejecuta la única suite `node-test` autorizada. Reutiliza automaticTarget, automaticResult, saveAutomaticResult y el fingerprint existente. Si la suite completa pasa y el inventario no cambia, transfiere un ticket efímero de una sola ejecución al Application Viewer, vinculado a la referencia y revisión del comando `user-test`. No se acepta ni se integra automáticamente una build. La detección no comprueba presencia de dependencias excluidas (node_modules), ni descubre comandos arbitrarios; los comandos conservan el límite 120 s y no son sandbox. Una instalación que modifique archivos inventariados bloquea el flujo hasta revisar la referencia. Fallos/cancelación no revierten la escritura ya autorizada. El inicio del visor puede fallar después de preparar la build; se muestran errores existentes. Dashboard, menú (salvo versión) y Pearl global intactos. Siguiente: v0.34.2 evaluación humana.
+
+## v0.34.2 — Human Evaluation
+
+- Tarjetas visuales Conservar, Mejorar y Descartar en User Test desde el Workspace; confirmación sostenida existente para aceptar o solicitar descarte.
+- Reutiliza sesiones, capturas, observaciones y cierre local; instrucciones de corrección TXT y exportación ZIP de evidencias existente. No realiza operaciones Git remotas.
+- Descarte solicitado es un estado persistente separado de restauración física. Se verifica el snapshot previo exacto, raíz, exclusiones y contenidos; se utiliza el motor de restauración manual con inventario exacto, comprobación de procesos y hashes. No se borran archivos automáticamente.
+- Se conserva el dashboard, Pearl global y menú salvo versión. La evaluación requiere suite completa vigente y detener procesos antes de cerrar. Validación Electron y compilación completa pendientes. Siguiente: v0.34.3 GitHub Integration.

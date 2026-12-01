@@ -1,0 +1,5 @@
+import type {Workspace} from './development.store';
+import type {SnapshotManifest} from './snapshot-storage';
+import type {UserTestSession} from './user-test';
+export function evaluationBackup(w:Workspace,id:string,projectId:string,m:SnapshotManifest|undefined){const d=w.deliveries.find(x=>x.id===id);if(!d?.applyReceipt||!m||m.id!==d.applyReceipt.backupSnapshotId||m.projectId!==projectId||m.kind!=='workspace'||m.rootHandleId!==w.binding?.handleId||JSON.stringify(m.exclusions)!==JSON.stringify(w.binding?.exclusions))throw Error('No hay respaldo previo verificable para esta build.');return m;}
+export function correctionInstructions(version:string,session:UserTestSession){if(session.state!=='corrections')throw Error('Primero registra la solicitud de mejoras.');return ['Corrige la implementación '+version+'.','Conserva las funciones y el diseño no autorizados para cambiar.','Observaciones del usuario:',...session.notes.map(n=>'- '+n.text),'Evidencias adjuntas (identificadores):',...session.evidenceIds,'Entrega un ZIP de los cambios y explica las comprobaciones realizadas.'].join('\n');}

@@ -1,6 +1,6 @@
 # Pairtial Glass: Lucid Build — Manual maestro de implementaciones
 
-## Estado actual: v0.34.1 — Automatic Build Preparation (no estable)
+## Estado actual: v0.34.2 — Human Evaluation (no estable)
 Base de esta entrega: v0.32.3 (`rep.zip` y `assets.zip` con desktop). El usuario confirmó compilación de TypeScript/Vite y apertura nativa de v0.32.0 en Windows tras limpiar NODE_OPTIONS. Se excluyen dist, dependencias, repositorios y respaldos privados. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Roadmap vigente — Lucid Build
@@ -19,7 +19,7 @@ Base de esta entrega: v0.32.3 (`rep.zip` y `assets.zip` con desktop). El usuario
 | 2 · Creative Environment | 0.33.3 | Project Creation | Implementación parcial; ejecución condicionada a autorización; validación Electron pendiente |
 | 3 · Build Playground | 0.34.0 | Incorporación ZIP desde Workspace | Implementada; validación Electron pendiente |
 | 3 · Build Playground | 0.34.1 | Preparación automática y pruebas | Implementada; validación Electron pendiente |
-| 3 · Build Playground | 0.34.2 | Evaluación humana | Pendiente |
+| 3 · Build Playground | 0.34.2 | Evaluación humana | Implementación parcial; restauración manual y validación Electron pendiente |
 | 3 · Build Playground | 0.34.3 | GitHub Integration | Pendiente |
 | 4 · Build Gallery | 0.35.0 | Galería con capturas reales | Pendiente |
 | 4 · Build Gallery | 0.35.1 | Timeline | Pendiente |
@@ -557,3 +557,10 @@ Selector de cuatro tarjetas visuales (GitHub informativo hasta 0.34.3), creació
 ## v0.34.1 — Automatic Build Preparation
 
 Tras aplicar el ZIP con HoldConfirm, el Workspace verifica la referencia física y la copia de respaldo, detecta manifiestos/lockfiles modificados, ejecuta `dependency-install` solo si hay cambios y existe autorización externa, y ejecuta la única suite `node-test` autorizada. Reutiliza automaticTarget, automaticResult, saveAutomaticResult y el fingerprint existente. Si la suite completa pasa y el inventario no cambia, transfiere un ticket efímero de una sola ejecución al Application Viewer, vinculado a la referencia y revisión del comando `user-test`. No se acepta ni se integra automáticamente una build. La detección no comprueba presencia de dependencias excluidas (node_modules), ni descubre comandos arbitrarios; los comandos conservan el límite 120 s y no son sandbox. Una instalación que modifique archivos inventariados bloquea el flujo hasta revisar la referencia. Fallos/cancelación no revierten la escritura ya autorizada. El inicio del visor puede fallar después de preparar la build; se muestran errores existentes. Dashboard, menú (salvo versión) y Pearl global intactos. Siguiente: v0.34.2 evaluación humana.
+
+## v0.34.2 — Human Evaluation
+
+- Tarjetas visuales Conservar, Mejorar y Descartar en User Test desde el Workspace; confirmación sostenida existente para aceptar o solicitar descarte.
+- Reutiliza sesiones, capturas, observaciones y cierre local; instrucciones de corrección TXT y exportación ZIP de evidencias existente. No realiza operaciones Git remotas.
+- Descarte solicitado es un estado persistente separado de restauración física. Se verifica el snapshot previo exacto, raíz, exclusiones y contenidos; se utiliza el motor de restauración manual con inventario exacto, comprobación de procesos y hashes. No se borran archivos automáticamente.
+- Se conserva el dashboard, Pearl global y menú salvo versión. La evaluación requiere suite completa vigente y detener procesos antes de cerrar. Validación Electron y compilación completa pendientes. Siguiente: v0.34.3 GitHub Integration.
