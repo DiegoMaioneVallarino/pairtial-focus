@@ -13,6 +13,6 @@ assert(app.includes('path="developer-tools"'));
 const workspace=fs.readFileSync('src/features/development/workspace-view.ts','utf8');
 for(const {tab} of developerSpaces)assert(workspace.includes(`'${tab}'`));
 assert.equal(projectDestination('a/b?c','tests'),'/projects/a%2Fb%3Fc?tab=tests');
-assert.equal(require('../package.json').version,'0.33.1');
-assert.equal(require('../desktop/package.json').version,'0.33.1');
+assert.equal(require('../package.json').version,'0.33.2');
+assert.equal(require('../desktop/package.json').version,'0.33.2');
 console.log('PASS Lucid navigation routes, workspace destinations and version parity (static/domain)');

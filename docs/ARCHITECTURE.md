@@ -1,6 +1,6 @@
 # Pairtial Glass: Lucid Build — Arquitectura
 
-Revisión: v0.33.1. Base v0.32.3. Inventario de la entrega de fuente; se excluyen dependencias, dist, repositorios y respaldos privados.
+Revisión: v0.33.2. Base v0.32.3. Inventario de la entrega de fuente; se excluyen dependencias, dist, repositorios y respaldos privados.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -709,3 +709,10 @@ vite.config.ts
 
 ## v0.33.1 — Project Workspace
 La ruta de proyecto sin tab abre playground; overview explícito conserva el resumen. CreativeWorkspace proyecta entregas y evidencias, sin modificar disco ni inferir ejecución. creativeSelection distingue referencia actual, restauración e historial y usa userTestTarget para elegibilidad. UserTestStudio conserva verificaciones físicas y autorización. HoldConfirm exige pulsación continua; no altera contratos de persistencia. La navegación global y el dashboard de constancia permanecen intactos. La ejecución directa incrustada, el autoarranque de proyectos y el destino GitHub corresponden a versiones posteriores. El diseño anti-formularios exige tarjetas visuales y confirmación sostenida para decisiones importantes; no se cambia diseño sin aprobación.
+
+## v0.33.2 — Application Viewer
+
+- Lienzo nativo integrado en Project Workspace, comandos `user-test` autorizados, inicio, parada, recuperación, recarga, encuadres PC/tablet/móvil y captura real.
+- No se cambia el dashboard general, menú (salvo número de versión), Pearl ni las aprobaciones. Las capturas se asocian a la build solo si el proceso fue iniciado desde su referencia comprobada y se vuelve a verificar el inventario. Los procesos recuperados sin procedencia no generan evidencia de build.
+- Vista aislada de Electron, solo origen local; se oculta fuera del área visible. Cerrar el visor conserva el proceso hasta detenerlo o vencer el límite de 120 s. No hay ejecución de builds históricas ni emulación móvil.
+- La evaluación humana conserva sus requisitos previos; ejecutar o capturar no equivale a aprobar. Siguiente: v0.33.3 Project Creation.

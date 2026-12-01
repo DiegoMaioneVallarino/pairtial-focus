@@ -1,6 +1,6 @@
 # Pairtial Glass: Lucid Build — Manual maestro de implementaciones
 
-## Estado actual: v0.33.1 — Project Workspace (no estable)
+## Estado actual: v0.33.2 — Application Viewer (no estable)
 Base de esta entrega: v0.32.3 (`rep.zip` y `assets.zip` con desktop). El usuario confirmó compilación de TypeScript/Vite y apertura nativa de v0.32.0 en Windows tras limpiar NODE_OPTIONS. Se excluyen dist, dependencias, repositorios y respaldos privados. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Roadmap vigente — Lucid Build
@@ -15,7 +15,7 @@ Base de esta entrega: v0.32.3 (`rep.zip` y `assets.zip` con desktop). El usuario
 | 1 · Glass Desktop | 0.32.3 | Managed Repositories | Entregada como código; verificación Windows pendiente |
 | 2 · Creative Environment | 0.33.0 | Identidad Lucid Build y navegación | Implementada; aceptación visual y Electron pendientes |
 | 2 · Creative Environment | 0.33.1 | Project Workspace | Implementada; validación visual pendiente |
-| 2 · Creative Environment | 0.33.2 | Application Viewer | Pendiente |
+| 2 · Creative Environment | 0.33.2 | Application Viewer | Implementada; validación Electron pendiente |
 | 2 · Creative Environment | 0.33.3 | Project Creation | Pendiente |
 | 3 · Build Playground | 0.34.0 | Incorporación ZIP desde Workspace | Pendiente |
 | 3 · Build Playground | 0.34.1 | Preparación automática y pruebas | Pendiente |
@@ -532,3 +532,10 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 - Paradigma anti-formularios: acciones principales grandes, iconos vectoriales, respuesta a la interacción; futuras decisiones GitHub mediante tarjetas visuales, no radio buttons.
 - Product Discovery se planificará aparte: intención, segmentación humana y traducción a especificaciones técnicas, sin decisiones de producto no autorizadas.
 - Siguiente v0.33.2 Application Viewer: integración directa de ejecución en lienzo. Autoarranque al crear en v0.33.3; GitHub en v0.34.3.
+
+## v0.33.2 — Application Viewer
+
+- Lienzo nativo integrado en Project Workspace, comandos `user-test` autorizados, inicio, parada, recuperación, recarga, encuadres PC/tablet/móvil y captura real.
+- No se cambia el dashboard general, menú (salvo número de versión), Pearl ni las aprobaciones. Las capturas se asocian a la build solo si el proceso fue iniciado desde su referencia comprobada y se vuelve a verificar el inventario. Los procesos recuperados sin procedencia no generan evidencia de build.
+- Vista aislada de Electron, solo origen local; se oculta fuera del área visible. Cerrar el visor conserva el proceso hasta detenerlo o vencer el límite de 120 s. No hay ejecución de builds históricas ni emulación móvil.
+- La evaluación humana conserva sus requisitos previos; ejecutar o capturar no equivale a aprobar. Siguiente: v0.33.3 Project Creation.
