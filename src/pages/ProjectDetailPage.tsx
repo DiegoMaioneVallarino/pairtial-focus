@@ -72,12 +72,14 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
   const [logoError,setLogoError]=useState("");
   const tab=readWorkspaceTab(searchParams.get("tab"));
   const [inspector,setInspector]=useState(false);
+  const [importOpen,setImportOpen]=useState(false),[importBusy,setImportBusy]=useState(false);
+  const creativeImport=tab==='playground'&&importOpen;
   const deliveryId=searchParams.get("delivery");
   const currentNavigation=useRef({tab,setSearchParams});
   currentNavigation.current={tab,setSearchParams};
   const mounted=useRef(false);
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
-  function setTab(next:WorkspaceTab, delivery?:string){setSearchParams(old=>{const p=new URLSearchParams(old);if(next==='playground')p.delete('tab');else p.set('tab',next);if(delivery&&(next==='versions'||next==='tests'||next==='playground'))p.set('delivery',delivery);else if(next!=='tests'&&next!=='versions'&&next!=='playground')p.delete('delivery');return p;});}
+  function setTab(next:WorkspaceTab, delivery?:string){if(importBusy)return;setImportOpen(false);setSearchParams(old=>{const p=new URLSearchParams(old);if(next==='playground')p.delete('tab');else p.set('tab',next);if(delivery&&(next==='versions'||next==='tests'||next==='playground'))p.set('delivery',delivery);else if(next!=='tests'&&next!=='versions'&&next!=='playground')p.delete('delivery');return p;});}
   function selectDelivery(id:string){const current=currentNavigation.current;if(!mounted.current||!['versions','tests'].includes(current.tab))return;current.setSearchParams(old=>{const p=new URLSearchParams(old);p.set('delivery',id);return p;});}
   const workspace=useDevelopmentStore(s=>s.projects[projectId??""]??emptyWorkspace);
   const updateWorkspace=useDevelopmentStore(s=>s.update);
@@ -172,7 +174,7 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
         ["playground","Aplicación",Monitor],["overview","Resumen",LayoutDashboard],["develop","Desarrollo",Plus],["versions","Versiones",Package],["docs","Contexto",BookOpen],["requirements","Requisitos",ClipboardList],["capabilities","Capacidades",Layers],["coverage","Cobertura",Grid3X3],["files","Archivos",FolderTree],["tests","Pruebas",FlaskConical],["tasks","Tareas",ListTodo],["git","Git y evidencias",GitBranch],["events","Eventos",Activity],["sense","Sense",Sparkles]
       ] as const).map(([key,label,Icon])=><button type="button" key={key} aria-current={tab===key?'page':undefined} onClick={()=>setTab(key)}><Icon size={18}/><span>{label}</span>{key==='docs'&&<small>{summary.documents}/3</small>}{key==='versions'&&<small>{workspace.deliveries.length}</small>}{key==='tests'&&summary.failed>0&&<small>{summary.failed}</small>}</button>)}</nav><div className="pf-ws-nav-foot"><span>{workspace.setup?.managed?'Repositorio gestionado':'Carpeta de trabajo'}</span><strong>{workspace.binding?.rootName??'Sin vincular'}</strong><small>{summary.baseline?'Referencia registrada':'Referencia pendiente'}</small></div></aside>
       <div className="pf-ws-content">
-      {tab==="playground"&&<CreativeWorkspace key={project.id} projectId={project.id} workspace={workspace} deliveryId={deliveryId} onOpen={setTab}/>}
+      {tab==="playground"&&!creativeImport&&<CreativeWorkspace key={project.id} projectId={project.id} workspace={workspace} deliveryId={deliveryId} onOpen={setTab} onImport={()=>setImportOpen(true)}/>}
       {workspace.setup&&!workspace.setup.managed&&tab==="docs"&&<section className="pf-context-setup" aria-label="Preparación del proyecto">
         <div><FileText size={19}/><strong>Contexto inicial · {contextCount(workspace)}/3</strong><small>{contextReady?"Revisado por el usuario":"Preparación pendiente"} · {workspace.setup.origin==='new'?"Desde cero":"Proyecto existente"} · {workspace.setup.technologies.join(', ')||"Tecnologías por definir"}</small></div>
         <div>{contextDocuments.map(d=><span className="pf-context-item" key={d.key}>{hasDocument(workspace[d.key])?<CheckCircle size={15}/>:<Circle size={15}/>} {d.name}</span>)}</div>
@@ -250,7 +252,7 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
       <div hidden={tab!=="capabilities"} className="pf-ws-pane"><CapabilityMap key={project.id} projectId={project.id} onRequirements={()=>setTab("requirements")}/></div>
       {tab==="coverage"&&<CoverageMatrix key={project.id} projectId={project.id} onRequirements={()=>setTab("requirements")} onTests={id=>setTab("tests",id)}/> }
       <div hidden={tab!=="files"} className="pf-ws-pane"><DevelopmentPanel projectId={project.id} view="files"/></div>
-      <div hidden={tab!=="versions"&&tab!=="tests"&&tab!=="develop"} className="pf-ws-pane"><DevelopmentPanel projectId={project.id} view={tab==='develop'?'develop':tab==='tests'?'tests':'versions'} deliveryId={deliveryId} onDeliverySelect={selectDelivery} onOpen={setTab}/></div>
+      <div hidden={!creativeImport&&tab!=="versions"&&tab!=="tests"&&tab!=="develop"} className="pf-ws-pane">{creativeImport&&<button type="button" className="pf-ws-link" disabled={importBusy} onClick={()=>setImportOpen(false)}><ArrowLeft size={17}/> Volver a la aplicación</button>}<DevelopmentPanel projectId={project.id} view={creativeImport||tab==='develop'?'develop':tab==='tests'?'tests':'versions'} creativeImport={creativeImport} onImportBusy={setImportBusy} deliveryId={deliveryId} onDeliverySelect={selectDelivery} onOpen={setTab}/></div>
       {tab==="sense"&&<SenseDevelopment key={project.id} projectId={project.id} onOpen={setTab}/>}
       {tab==="events"&&<DevelopmentEvents key={project.id} projectId={project.id} onDelivery={id=>setTab("versions",id)}/>}
       {tab==="git"&&<><GitIntegration key={workspace.binding?.handleId??"unbound"} projectId={project.id}/><ProjectEvidence projectId={project.id}/></>}

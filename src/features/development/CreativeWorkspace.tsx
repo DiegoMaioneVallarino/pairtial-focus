@@ -11,7 +11,7 @@ import {initialViewerTarget} from '../projects/creation-entry';
 import {ApplicationViewer} from './ApplicationViewer';
 import {UserTestStudio} from './UserTestStudio';
 const labels={received:'Recibida',applied:'Aplicada',verified:'Validación registrada',failed:'Pruebas fallidas',abandoned:'Descartada'};
-export function CreativeWorkspace({projectId,workspace,deliveryId,onOpen}:{projectId:string;workspace:Workspace;deliveryId:string|null;onOpen:(tab:WorkspaceTab,id?:string)=>void}){
+export function CreativeWorkspace({projectId,workspace,deliveryId,onOpen,onImport}:{projectId:string;workspace:Workspace;deliveryId:string|null;onOpen:(tab:WorkspaceTab,id?:string)=>void;onImport:()=>void}){
  const {selected,current,canTest,restored}=creativeSelection(workspace,deliveryId);
  const [viewer,setViewer]=useState(!selected),[evidenceRevision,setEvidenceRevision]=useState(0);
  const handle=workspace.binding?.handleId;let initial=false;if(handle&&!selected)try{initial=initialViewerTarget(workspace,handle);}catch{/* reference unavailable */}const canView=!!desktopBridge()&&!!handle?.startsWith('agent:')&&(current&&!!selected||initial);
@@ -27,11 +27,11 @@ export function CreativeWorkspace({projectId,workspace,deliveryId,onOpen}:{proje
  <div className="pf-creative-actions">
  {canView&&!viewer&&<button className="pf-ws-primary" onClick={()=>setViewer(true)}><Play size={23}/> Abrir visualizador</button>}
  {selected&&(canTest?<button className="pf-ws-primary" onClick={()=>{setViewer(false);setTesting(true);}}><Play size={23}/> Evaluar aplicación</button>:<button className="pf-ws-primary" onClick={()=>onOpen(current?'tests':'versions',selected.id)}>{current?<FlaskConical size={23}/>:<Package size={23}/>} {current?'Preparar prueba':'Explorar entrega'}</button>)}
- {!selected&&<button className="pf-ws-primary" onClick={()=>onOpen(workspace.binding?'develop':'files')}><Plus size={23}/> {workspace.binding?'Incorporar build':'Vincular proyecto'}</button>}
+ {!selected&&<button className="pf-ws-primary" onClick={()=>workspace.binding?onImport():onOpen('files')}><Plus size={23}/> {workspace.binding?'Incorporar build':'Vincular proyecto'}</button>}
  <button className="pf-creative-tool" onClick={()=>onOpen('git')}><GitBranch size={20}/> Git y evidencias</button>
  </div></section>
  <section className="pf-creative-history"><header><h3>Versiones</h3><button className="pf-ws-link" onClick={()=>onOpen('versions',selected?.id)}>Historial completo</button></header><div className="pf-creative-strip">
  {[...workspace.deliveries].reverse().map(d=><button type="button" key={d.id} className="pf-creative-build" aria-pressed={selected?.id===d.id} onClick={()=>{setTesting(false);setViewer(false);onOpen('playground',d.id);}}><span className="pf-creative-thumb">{captures[d.id]?<img src={captures[d.id]} alt="Captura guardada"/>:<Image size={28}/>}</span><strong>{deliveryLabel(workspace.deliveries,d)}</strong><small>{labels[deliveryState(d)]}</small></button>)}
- <button type="button" className="pf-creative-build pf-creative-add" onClick={()=>onOpen('develop')}><span className="pf-creative-thumb"><Plus size={32}/></span><strong>Nueva build</strong><small>Incorporar ZIP</small></button>
+ <button type="button" className="pf-creative-build pf-creative-add" onClick={onImport}><span className="pf-creative-thumb"><Plus size={32}/></span><strong>Nueva build</strong><small>Incorporar ZIP</small></button>
  </div></section></div>;
 }

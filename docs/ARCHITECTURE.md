@@ -1,6 +1,6 @@
 # Pairtial Glass: Lucid Build — Arquitectura
 
-Revisión: v0.33.3. Base v0.32.3. Inventario de la entrega de fuente; se excluyen dependencias, dist, repositorios y respaldos privados.
+Revisión: v0.34.0. Base v0.32.3. Inventario de la entrega de fuente; se excluyen dependencias, dist, repositorios y respaldos privados.
 
 ## Capas y responsabilidades
 - `src/app/App.tsx`: rutas y montaje de AppShell y SenseBubble.
@@ -719,3 +719,13 @@ La ruta de proyecto sin tab abre playground; overview explícito conserva el res
 
 ## v0.33.3 — Project Creation
 Selector de cuatro tarjetas visuales (GitHub informativo hasta 0.34.3), creación Vite, importación ZIP, registro de raíces locales previamente autorizadas sin copiar archivos. Confirmación HoldConfirm y navegación directa al Workspace. Referencia inicial sin entrega: visor local, lanzamiento único en memoria tras confirmación si existe user-test autorizado y la referencia coincide. Sin aprobación automática, sin evidencias de entrega inicial ficticias. No se instala software ni se ejecutan scripts importados sin autorización; la preparación automática se abordará en 0.34.1. El límite de 120 s se conserva. Dashboard, menú y Pearl global intactos salvo indicador de versión.
+
+
+## v0.34.0 — Build Playground
+
+- Nueva build abre el importador ZIP dentro del Workspace, sin cambiar la ruta a Desarrollo. Se reutiliza una única instancia del motor existente de entregas.
+- Selector visual aprobado: ilustración vectorial, arrastre o selector nativo, feedback de arrastre, resumen de cambios y diferencias desplegables.
+- Confirmación sostenida antes de escribir; verificación de referencia, protocolo, rutas, límites, respaldo, hashes y registro existentes. Se comprueban procesos activos del agente antes de registrar y aplicar desde Playground.
+- La aplicación escribe en la raíz local vinculada tras la autorización; no es una build aislada ni un sandbox. No equivale a aceptación humana ni realiza commit/push automático.
+- Suite autorizada existente, regreso al visor de la entrega aplicada; si no hay suite configurada el usuario puede regresar igualmente. No hay instalación automática ni lanzamiento nuevo automático en esta versión.
+- Dashboard, sidebar (salvo versión), Pearl y pantallas ajenas conservados. Siguiente: v0.34.1 preparación automática y pruebas.

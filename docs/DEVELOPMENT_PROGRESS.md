@@ -1,6 +1,6 @@
 # Pairtial Glass: Lucid Build — Manual maestro de implementaciones
 
-## Estado actual: v0.33.3 — Project Creation (no estable)
+## Estado actual: v0.34.0 — Build Playground (no estable)
 Base de esta entrega: v0.32.3 (`rep.zip` y `assets.zip` con desktop). El usuario confirmó compilación de TypeScript/Vite y apertura nativa de v0.32.0 en Windows tras limpiar NODE_OPTIONS. Se excluyen dist, dependencias, repositorios y respaldos privados. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Roadmap vigente — Lucid Build
@@ -17,7 +17,7 @@ Base de esta entrega: v0.32.3 (`rep.zip` y `assets.zip` con desktop). El usuario
 | 2 · Creative Environment | 0.33.1 | Project Workspace | Implementada; validación visual pendiente |
 | 2 · Creative Environment | 0.33.2 | Application Viewer | Implementada; validación Electron pendiente |
 | 2 · Creative Environment | 0.33.3 | Project Creation | Implementación parcial; ejecución condicionada a autorización; validación Electron pendiente |
-| 3 · Build Playground | 0.34.0 | Incorporación ZIP desde Workspace | Pendiente |
+| 3 · Build Playground | 0.34.0 | Incorporación ZIP desde Workspace | Implementada; validación Electron pendiente |
 | 3 · Build Playground | 0.34.1 | Preparación automática y pruebas | Pendiente |
 | 3 · Build Playground | 0.34.2 | Evaluación humana | Pendiente |
 | 3 · Build Playground | 0.34.3 | GitHub Integration | Pendiente |
@@ -542,3 +542,13 @@ v0.22.2 — Workspace Binding: vincular carpeta original autorizada, crear proye
 
 ## v0.33.3 — Project Creation
 Selector de cuatro tarjetas visuales (GitHub informativo hasta 0.34.3), creación Vite, importación ZIP, registro de raíces locales previamente autorizadas sin copiar archivos. Confirmación HoldConfirm y navegación directa al Workspace. Referencia inicial sin entrega: visor local, lanzamiento único en memoria tras confirmación si existe user-test autorizado y la referencia coincide. Sin aprobación automática, sin evidencias de entrega inicial ficticias. No se instala software ni se ejecutan scripts importados sin autorización; la preparación automática se abordará en 0.34.1. El límite de 120 s se conserva. Dashboard, menú y Pearl global intactos salvo indicador de versión.
+
+
+## v0.34.0 — Build Playground
+
+- Nueva build abre el importador ZIP dentro del Workspace, sin cambiar la ruta a Desarrollo. Se reutiliza una única instancia del motor existente de entregas.
+- Selector visual aprobado: ilustración vectorial, arrastre o selector nativo, feedback de arrastre, resumen de cambios y diferencias desplegables.
+- Confirmación sostenida antes de escribir; verificación de referencia, protocolo, rutas, límites, respaldo, hashes y registro existentes. Se comprueban procesos activos del agente antes de registrar y aplicar desde Playground.
+- La aplicación escribe en la raíz local vinculada tras la autorización; no es una build aislada ni un sandbox. No equivale a aceptación humana ni realiza commit/push automático.
+- Suite autorizada existente, regreso al visor de la entrega aplicada; si no hay suite configurada el usuario puede regresar igualmente. No hay instalación automática ni lanzamiento nuevo automático en esta versión.
+- Dashboard, sidebar (salvo versión), Pearl y pantallas ajenas conservados. Siguiente: v0.34.1 preparación automática y pruebas.

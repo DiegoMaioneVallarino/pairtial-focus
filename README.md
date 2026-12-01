@@ -55,3 +55,13 @@ Detén el proceso antes de pasar a la evaluación o incorporar otra versión. Ce
 
 ## v0.33.3 — Project Creation
 Elige el origen visual, confirma manteniendo pulsado y abre el Workspace. El visor inicial arranca únicamente con un comando user-test previamente autorizado; si falta, muestra el bloqueo. GitHub remoto y preparación automática siguen pendientes.
+
+
+## v0.34.0 — Build Playground
+
+- Nueva build abre el importador ZIP dentro del Workspace, sin cambiar la ruta a Desarrollo. Se reutiliza una única instancia del motor existente de entregas.
+- Selector visual aprobado: ilustración vectorial, arrastre o selector nativo, feedback de arrastre, resumen de cambios y diferencias desplegables.
+- Confirmación sostenida antes de escribir; verificación de referencia, protocolo, rutas, límites, respaldo, hashes y registro existentes. Se comprueban procesos activos del agente antes de registrar y aplicar desde Playground.
+- La aplicación escribe en la raíz local vinculada tras la autorización; no es una build aislada ni un sandbox. No equivale a aceptación humana ni realiza commit/push automático.
+- Suite autorizada existente, regreso al visor de la entrega aplicada; si no hay suite configurada el usuario puede regresar igualmente. No hay instalación automática ni lanzamiento nuevo automático en esta versión.
+- Dashboard, sidebar (salvo versión), Pearl y pantallas ajenas conservados. Siguiente: v0.34.1 preparación automática y pruebas.
