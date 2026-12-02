@@ -1,6 +1,6 @@
 # Pairtial Glass: Lucid Build — Especificación técnica
 
-Revisión vigente: v0.39.1.3 — Activity & Statistics (entrega parcial).
+Revisión vigente: v0.39.1.4 — Build Chain Import (entrega parcial).
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
@@ -518,3 +518,13 @@ Validation: 73/73 automated suites passed, including a real TCP fixture for star
 - OP22–OP23: tarjetas superiores, gráficas, mosaico y actividad reciente comparten las reglas de cálculo. Reactividad desde stores; actualización del calendario cada 30 s y al recuperar foco. Commits locales confirmados desde Glass se registran con fecha y asunto observados en HEAD si están disponibles. Los commits externos siguen requiriendo importar historial; no se afirma cobertura completa del repositorio ni publicación remota.
 - OP24: sin nuevo almacenamiento persistente; selector y fuentes existentes conservados. 77/77 suites en la ejecución general; tras el refinamiento de registro Git se repitieron operaciones estadísticas, Pearl smoke (31 pruebas), Build Git y contexto, y se verificó sintaxis de 10 módulos. Compilación bloqueada por TS2688 (vite/client y node ausentes); no se verificó visualmente Electron/Windows ni el flujo de UI real del inspector. Véase TEST_RESULTS_v0.39.1.3.txt.
 - Numeración visible v0.39.1.3; SemVer npm/Electron `0.39.2-operations.3`. Siguiente: v0.39.2 Desktop Distribution. No se declara Core Stable.
+
+
+## v0.39.1.4 — Build Chain Import
+- Importador existente: selección múltiple o arrastre de hasta 100 ZIP, orden numérico sugerido por nombre, etiquetas editables, reordenación y retirada antes de empezar. Detecta duplicados por versión y huecos internos cuando comparten prefijo numérico. No presume continuidad real.
+- Cada ZIP ordinario se valida y captura secuencialmente con el motor ZIP existente; se conservan exclusiones, límites y hashes. El usuario configura entrega completa/parcial y niveles de envoltura. No elimina archivos ni aplica código. Los ZIP de protocolo requieren importación individual por ahora.
+- Cada captura exitosa queda como snapshot de tipo delivery con metadatos chain (ID de cadena, posición, nombre, alcance, envoltura, política), no como entrega aplicada ni aprobada. Reutiliza IndexedDB y respaldo de perfil. Historial accesible en Build Chain y Copias recuperables. No guarda el ZIP original ni reconstruye un árbol de trabajo acumulado.
+- Ante error: consultar (reintentar/sustituir ZIP o saltar) o saltar automáticamente y mostrar motivo. Pausa al finalizar el ZIP en curso. La cola y sus errores viven en la sesión abierta; no se persisten todavía. La opción de tests por build se registra por snapshot para el futuro runner; no ejecuta tests del proyecto.
+- Numeración visible 0.39.1.4; SemVer npm/Electron 0.39.2-operations.4. No se modifica el dashboard.
+- Validación: 8 pruebas de Build Chain (incluye 48 ZIP de ensayo y persistencia simulada mediante adaptador), 8 ZIP Hardening, 11 Snapshot Storage, navegación. No se ejecutó la suite completa ni se verificó IndexedDB en Electron; compilación bloqueada por tipos vite/client y node ausentes.
+- Siguiente: v0.39.1.5 Sequential Build Runner: cola persistente, revalidación de base, Safe Apply, tests opcionales, decisiones frente a errores y recuperación. No saltar una escritura de resultado incierto sin recuperar o verificar el disco; una omisión de delta puede invalidar siguientes versiones.

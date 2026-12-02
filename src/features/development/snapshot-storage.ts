@@ -7,6 +7,7 @@ import {makeBinaryZip} from './context-export';
 
 export interface SnapshotManifest {
  schema:1; id:string; projectId:string; kind:'workspace'|'delivery'; label:string; createdAt:string;
+ chain?:import('./build-chain').ChainArchive;
  saveSlot?:boolean; intention?:string; sourceDeliveryId?:string; coverEvidenceId?:string;
  rootName?:string; rootHandleId?:string; deliveryId?:string; version?:string; exclusions:string[]; files:FileRecord[];
 }
@@ -28,6 +29,7 @@ export function createSnapshot(projectId:string,kind:SnapshotManifest['kind'],la
 }
 export function validateManifest(m:SnapshotManifest){
  if(m.schema!==1||!m.projectId||!m.id||!['workspace','delivery'].includes(m.kind))throw new Error('Manifiesto inválido.');
+ if(m.chain){const c=m.chain;if(m.kind!=='delivery'||m.deliveryId||!m.version||c.schema!==1||typeof c.chainId!=='string'||!c.chainId||!Number.isInteger(c.position)||c.position<1||c.position>100||typeof c.archive!=='string'||!c.archive||typeof c.full!=='boolean'||!Number.isInteger(c.strip)||c.strip<0||c.strip>16||typeof c.policy?.testEach!=='boolean'||!['ask','skip'].includes(c.policy?.onError))throw Error('Metadatos de cadena inválidos.');}
  validateInventory(m.files);validateDeliveryPaths(m.files);
  for(const f of m.files){deliveryPath(f.path);if(excludedPath(f.path,m.exclusions)||!Number.isSafeInteger(f.size)||f.size<0||!/^([a-f0-9]{64})$/.test(f.sha256))throw new Error(`Entrada de snapshot inválida: ${f.path}`);}
 }

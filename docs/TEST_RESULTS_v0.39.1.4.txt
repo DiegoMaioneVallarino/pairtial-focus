@@ -1,0 +1,42 @@
+PASS 48 progressive deliveries are sorted numerically, not lexically
+PASS unknown version must be supplied; known and duplicate labels are blocked
+PASS gap detection and manual order
+PASS archive 48 real ZIPs, one at a time; preserve policy and verified bytes
+PASS corrupt ZIP pauses; replacing it allows continuation without replay
+PASS skip policy records error and continues without marking failed item archived
+PASS pause at safe boundary
+PASS wrapper removal and protected files; reject protocol packages
+8 Build Chain tests passed; TSX syntax checked
+PASS bounded archive reads and progress
+PASS actual deflate and data descriptors
+PASS cancel before and during analysis
+PASS excluded entries still require valid local metadata
+PASS preflight rejects central/local disagreement, encryption and reserved names
+PASS preflight rejects case and structural collisions, including excluded entries
+PASS mapped collisions rejected before payload capture
+PASS complete delivery reports omitted files but apply preserves them
+8 ZIP hardening tests passed; TSX syntax checked
+PASS capture workspace bytes, deduplicate and exclude protected files
+PASS empty workspace is a valid snapshot
+PASS capture delivery stores mapped binary bytes and not absent baseline
+PASS capture ZIP honors original and target policy, mapping and CRC
+PASS changed delivery after analysis rejects capture
+PASS manifest is independent of mutable input and retains scope
+PASS manifest rejects path traversal, protected names, collision and invalid hash
+PASS verify blob rejects missing, different bytes and invalid size
+PASS inventory comparison is order-independent and detects path/size/hash changes
+PASS logical size counts references while unique bytes are counted once
+PASS failed capture does not provide a partial manifest
+11 snapshot tests passed
+PASS Lucid navigation routes, workspace destinations and version parity (static/domain)
+PASS Discovery independent route and main navigation
+
+> pairtial-glass@0.39.2-operations.4 build
+> tsc -b && vite build
+
+error TS2688: Cannot find type definition file for 'vite/client'.
+  The file is in the program because:
+    Entry point of type library 'vite/client' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
