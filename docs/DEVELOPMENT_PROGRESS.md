@@ -27,7 +27,7 @@ Base de esta entrega: v0.32.3 (`rep.zip` y `assets.zip` con desktop). El usuario
 | 4 · Build Gallery | 0.35.3 | Comparación funcional e historial | Entregada |
 | 5 · Experiment Lab | 0.36.0 | Save Slots | Entregada |
 | 5 · Experiment Lab | 0.36.1 | Variants | Implementada; validación Electron pendiente |
-| 5 · Experiment Lab | 0.36.2 | Visual Compare | Pendiente |
+| 5 · Experiment Lab | 0.36.2 | Parallel Experiments | Implementada parcialmente; validación Electron pendiente |
 | 5 · Experiment Lab | 0.36.3 | Promote Variant | Pendiente |
 | 6 · Visual Feedback | 0.37.0 | Capturas y anotaciones | Pendiente |
 | 6 · Visual Feedback | 0.37.1 | Selección y dibujo | Pendiente |
@@ -599,3 +599,10 @@ Validación: 63/63 suites, incluida prueba de ámbito, identidad, exportación v
 Experiment Lab agrupa proyectos registrados por experimentOrigin (projectId, slotId, createdAt). Reutiliza Time Travel, verificación de snapshots y Managed Repositories para crear copias independientes. Cada alternativa conserva sus propios registros y evidencias; las portadas históricas se identifican como tales. No se fusionan archivos, no se inicia ejecución paralela ni se cambia el proyecto original. Las copias requieren Git y Managed Repositories; mantienen el límite de importación de 32 MiB. Siguiente: v0.36.2 Parallel Experiments, previa aprobación.
 
 Validación v0.36.1: 64/64 suites aprobadas; compilación bloqueada por tipos vite/client y node ausentes; Electron no verificado.
+
+## v0.36.2 — Parallel Experiments
+Desde Experiment Lab se seleccionan dos variantes del mismo Save Slot y se abren sus Application Viewer independientes. Se reutilizan los controles de inicio, detención, recarga y captura; permite ampliar una vista y solicitar ambas capturas (operaciones independientes, no atómicas). La evaluación se realiza en el Workspace de cada variante, después de detener las ejecuciones. No hay sincronización de gestos ni métricas de CPU/RAM.
+
+El agente permite hasta dos procesos únicamente con solicitud paralela explícita y comandos user-test de Vite autorizados, con host 127.0.0.1, puerto fijo diferente y --strictPort. Comprueba que el puerto esté libre antes de iniciar y reserva raíz y puerto hasta la finalización. No asigna puertos automáticamente ni garantiza que otro proceso externo no tome el puerto después de la comprobación. La vista paralela solo admite la URL anunciada correspondiente al puerto autorizado. Los comandos ordinarios siguen siendo exclusivos; Git, escritura y recuperación permanecen bloqueados durante las ejecuciones. Cada vista Electron conserva su sesión aislada y se limita a su origen. Salir no detiene los procesos; el límite de 120 s permanece. El ejemplo agent/parallel-experiments.example.json muestra dos configuraciones; usar rutas reales y el archivo externo de comandos autorizado, sin sobreescribir autorizaciones existentes. Se necesitan dependencias instaladas y comandos previamente configurados.
+
+Validación: 65/65 suites Node aprobadas, incluida prueba con dos procesos TCP de prueba (no Vite real), puertos repetidos/ocupados, ámbito de raíz y cancelación independiente. Sintaxis TSX comprobada. Compilación bloqueada por tipos vite/client y node ausentes; Electron simultáneo no verificado. Siguiente: v0.36.3 Experiment Selection, previa aprobación.

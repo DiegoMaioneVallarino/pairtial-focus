@@ -1,3 +1,4 @@
+import net from 'node:net';
 import {spawn} from 'node:child_process';
 import {realpath,lstat,readFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -21,23 +22,27 @@ export async function authorizeCommands(input,roots,nodeExecutable=process.execP
   const key=root.id+':'+row.id;if(result.has(key))throw Error('ID de comando duplicado.');const item={id:row.id,label:row.label,rootId:root.id,executable:exe,args:[...row.args],timeoutMs:row.timeoutMs,...(row.reporter?{reporter:row.reporter}:{})};item.revision=createHash('sha256').update(JSON.stringify(item)).digest('hex');result.set(key,item);
  }return result;
 }
+// Parallel execution is opt-in and restricted to explicitly authorized Vite ports.
+export function parallelPort(cmd){const a=cmd.args??[],i=a.indexOf('--port'),h=a.indexOf('--host');if(cmd.id!=='user-test'||cmd.reporter||!a[0]?.replaceAll('\\','/').endsWith('vite/bin/vite.js')||a.length!==6||i<1||h<1||a[h+1]!=='127.0.0.1'||a.filter(x=>x==='--strictPort').length!==1||a.filter(x=>x==='--port'||x.startsWith('--port=')).length!==1||a.filter(x=>x==='--host'||x.startsWith('--host=')).length!==1||!/^\d+$/.test(a[i+1]??''))return null;const port=Number(a[i+1]);return Number.isInteger(port)&&port>=1024&&port<=65535?port:null;}
+async function freePort(port){const server=net.createServer();await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',()=>server.close(resolve));});}
 export function createCommandRunner(commands,backup){
- const jobs=new Map();let active=null;
+ const jobs=new Map(),active=new Map();
  const publicJob=(j,includeReport=true)=>{const {child,timer,killTimer,testReport,...value}=j;return {...value,...(testReport&&includeReport?{testReport:testReport.snapshot()}:{})};};
  function list(root){return {commands:[...commands.values()].filter(c=>c.rootId===root.id),jobs:[...jobs.values()].filter(j=>j.rootId===root.id).reverse().map(j=>publicJob(j,false))};}
  function get(root,id,reject){const j=jobs.get(id);if(!j||j.rootId!==root.id)reject(404,'Ejecución no encontrada.');return j;}
  function stop(j,reason){if(j.state!=='running'||j.stopReason)return;j.stopReason=reason;try{if(process.platform!=='win32'&&j.child?.pid)process.kill(-j.child.pid,'SIGKILL');else j.child?.kill('SIGKILL');}catch{try{j.child?.kill('SIGKILL');}catch{}}j.killTimer=setTimeout(()=>{if(j.child&&(j.child.exitCode!==null||j.child.signalCode!==null)){j.child.stdout.destroy();j.child.stderr.destroy();}},1000);}
  async function start(root,body,resolveEntry,reject){
   const cmd=commands.get(root.id+':'+body?.commandId);if(!cmd||cmd.revision!==body.revision||body.confirm!==true)reject(400,'Comando no autorizado o confirmación desactualizada.');
-  if(active)reject(409,'Ya existe una ejecución activa.');active='starting';
+  const port=body.parallel===true?parallelPort(cmd):null;if(body.parallel===true&&!port)reject(400,'La comparación requiere Vite autorizado con host local, puerto fijo y --strictPort.');if(active.size&&( !port||active.size>=2||[...active.values()].some(x=>!x.port||x.port===port||x.rootId===root.id)))reject(409,'Ya existe una ejecución activa o el puerto está reservado.');const reservation=randomUUID();active.set(reservation,{rootId:root.id,port});
   try{await resolveEntry(root,'',true);if(backup){await backupRoot(backup);try{await lstat(path.join(backup.root,root.id+'.lock'));reject(409,'Existe una transacción pendiente de recuperación.');}catch(e){if(e.code!=='ENOENT')throw e;}}
-   const j={id:randomUUID(),rootId:root.id,commandId:cmd.id,revision:cmd.revision,label:cmd.label,executable:cmd.executable,args:cmd.args,state:'running',startedAt:new Date().toISOString(),finishedAt:null,durationMs:null,exitCode:null,signal:null,stopReason:null,output:'',truncated:false};
-   const startTime=Date.now();const reporter=cmd.reporter==='node-test'?createTestReport(root.root):null;if(reporter)j.testReport=reporter;const args=reporter?['--test',`--test-reporter=${fileURLToPath(new URL('./node-test-reporter.mjs',import.meta.url))}`,...cmd.args.slice(1)]:cmd.args;const child=spawn(cmd.executable,args,{cwd:root.root,shell:false,windowsHide:true,detached:process.platform!=='win32',stdio:['ignore','pipe','pipe']});j.child=child;active=j.id;jobs.set(j.id,j);while(jobs.size>MAX_JOBS)jobs.delete(jobs.keys().next().value);
+   if(port)try{await freePort(port);}catch{reject(409,'El puerto autorizado está ocupado.');}
+   const j={id:randomUUID(),...(port?{parallelPort:port}:{}),rootId:root.id,commandId:cmd.id,revision:cmd.revision,label:cmd.label,executable:cmd.executable,args:cmd.args,state:'running',startedAt:new Date().toISOString(),finishedAt:null,durationMs:null,exitCode:null,signal:null,stopReason:null,output:'',truncated:false};
+   const startTime=Date.now();const reporter=cmd.reporter==='node-test'?createTestReport(root.root):null;if(reporter)j.testReport=reporter;const args=reporter?['--test',`--test-reporter=${fileURLToPath(new URL('./node-test-reporter.mjs',import.meta.url))}`,...cmd.args.slice(1)]:cmd.args;const child=spawn(cmd.executable,args,{cwd:root.root,shell:false,windowsHide:true,detached:process.platform!=='win32',stdio:['ignore','pipe','pipe']});j.child=child;jobs.set(j.id,j);while(jobs.size>MAX_JOBS){const expired=[...jobs.values()].find(x=>x.state!=='running');if(!expired)break;jobs.delete(expired.id); }
    let remaining=MAX_LOG;const append=(channel,b)=>{if(!remaining){j.truncated=true;return;}const prefix=Buffer.from(`[${channel}] `);const chunk=Buffer.concat([prefix,b]);const kept=chunk.subarray(0,remaining);remaining-=kept.length;j.output+=kept.toString('utf8').replace(/\x1b\[[0-?]*[ -/]*[@-~]/g,'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g,'');if(Buffer.byteLength(j.output)>MAX_LOG){j.output=Buffer.from(j.output).subarray(0,MAX_LOG-4).toString('utf8');remaining=0;j.truncated=true;}if(kept.length<chunk.length)j.truncated=true;};child.stdout.on('data',b=>reporter?reporter.write(b):append('out',b));child.stderr.on('data',b=>append('err',b));
    child.once('error',e=>{append('agent',Buffer.from(e.message));j.stopReason??='spawn-error';});
-   child.once('close',(code,signal)=>{reporter?.end();clearTimeout(j.timer);clearTimeout(j.killTimer);j.exitCode=code;j.signal=signal;j.finishedAt=new Date().toISOString();j.durationMs=Date.now()-startTime;j.state=j.stopReason==='cancelled'?'cancelled':j.stopReason==='timeout'?'timeout':j.stopReason==='spawn-error'?'error':code===0?'passed':'failed';if(active===j.id)active=null;delete j.child;delete j.timer;delete j.killTimer;});
+   child.once('close',(code,signal)=>{reporter?.end();clearTimeout(j.timer);clearTimeout(j.killTimer);j.exitCode=code;j.signal=signal;j.finishedAt=new Date().toISOString();j.durationMs=Date.now()-startTime;j.state=j.stopReason==='cancelled'?'cancelled':j.stopReason==='timeout'?'timeout':j.stopReason==='spawn-error'?'error':code===0?'passed':'failed';active.delete(reservation);delete j.child;delete j.timer;delete j.killTimer;});
    j.timer=setTimeout(()=>stop(j,'timeout'),cmd.timeoutMs);return publicJob(j);
-  }catch(e){active=null;throw e;}
+  }catch(e){active.delete(reservation);throw e;}
  }
- return {busy:()=>!!active,list,inspect:(root,id,reject)=>publicJob(get(root,id,reject)),start,cancel:(root,id,reject)=>{const j=get(root,id,reject);stop(j,'cancelled');return publicJob(j);},shutdown:()=>{for(const j of jobs.values())stop(j,'cancelled');}};
+ return {busy:()=>active.size>0,list,inspect:(root,id,reject)=>publicJob(get(root,id,reject)),start,cancel:(root,id,reject)=>{const j=get(root,id,reject);stop(j,'cancelled');return publicJob(j);},shutdown:()=>{for(const j of jobs.values())stop(j,'cancelled');}};
 }

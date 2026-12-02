@@ -1,0 +1,594 @@
+
+> pairtial-glass@0.36.2 test
+> node tests/run-suites.mjs
+
+PASS creates persistent tracking without fabricated activity or input mutation
+PASS request shares inventory but no source, documents, or root handle
+PASS requires bound reviewed reference, no pending delivery
+PASS stale root or changed inventory blocks re-export
+PASS only one active session, unique id, UTF8 limit
+PASS real event batch supports parallel engineering and quality and ordered supervisor
+PASS replay is idempotent and changed events rejected
+PASS rejects other project/run and unrecognized fields
+PASS rejects skipped sequence, dependencies, terminal without start, bad state type
+PASS failed batch is terminal and invalid tail does not partially commit
+PASS local cancellation preserves history and rejects later events
+PASS structured delivery context ID correlates without authenticating sender
+12 agent development checks passed
+PASS minimal package does not include docs, code, tests or Git by default
+PASS scope deduplicates descendants and explicitly selected requirements
+PASS stale linked hashes are identified without auto-selecting source
+PASS explicit documents only, no generated full history
+PASS linked tests preserve revision and omit evidence text and unrelated runs
+PASS linked regression report filters unrelated tests
+PASS Git opt-in only
+PASS UTF-8 BOM and CRLF preserved, manifest hashes match
+PASS reject stale, binary, and incorrectly decoded bytes
+PASS requires reviewed bound reference for source
+PASS protected, traversal, missing and oversized paths rejected before reading
+PASS rejects unknown IDs and invalid goal, preserves input
+PASS limits total size and file count without silent truncation
+13 AI context tests passed
+Application Viewer: root/job isolation, local URLs and fully visible viewport passed
+PASS first review preserves original bytes and has no invented historical deltas
+PASS added, absent, changed and unchanged exact paths and sizes
+PASS updates only reviewed block, keeps text before and after exactly
+PASS manual references ignore code fences, comments, URLs, globs and relative parent paths
+PASS no reference is not an empty reference; recorded empty is distinct
+PASS new scope does not claim additions or removals
+PASS stale proposals reject document, hash, scan, restoration and review changes
+PASS malformed or duplicated block cannot overwrite manual content
+PASS CRLF import and reserved marker characters in paths round-trip
+PASS invalid inventory and excessive document fail closed without losing report
+PASS revision history preserves manual text and prior inventory; generated export remains separate
+PASS context export includes registered report, never modifies original document or baseline
+12 architecture synchronizer tests passed
+PASS only explicit unique reporter automatically selected
+PASS latest applied, no pending or restore, reviewed reference
+PASS detect test paths as hints, not executed test count
+PASS complete pass only with matching inventory and actual cases
+PASS skipped, empty or cancelled cannot certify suite
+PASS record aggregate, duplicate prevention and incomplete retry invalidates pass
+6 automatic test domain tests passed
+PASS authorized structured reporter and revision
+PASS real passing suite with two individual cases and file paths
+PASS real failing and skipped cases, suite container excluded
+PASS file-only scripts are one actual runner test
+PASS invalid or missing summary cannot be marked complete
+PASS stream chunks preserve UTF-8 and duplicate names
+6 structured runner tests passed
+PASS approved suite closes automatically with immutable metadata
+PASS duplicate closure idempotent
+PASS corrections or active session cannot close
+PASS historical test suite and restored workspace cannot close
+PASS capture differs from approved inventory
+PASS interruption after save reuses verified snapshot
+PASS rejects wrong snapshot scope and damaged manifest
+PASS workspace change during asynchronous capture blocks receipt
+PASS missing or unreadable evidence blocks closure
+PASS optional commit only from matching suite
+PASS events and generated context preserve manual text
+PASS historical export verifies exact inventory fingerprint
+PASS active agent process blocks closure
+13 automatic versioning checks passed
+PASS comparison pair identity, RGBA differences, size guards, recorded decisions and TSX syntax
+PASS gallery capture isolation, deterministic covers, human decisions and syntax
+PASS build Git approval, scope, staged changes, fingerprints and syntax
+PASS Build Playground: static wiring, single importer, guard, sustained confirmation, return, TSX syntax (not UI execution)
+PASS preparation: dependency detection, authorized commands, fail-closed exit, one-shot workspace ticket, TSX syntax
+PASS timeline order, explicit ancestry, branch receipts, selection bounds and TSX syntax
+PASS stable identities and immutable revisions
+PASS rejects invalid fields and cross-project links
+PASS hierarchy cannot contain self or descendant cycles
+PASS prerequisite graph separately rejects cycles
+PASS hierarchy and dependencies have distinct semantics
+PASS archive blocks active children and dependents, reactivation validates relations
+PASS subtree summary deduplicates requirement links and excludes dependencies
+PASS empty and archived links are not verified or complete
+PASS collapse hides descendants and dependency edges without changing summaries
+PASS layout separates siblings and bounds nodes
+PASS storage budget rejects new changes without removing revisions
+PASS context export contains explicit nonverified map and preserves documents
+12 capability map tests passed
+PASS explicit regression and recovery with exact chain, no mutation
+PASS no inferred parent and no restored ancestry
+PASS changed definition and pending results excluded
+PASS tests before application and late base are ambiguous
+PASS intervening unrelated application prevents temporal attribution
+PASS recorded restore invalidates comparison and later attempt
+PASS equal application times and unknown boundaries are ambiguous
+PASS hypothesis requires exact delivery, case revision, path and hash
+PASS resolved local choice removes hypothesis, manual uses actual recorded hashes
+PASS ambiguous observations never generate file hypotheses or chain
+PASS evidence references exact run and project, no attachment bytes
+PASS persistent failures preserve exact chain to recovery
+PASS partial sources and current reference do not prove current functionality
+PASS command interval crossing another application is ambiguous
+14 causal development tests passed
+PASS target only current installed delivery and command case
+PASS pending delivery blocks target
+PASS exit result and inventory drift
+PASS output opt-in and bounded UTF8 excerpt
+PASS record provenance, validation invalidation and duplicate job rejection
+5 command result tests passed
+PASS config must be external and commands require authorized roots
+PASS authentication and exact root catalog
+PASS explicit confirmation and revision required
+PASS fixed argv, stdout stderr, successful exit
+PASS nonzero exit is failure
+PASS command starts in authorized root
+PASS active command blocks another command and apply, cancel scoped by root
+PASS timeout terminates child
+PASS bounded output
+PASS persistent apply lock blocks command
+10 command runner HTTP tests passed
+PASS classify three states and unrelated local edits
+PASS reject unresolved and stale decisions
+PASS preserve local conflict and unrelated changes
+PASS accept incoming with actual local hash as precondition
+PASS manual merge bytes and result hash
+PASS local deletion preserved or explicitly recreated
+PASS identical incoming and unchanged incoming with local edits
+PASS reject colliding paths and protected references
+PASS reject invalid manifest and changed baseline
+PASS binary and oversized manual text refused
+PASS no write resolution rejected
+11 conflict resolver tests passed
+PASS explicit current reference, applied link and passed latest run support requirement
+PASS declaration alone and missing file cannot be supported
+PASS latest attempt supersedes older correct or failed results
+PASS pending and legacy checks do not count as passing attempts
+PASS agent results need matching inventory and successful exit
+PASS historical delivery, restored reference, review or later scan cannot support current coverage
+PASS unapplied or abandoned target does not contribute tests
+PASS no transfer of results across deliveries or case revisions
+PASS attachment metadata is scoped to exact current attempt, case and project
+PASS archived excluded, subtrees deduplicate, dependencies not included, unmapped reported
+PASS changed imported source blocks support without rewriting original
+PASS export explicitly marks unknown attachments and preserves documents, no store mutation
+12 coverage matrix tests passed
+PASS creation entry: authorized roots, initial reference and one-shot launch
+PASS creative workspace: real selection, historical safety, restored reference, eligibility
+PASS multiple loose files preserve names and prefix
+PASS folder picker strips exactly one wrapper root
+PASS directory drop reads all batches, nested folders and single wrapper
+PASS multi-root drop keeps roots, file-only drop detects ZIP
+PASS unsupported archive and mixed archive selection explicit
+PASS excluded files reported and never read
+PASS preview distinguishes unchanged, modified, added, and missing only in full mode
+PASS unsafe Windows paths, duplicate and structural collisions rejected
+PASS ZIP reports excluded entries and CRC detects corruption
+PASS malformed ZIP, empty delivery and file size limit fail closed
+10 delivery importer tests passed
+PASS valid ZIP strips envelope and retains exact source bytes
+PASS extracted folder also supported; legacy ZIP unchanged
+PASS reject invalid JSON and version rather than legacy fallback
+PASS reject wrong project and duplicate external ID
+PASS base mismatch and existing claimed new are blocked
+PASS reject extra and missing payload entries
+PASS reject changed bytes or declared sizes
+PASS reject protected, excluded and unsafe target paths
+PASS reject duplicate, case collision and file-directory collision
+PASS reject nested or case-changed reserved manifest
+PASS reject arbitrary fields and invalid claims
+PASS reject excessive metadata, file count and bytes
+PASS revalidation detects stale baseline and altered captured inventory
+PASS AI context supplies correlation ID and return contract
+14 Delivery Protocol tests passed
+PASS runtime discovery uses real external Node, not Electron
+PASS IPC route allowlist rejects arbitrary URLs, traversal, query injection and unsupported operations
+PASS config only accepts documented keys and absolute paths
+PASS native engine has no listener and never shares credentials
+PASS real managed import with Git and root identity
+PASS binary adapter preserves file metadata and bytes
+PASS safe apply retains backup journal and rejects unknown roots
+PASS same frontend adapter connects automatically without token and reads real repository
+PASS engine close and restart retain root identities and content
+PASS authorized test commands use external node and actual results
+PASS missing tools degrade honestly without losing existing roots
+PASS static origin supports direct SPA routes and only serves dist assets
+12 desktop foundation tests passed
+PASS profile codec preserves exact binary bytes, MIME and hash
+PASS corrupt binary and invalid metadata are rejected
+PASS known keys and databases round trip; unknown keys are not accepted
+PASS duplicate or inconsistent inline records rejected
+PASS snapshot composite key and evidence key preserve their schema
+PASS unknown format and incompatible schema rejected before writing
+6 desktop profile codec tests passed
+PASS empty data never fabricates a rate
+PASS UTC boundaries and unknown dates
+PASS median uses receipt before window and rejects negative times
+PASS even median
+PASS corrections use explicit attempts only
+PASS attempt counts exclude command events and pending from rate
+PASS regression comparison uses explicit earlier parent
+PASS no inferred ancestry and changed definition not comparable
+PASS sessions isolated and unavailable distinguished from zero
+PASS buckets and category totals reconcile
+PASS invalid intervals and date rejected
+11 development analytics tests passed
+PASS empty and unavailable sources distinct
+PASS context append and dedup
+PASS context correlation unauthenticated and scoped
+PASS explicit ancestry only
+PASS missing relationships counted
+PASS test attempts retained; command separated
+PASS snapshot project, kind and version
+PASS restore fallback and dedup
+PASS evidence exact attempts and project
+PASS unknown dates, deterministic IDs
+PASS revisions and Git author dates not work time
+PASS linked sessions only and dedup
+12 development event tests passed
+PASS factual message
+PASS manifest suggestion
+PASS inventory fingerprint order independent, content sensitive
+PASS eligible latest pass
+PASS incomplete, legacy, or restored results block commit
+PASS receipt and manual resolution block duplicate or uncertain commit
+PASS stage exact files only
+PASS unrelated hidden and partial changes rejected
+PASS commit only prepared exact files
+9 diagnosis tests passed
+PASS fixed probes report actual Node version and missing tools without executing project
+PASS empty and static roots are distinguished
+PASS manifest and libraries inspected without running scripts
+PASS physical direct dependencies found, never labeled functionally validated
+PASS missing tools take precedence over package presence
+PASS lockfile disagreement and workspaces are review states
+PASS malformed and oversized manifests never imply readiness
+PASS path-like dependency names and excess dependencies remain unverified
+PASS redirected dependency paths are not followed
+PASS native environment endpoint uses authorized root IDs and reports current disk changes
+PASS changed authorized root is rejected
+11 environment manager tests passed
+PASS note associated without altering test result
+PASS foreign delivery or run denied
+PASS binary bytes retained and hashed
+PASS image detection does not trust MIME or filename
+PASS text only bounded UTF8, no active HTML
+PASS manual provenance distinct from agent log
+PASS limits on content and notes
+PASS filename sanitized and export cannot traverse
+PASS duplicates and project quota rejected
+PASS missing or corrupted bytes rejected
+PASS export round trip and isolation
+11 evidence manager tests passed
+PASS Experimental Variants: exact origin, stable ordering, foreign slots, duplicate roots, unbound projects and TSX syntax
+PASS aligned rows and counts reconstruct both inputs
+PASS line endings and trailing newline are changes
+PASS bounded comparison reports approximation
+PASS ZIP reads mapped incoming path and checks hash
+PASS loose file mapping and protection
+PASS incoming binary and large files not rendered
+PASS local missing is distinct from unknown and changed
+PASS new path can already exist locally
+PASS missing from delivery never becomes deletion
+PASS permission and file-directory failures are not treated as missing
+10 file diff tests passed
+PASS Git opt-in and authentication
+PASS real HEAD, current branch, local branches and commit parent
+PASS staged and unstaged states, paths with spaces, protected path redaction
+PASS index and worktree not modified by inspection
+PASS empty repo and unborn branch
+PASS reject non-repository, linked gitdir, unknown roots and arbitrary arguments
+PASS reject external config include and clean filter
+PASS detached HEAD
+PASS rename shown as add/delete and no arbitrary .git access
+9 Git integration tests passed
+PASS explicit write capability and mandatory confirmation
+PASS stage preview is read only; literal selection stages only one file
+PASS unstage preserves working file
+PASS same status but changed bytes invalidates stage proposal
+PASS commit uses exactly reviewed index; stale index rejected
+PASS branch creation does not switch HEAD
+PASS switch rejects dirty tree, then changes clean branch
+PASS protected paths and existing recovery lock block operation
+PASS switch refuses target containing protected path change
+PASS assume-unchanged and skip-worktree block writes
+PASS approved-build operation: exact paths, stale bytes, new branch and commit
+PASS approved-build rejects divergent branch and preexisting staged changes
+PASS Git operation disabled without separate permission
+13 Git operations tests passed
+PASS human evaluation: backup identity, discard is not restoration, release rejected, correction instructions, TSX syntax
+PASS authenticated list and root scope
+PASS observed hashes override incomplete journal progress
+PASS physical rollback restores originals, removes exact created file, preserves unrelated bytes and copies applied content
+PASS later local edit blocks entire rollback
+PASS corrupt backup blocks even unrelated rollback
+PASS stale plan rejected, lock retained
+PASS legacy lock cannot authorize writes
+PASS guarded recovery cannot be retried concurrently
+PASS completed journal only releases lock when final hashes agree
+PASS reject redirected targets and malformed journal paths
+PASS two recovery requests cannot both succeed
+PASS real killed application process leaves journal and recoverable lock
+12 implementation recovery HTTP tests passed
+PASS explicit absolute roots, stable id and no drive root
+PASS authentication required for root listing
+PASS origin and host allowlist
+PASS CORS preflight
+PASS enumeration and protected files
+PASS real byte reading and metadata
+PASS reject traversal, invalid Windows names and foreign root
+PASS reject write methods and unknown routes
+PASS symlink and hardlink escape denied
+PASS frontend adapter scans real HTTP and revokes old handles
+PASS missing file distinct and root replacement rejected
+11 agent HTTP tests passed
+PASS Lucid navigation routes, workspace destinations and version parity (static/domain)
+PASS slug handles names, accents and reserved Windows names
+PASS framework and language select compatible official templates
+PASS wrapper detection distinguishes project root from src
+PASS real ZIP import excludes credentials and Git metadata, preserves hashes
+PASS technology detection uses actual manifest and paths
+PASS recover only unregistered managed repositories
+6 managed project client checks passed
+PASS managed creation requires token and allowed origin
+PASS reject path traversal, protected files, Windows name and mismatched hashes
+PASS real ZIP payload import writes exact bytes and initializes Git without running scripts
+PASS auto-authorized root available via normal file API and rediscovered on restart
+PASS duplicate names and overlapping storage rejected without overwriting
+PASS fixed npm scaffold command creates physical project using fixture, then Git init
+PASS unsupported template and failed scaffold leave no published repo
+PASS symlink outside managed storage is not discovered
+8 managed project HTTP checks passed
+PASS managed directories excluded from Vite watch and file serving configuration
+PASS launch removes incompatible environment only from child
+PASS preview requires an explicit local HTTP origin
+PASS preview network policy denies unrelated origins and permits local assets/websocket
+PASS preview geometry clips to window and rejects invalid coordinates
+PASS native transport preserves bytes and rejects incomplete response
+PASS selected ZIP read returns name and bytes without absolute path
+PASS comparison chooses only earlier approved sessions with captures
+7 native bridge tests passed
+PASS Parallel Experiments: two real child processes, unique ports and roots, occupied port rejection, independent cancellation, exclusive command compatibility
+PASS remove shared release wrapper while preserving src and docs
+PASS src/src wrapper mapping ranks the existing target
+PASS folder picker restores selected src name when evidence supports it
+PASS ambiguous basename produces alternatives instead of selecting automatically
+PASS mixed top-level branches cannot be flattened
+PASS protected and excluded source cannot escape via stripping
+PASS destination exclusions enforced before reading loose files
+PASS full delivery requires root and missing paths stay flagged
+PASS mapped paths reject conflicts and invalid destinations
+PASS ZIP directory inspection is not CRC verification
+10 path mapping tests passed
+PASS git import deduplicates, sorts and preserves pipe in subject
+PASS invalid git import rejected
+PASS week membership uses local Monday to Sunday
+PASS focus starts with project and target and does not overwrite active timer
+PASS pause retains elapsed and finish keeps project link
+PASS legacy timer still accepts 3 args
+PASS task rescheduling preserves other fields
+PASS calendar move synchronizes planner
+PASS calendar move rejects conflict and keeps prior date
+PASS demo fixtures are dated, labeled and idempotent; existing data preserved
+PASS finishing demo timer marks generated session, and removing demo preserves real records
+PASS demo never replaces real running timer
+PASS journey handles empty and single stage
+PASS journey curves pass through every stage and preserve endpoint on partial route
+PASS development roadmap has 13 stages, real progress starts unverified
+PASS demo roadmap is explicitly marked and removal retains real goals
+PASS color update keeps other project data unchanged
+PASS templates are drafts and require completion
+PASS normalizes stack and rejects oversized UTF-8 documents
+PASS draft persists identity and context, cannot activate
+PASS reject false context confirmation before creating project
+PASS reviewed project activates; document change invalidates review without losing history
+PASS legacy projects retain existing activation behavior
+PASS first edit of legacy document preserves old text with unknown date
+PASS initial revisions, no-op and non-document edits do not grow history
+PASS restoring appends a revision and preserves subsequent history
+PASS history cap rejects rather than silently discarding revisions
+PASS generated export keeps authoritative history and round-trips manual text
+PASS document diff reconstructs both inputs and shows correct line numbers
+PASS large diff is bounded and explicitly marked approximate
+PASS context export uses three docs and opt-in history, truthful manifest
+31 smoke tests passed
+PASS regression recovery and persistent outcomes
+PASS latest attempt takes precedence without rewriting history
+PASS pending or no attempt not failure
+PASS new and removed cases distinct
+PASS changed revision or criteria not comparable
+PASS legacy positional identifiers never matched across deliveries
+PASS agent command revision and source must match
+PASS unapplied and abandoned deliveries excluded and reversed comparisons rejected
+PASS default picks earlier validated delivery even with same version label
+PASS matrix preserves absent cells and revisions
+PASS missing textual evidence not comparable
+PASS report export includes actual comparison IDs without attached evidence
+12 regression tracker tests passed
+PASS catalog separates missing, available and orphaned by exact identity
+PASS same name never restores old binding automatically
+PASS multiple claims require review rather than orphan restore
+PASS offline and manual roots do not generate false missing reports
+4 repository catalog checks passed
+PASS refresh discovers physically added repositories without restart
+PASS refresh revokes removed roots and preserves external authorization
+PASS replacement at same name receives different ID
+PASS staging and symlinks never enter the catalog
+PASS invalid refresh values fail closed
+PASS changed storage directory rejects refresh rather than publishing an empty catalog
+6 live repository refresh checks passed
+PASS stable IDs and immutable revisions
+PASS no-op save and archive without deleting
+PASS validates criteria, identity and state
+PASS extracts explicit table rows headings and lists, ignores fenced examples and duplicates
+PASS imports selected candidates as planned and refuses overwrite or stale source
+PASS source drift never changes stored requirements
+PASS links must refer to this workspace and exact test revision
+PASS historical file link survives reference changes without allowing invented hashes
+PASS rejects duplicate links and overlong inputs
+PASS budget refuses changes without deleting history
+PASS context contains registry only when present, with explicit nonverification
+11 requirements registry tests passed
+PASS all mode preserves local extras
+PASS selection only restores selected paths
+PASS exact mode reports explicit removals
+PASS delivery cannot imply removals and empty workspace may restore exact
+PASS historical exclusions preserve extras
+PASS current exclusions block historical target
+PASS project and workspace root must match
+PASS file directory and case conflicts are rejected
+PASS stale plan and post-restore mismatch detected
+PASS package contains changed bytes only, verified before exporting
+PASS identical files need no writes
+11 restore tests passed
+PASS build exact create/replace plan, preserve missing files
+PASS reject any local divergence from reference
+PASS reject incompatible snapshot or delivery
+PASS respect current exclusions and binding
+PASS no write for identical files and reject oversized payload
+PASS binary-safe base64
+6 safe apply plan tests passed
+PASS external backup required, root overlaps rejected
+PASS write opt-in advertised
+PASS bad authorization, origin and root
+PASS reject stale preconditions without modifying any file
+PASS reject tampered bytes
+PASS reject protected and invalid targets
+PASS reject duplicate, prefix and case collisions
+PASS reject links and hardlink-like alias directories
+PASS real create/replace, verified disk backup and journal, preserves other files
+PASS persistent lock blocks subsequent operations
+PASS existing file cannot be created and old plan cannot be replayed
+PASS resolved plan preserves local files and applies manually merged bytes via HTTP
+12 safe apply HTTP tests passed
+PASS Save Slots: project scope, explicit slot identity, verified source export and TSX syntax
+PASS empty records show missing context and reference, no fabricated testing
+PASS unreviewed context is advisory for ZIP development
+PASS pending delivery points to exact delivery, abandoned excluded
+PASS explicit parent regression and current test failure
+PASS no inferred parent or changed criteria regression
+PASS restore, rescan and reference review suppress current test claims
+PASS pending or missing evidence does not suggest validation
+PASS validation recommendation disappears after declaration
+PASS architecture drift and explicit reference, review gate
+PASS implemented unlinked requirement gap, archived ignored
+PASS capability prerequisite not verified by declaration, missing dependency identified
+PASS corrupt capability hierarchy reports partial analysis, other findings remain
+PASS stable ordered findings, counts reconcile, no mutation and tab links valid
+13 sense development tests passed
+PASS capture workspace bytes, deduplicate and exclude protected files
+PASS empty workspace is a valid snapshot
+PASS capture delivery stores mapped binary bytes and not absent baseline
+PASS capture ZIP honors original and target policy, mapping and CRC
+PASS changed delivery after analysis rejects capture
+PASS manifest is independent of mutable input and retains scope
+PASS manifest rejects path traversal, protected names, collision and invalid hash
+PASS verify blob rejects missing, different bytes and invalid size
+PASS inventory comparison is order-independent and detects path/size/hash changes
+PASS logical size counts references while unique bytes are counted once
+PASS failed capture does not provide a partial manifest
+11 snapshot tests passed
+PASS new request advertises mandatory technical approval
+PASS architect must finish before plan import, engineer and quality gated
+PASS valid plan preserves original and imports without executing
+PASS rejects wrong project run reference or arbitrary fields
+PASS checks existing/new paths, exclusions, Windows collision and traversal
+PASS rejects duplicates, malformed choices and oversized proposals
+PASS revisions are sequential, previous versions preserved and replay conflict blocked
+PASS approval requires explicit valid choices; recommendation is not default
+PASS receipt binds choices, plan and reference hash and permits later events
+PASS supports plans without decisions and rejects invalid reference or cancellation
+10 technical planning checks passed
+PASS defaults and project isolation
+PASS catalog revision and validation
+PASS archive preserves definition and prevents empty active catalog
+PASS each delivery freezes its own definition revisions
+PASS append-only attempts preserve failures and update checks
+PASS reject uninstalled, abandoned, unknown, stale or blank results
+PASS legacy projection preserves evidence without inventing dates
+PASS validation requires all successful evidenced checks and is invalidated by rerun
+PASS limits reject instead of pruning history
+PASS context includes actual catalog and all attempts with manual provenance
+PASS project budget rejects excessive records without mutating history
+11 test center tests passed
+PASS Time Travel: release identity, scope, missing and corrupt snapshots, original ZIP paths
+PASS valid target and fingerprint
+PASS changed inventory rejected
+PASS failed, incomplete and legacy suite rejected
+PASS restored or superseded reference rejected
+PASS session bound to job, original preserved
+PASS notes trimmed, immutable and bounded
+PASS evidence linked once
+PASS correction requires observation, no fake release
+PASS approval distinct from release
+PASS new test job makes prior session historical
+PASS only loopback URLs
+11 user test checks passed
+PASS empty graph does not invent history
+PASS legacy ancestry stays unknown
+PASS explicit delivery base and corrections
+PASS forks use different lanes and count explicit bases
+PASS incoming copy identity requires project, id, version and delivery
+PASS source, backup and verified restore ancestry are distinct
+PASS prepared restore cannot be a checked base
+PASS storage failure is not reported as confirmed absence
+PASS orphan snapshots and wrong root backups remain unlinked
+PASS layout fits all nodes, uses stable IDs, backward paths and bounded zoom
+10 version graph tests passed
+PASS legacy group identity is stable and legacy ancestry is unknown
+PASS new correction reuses version ID and increments attempt
+PASS new version records parent and unique ID
+PASS first version has explicit absent base
+PASS pending delivery and duplicate IDs prevent registration
+PASS discard preserves bytes reference, old records and reason
+PASS discard cannot apply to completed or already discarded delivery
+PASS discarded attempt permits correction without becoming parent
+PASS nonconsecutive attempts stay grouped and retain their own base
+PASS snapshot link checks project, kind, delivery, ID and label
+PASS context exports distinguish attempts and discarded records
+PASS discard review flag routes to files before further import
+PASS new delivery after verified restoration references the restore, not the prior delivery
+13 version history tests passed
+PASS protected paths case-insensitive, examples allowed
+PASS custom relative directory and wildcard exclusions
+PASS empty authorized root is valid baseline
+PASS recursive scan skips protected and custom paths before reading
+PASS read failure rejects entire scan
+PASS case collisions rejected
+PASS inventory limits enforced
+PASS manual scan matches ZIP exclusions and hashes
+8 workspace tests passed
+PASS tree nests paths and sorts folders before files
+PASS empty tree and multi-term case-insensitive search
+PASS reject traversal and file-directory collision
+PASS local UTF8 source and exact SHA-256
+PASS binary and invalid UTF8 are not rendered
+PASS large file never reads arrayBuffer
+PASS protected and excluded files blocked before traversal
+PASS missing or changed local paths rejected
+8 explorer tests passed
+PASS all navigation tabs resolve; unknown values fall back
+PASS direct delivery link selects correct historical entry or latest
+PASS delivery status distinguishes application, declared verification and failure
+PASS latest received, applied and verified are distinct
+PASS context is advisory; missing baseline requires files
+PASS empty but confirmed reference permits first delivery; legacy preserved
+PASS applied version routes to tests, including failed checks
+PASS verified project proceeds to next delivery
+8 workspace view tests passed
+PASS unique matching root is preselected without dropping src
+PASS wrapped project maps to root on unique evidence
+PASS ambiguous repeated names require explicit choice
+PASS zero matches require explicit destination including empty workspaces
+PASS version label is automatic and never collides with prior labels
+PASS real ZIP classifies changed, added and identical; omitted files are not deleted
+PASS identical archive cannot be applied again
+PASS 32 MiB limit counts only files to write
+PASS reference and history change invalidate review
+PASS existing apply planner keeps omitted paths and rejects changed local inventory
+10 ZIP development tests passed
+Suites: 65/65 passed, 0 failed
+
+> pairtial-glass@0.36.2 build
+> tsc -b && vite build
+
+error TS2688: Cannot find type definition file for 'vite/client'.
+  The file is in the program because:
+    Entry point of type library 'vite/client' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
