@@ -2,9 +2,17 @@
   {
     "root": "C:\\Users\\diext\\mi-proyecto",
     "id": "user-test",
-    "label": "Aplicación local (Vite)",
+    "label": "Aplicaci\u00f3n local (Vite)",
     "executable": "node",
-    "args": ["node_modules/vite/bin/vite.js", "--host", "127.0.0.1"],
-    "timeoutMs": 120000
+    "args": [
+      "node_modules/vite/bin/vite.js",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "5175",
+      "--strictPort"
+    ],
+    "timeoutMs": 120000,
+    "mode": "server"
   }
 ]

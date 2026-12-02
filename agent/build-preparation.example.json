@@ -1,5 +1,40 @@
 [
-  {"root":"C:\\Users\\diext\\mi-proyecto","id":"dependency-install","label":"Instalar dependencias (npm ci)","executable":"node","args":["C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js","ci"],"timeoutMs":120000},
-  {"root":"C:\\Users\\diext\\mi-proyecto","id":"automatic-tests","label":"Suite Node","executable":"node","args":["--test"],"reporter":"node-test","timeoutMs":120000},
-  {"root":"C:\\Users\\diext\\mi-proyecto","id":"user-test","label":"Aplicación local (Vite)","executable":"node","args":["node_modules/vite/bin/vite.js","--host","127.0.0.1"],"timeoutMs":120000}
+  {
+    "root": "C:\\Users\\diext\\mi-proyecto",
+    "id": "dependency-install",
+    "label": "Instalar dependencias (npm ci)",
+    "executable": "node",
+    "args": [
+      "C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js",
+      "ci"
+    ],
+    "timeoutMs": 120000
+  },
+  {
+    "root": "C:\\Users\\diext\\mi-proyecto",
+    "id": "automatic-tests",
+    "label": "Suite Node",
+    "executable": "node",
+    "args": [
+      "--test"
+    ],
+    "reporter": "node-test",
+    "timeoutMs": 120000
+  },
+  {
+    "root": "C:\\Users\\diext\\mi-proyecto",
+    "id": "user-test",
+    "label": "Aplicaci\u00f3n local (Vite)",
+    "executable": "node",
+    "args": [
+      "node_modules/vite/bin/vite.js",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "5175",
+      "--strictPort"
+    ],
+    "timeoutMs": 120000,
+    "mode": "server"
+  }
 ]
