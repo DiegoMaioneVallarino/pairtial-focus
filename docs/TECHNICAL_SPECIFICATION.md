@@ -1,6 +1,6 @@
 # Pairtial Glass: Lucid Build — Especificación técnica
 
-Revisión vigente: v0.37.1 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.37.2 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
@@ -429,3 +429,9 @@ Validación: 67/67 suites Node, incluida visual-annotations.cjs (geometría, ám
 ## v0.37.1 — Selection & Drawing
 Visual Feedback 2/4. Se amplía el editor existente con seis herramientas: región rectangular, elipse, lazo poligonal, pincel libre, flecha y texto en región; paleta de seis colores. Modelo vectorial con puntos normalizados (máximo 512 por marca), compatible con las regiones previas. Hasta 100 marcas por captura; notas de 2000 caracteres. Deshacer y rehacer hasta 40 estados durante la sesión, agrupando las ediciones de texto al perder foco. Exportación PNG de la captura original y las marcas visibles mediante Canvas y SVG, máximo 16 millones de píxeles; no modifica la evidencia original. El texto en el lienzo se recorta al área dibujada; la observación completa permanece disponible. No hay edición de vértices, presión de lápiz, selección semántica DOM ni exportación estructurada conjunta de Feedback Package. Se conserva el almacenamiento local existente, sin sincronización entre ventanas.
 Validación: 68/68 suites Node aprobadas, incluida selection-drawing.cjs (geometría, seis herramientas, persistencia compatible y sintaxis TSX). npm run build bloqueado por tipos vite/client y node ausentes. No se verificaron los gestos, la composición PNG ni la interfaz real en Electron. Se conserva dashboard, menú salvo versión, Pearl y pantallas ajenas. Siguiente: v0.37.2 Idea Board, previa aprobación de diseño.
+
+
+## v0.37.2 — Idea Board
+Lienzo por proyecto con notas, referencias raster locales, capturas verificadas y anotaciones existentes, conexiones, grupos visuales, arrastre, redimensionado y zoom. Persistencia localStorage con límite de 3,500,000 caracteres por tablero, 80 objetos y 160 conexiones; referencias de hasta 2 MiB. Los grupos son fondos visuales, no contenedores jerárquicos. Las capturas se referencian sin duplicar archivos; las anotaciones se consultan al abrir. No se exporta todavía el tablero en Feedback Package. No se modifican las evidencias originales. Siguiente: v0.37.3 Feedback Package, previa aprobación.
+
+Validación: 69/69 suites Node aprobadas, incluida idea-board.cjs. npm run build bloqueado por los tipos vite/client y node ausentes (TS2688). Interacciones, imágenes y persistencia real en Electron pendientes de validación.
