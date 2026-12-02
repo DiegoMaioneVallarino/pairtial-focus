@@ -1,8 +1,8 @@
 # Pairtial Glass: Lucid Build — Manual maestro de implementaciones
 
-## Estado actual: v0.39.1 — Version Integrity (entrega parcial; aceptación pendiente)
+## Estado actual: v0.39.1.1 — Project Context (entrega parcial; aceptación pendiente)
 Base de esta entrega: v0.32.3 (`rep.zip` y `assets.zip` con desktop). El usuario confirmó compilación de TypeScript/Vite y apertura nativa de v0.32.0 en Windows tras limpiar NODE_OPTIONS. Se excluyen dist, dependencias, repositorios y respaldos privados. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
-**Roadmap activo Core Stable:** 0.38.0 Build Health, 0.38.1 ZIP Engine Hardening, 0.38.2 Safe Recovery, 0.38.3 Persistent History, 0.39.0 Runtime Stability, 0.39.1 Version Integrity (entregas parciales); 0.39.2 Desktop Distribution, 0.39.3 Release Candidate pendientes. 0.40.0 Core Stable condicionado a aceptación. Discovery e inteligencia/agentes quedan después; la tabla histórica de abajo conserva la numeración original, no la vigente.
+**Roadmap activo Core Stable:** 0.38.0 Build Health, 0.38.1 ZIP Engine Hardening, 0.38.2 Safe Recovery, 0.38.3 Persistent History, 0.39.0 Runtime Stability, 0.39.1 Version Integrity (entregas parciales); 0.39.1.1 Project Context (entrega parcial), 0.39.1.2 Progress & Gamification, 0.39.1.3 Activity & Statistics; 0.39.2 Desktop Distribution, 0.39.3 Release Candidate pendientes. 0.40.0 Core Stable condicionado a aceptación. Discovery e inteligencia/agentes quedan después; la tabla histórica de abajo conserva la numeración original, no la vigente.
 
 ## Roadmap vigente — Lucid Build
 
@@ -678,3 +678,15 @@ Validation: 73/73 automated suites passed, including a real TCP fixture for star
 - Compares two complete closure snapshots with identical root and exclusion policy, verifies both manifests and contents through existing snapshot storage; exports JSON observations/differences. Incoming delivery ZIPs are not treated as complete snapshots. Evidence IDs are receipt metadata, not fresh evidence-byte verification.
 - Build Git destination now rejects duplicate proposal paths and rechecks inventory and local Git after commit before writing a receipt. Commit failures remain recoverable through manual inspection; no automatic rollback.
 - Verification: dedicated domain and TS/TSX syntax suite passed. General runner timed out near its end (no FAIL SUITE in captured prefix); remaining three suites passed individually. Full build blocked by missing vite/client and node types. Browser/Windows/Electron acceptance remains pending. Existing limitations and unresolved Core Stable criteria remain. Next: v0.39.2 Desktop Distribution.
+
+
+## v0.39.1.1 — Project Context
+- Selector compacto en la posición del aviso Demo; la acción de demo permanece bajo Más herramientas y la carga inicial automática conserva su condición de visita al dashboard.
+- `OperationsProvider` comparte una única selección por ID entre Header y Dashboard. Preferencia local `pairtial-operations-context-v1`, con retorno inmediato a general si desaparece el ID. Es una preferencia de dispositivo, no parte de los respaldos de proyecto.
+- Los componentes existentes reciben el contexto sin cambiar la cuadrícula, materiales Pearl, temporizador, camino ni mosaico naranja. Métricas, entregas, tareas, actividad, recordatorios y gráficos se derivan de los stores existentes.
+- La tarjeta de versión informa de la última aplicación registrada, de una restauración o de una referencia por revisar; no acredita el inventario físico actual. Las entregas históricas muestran estado registrado.
+- Recordatorios de agenda: solamente eventos de categoría proyecto con objetivo vinculado a un único proyecto; eventos ambiguos permanecen en visión general. Tareas y sesiones utilizan su ID explícito.
+- FocusTimer usa el proyecto seleccionado como valor inicial de una nueva sesión; las sesiones existentes conservan sus IDs y el estado en el store. Cambiar contexto puede cerrar la configuración aún no aplicada.
+- Camino de progreso: utiliza el objetivo ya vinculado; no genera un roadmap ficticio. El desbloqueo automático por entregas corresponde a Progress & Gamification. Las estadísticas siguen las categorías existentes; el refinamiento de agregación y exploración corresponde a Activity & Statistics.
+- Numeración visible 0.39.1.1; SemVer npm/Electron `0.39.2-operations.1` (posterior a 0.39.1 y anterior a 0.39.2).
+- Pruebas: `tests/operations-context.cjs`, navegación y Pearl. La compilación integral y la validación visual real en Windows/Electron siguen pendientes.

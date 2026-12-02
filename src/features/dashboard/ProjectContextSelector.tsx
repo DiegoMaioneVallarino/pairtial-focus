@@ -1,0 +1,12 @@
+import {useEffect,useRef,useState} from 'react';
+import {LayoutDashboard,ChevronDown,Check} from 'lucide-react';
+import {useProjectsStore} from '../projects/projects.store';
+import {ProjectLogo} from '../projects/components/ProjectLogo';
+import {useOperationsContext} from './OperationsContext';
+import './project-context.css';
+export function ProjectContextSelector(){
+ const projects=useProjectsStore(s=>s.projects);const {projectId,select}=useOperationsContext();const project=projects.find(p=>p.id===projectId);const demo=projects.some(p=>p.id.startsWith('pearl-demo:'));const [open,setOpen]=useState(false);const root=useRef<HTMLDivElement>(null);const trigger=useRef<HTMLButtonElement>(null);
+ useEffect(()=>{if(!open)return;function outside(e:PointerEvent){if(!root.current?.contains(e.target as Node))setOpen(false);}function escape(e:KeyboardEvent){if(e.key==='Escape'){setOpen(false);trigger.current?.focus();}}document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);};},[open]);
+ function choose(id:string|null){select(id);setOpen(false);trigger.current?.focus();}
+ return <div className="pf-context-selector" ref={root} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setOpen(false);}}><button ref={trigger} type="button" className="pf-context-trigger" aria-expanded={open} aria-controls={open?'pf-context-options':undefined} title={(project?.name??'Visión general')+(demo?' · Datos demo activos':'')} onClick={()=>setOpen(v=>!v)}>{project?<span style={{color:project.color}}><ProjectLogo project={project} size={16}/></span>:<LayoutDashboard size={15}/>}<span>{project?.name??'Visión general'}</span><ChevronDown size={13}/></button>{open&&<div id="pf-context-options" className="pf-context-options" role="group" aria-label="Perspectiva del dashboard"><button type="button" aria-pressed={!projectId} onClick={()=>choose(null)}><LayoutDashboard size={18}/><span>Visión general</span>{!projectId&&<Check size={15}/>}</button>{projects.map(p=><button key={p.id} type="button" aria-pressed={projectId===p.id} onClick={()=>choose(p.id)}><span className="pf-context-logo" style={{color:p.color}}><ProjectLogo project={p} size={20}/></span><span>{p.name}</span>{projectId===p.id&&<Check size={15}/>}</button>)}{demo&&<small>Datos de demostración activos · Más herramientas.</small>}{!projects.length&&<small>Crea un proyecto para cambiar de perspectiva.</small>}</div>}</div>;
+}

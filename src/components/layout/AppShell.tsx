@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 
 import { Sidebar } from "./Sidebar";
 import { LegacyHeader } from "./LegacyHeader";
+import { OperationsProvider } from "../../features/dashboard/OperationsContext";
 import { Header } from "./Header";
 
 import { ProgressionSync } from "../../features/progression/components/ProgressionSync";
@@ -20,7 +21,7 @@ export function AppShell() {
   const path = useLocation().pathname;
   const pearl = ["/","/calendar","/projects","/discovery","/playground","/gallery","/library","/developer-tools"].includes(path) || path.startsWith("/projects/");
   return (
-    <div className={`sf-app ${pearl?"pf-pearl pt-pearl-scope":""} ${path==="/"?"pf-home":""}`}>
+    <OperationsProvider><div className={`sf-app ${pearl?"pf-pearl pt-pearl-scope":""} ${path==="/"?"pf-home":""}`}>
       <ProgressionSync />
 
       <Sidebar />
@@ -33,6 +34,6 @@ export function AppShell() {
           <Outlet />
         </div>
       </main>
-    </div>
+    </div></OperationsProvider>
   );
 }

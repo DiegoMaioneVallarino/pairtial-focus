@@ -183,3 +183,9 @@ Validation: 73/73 automated suites passed, including a real TCP fixture for star
 - Compares two complete closure snapshots with identical root and exclusion policy, verifies both manifests and contents through existing snapshot storage; exports JSON observations/differences. Incoming delivery ZIPs are not treated as complete snapshots. Evidence IDs are receipt metadata, not fresh evidence-byte verification.
 - Build Git destination now rejects duplicate proposal paths and rechecks inventory and local Git after commit before writing a receipt. Commit failures remain recoverable through manual inspection; no automatic rollback.
 - Verification: dedicated domain and TS/TSX syntax suite passed. General runner timed out near its end (no FAIL SUITE in captured prefix); remaining three suites passed individually. Full build blocked by missing vite/client and node types. Browser/Windows/Electron acceptance remains pending. Existing limitations and unresolved Core Stable criteria remain. Next: v0.39.2 Desktop Distribution.
+
+
+### v0.39.1.1 — Project Context
+En Centro de operaciones, usa el selector de la cabecera para alternar entre Visión general y cada proyecto. Conserva la distribución Pearl original. La acción para retirar/cargar datos ficticios está en Más herramientas. La perspectiva se conserva localmente; no modifica sesiones activas ni los datos del proyecto. Para el camino individual, vincula un objetivo existente en la edición del proyecto. La versión mostrada es la última aplicación registrada, no una auditoría del disco.
+
+El número visible es 0.39.1.1; los manifiestos npm/Electron utilizan el SemVer válido 0.39.2-operations.1. Próximas iteraciones: Progress & Gamification, Activity & Statistics, Desktop Distribution y Release Candidate. No se declara Core Stable hasta superar las comprobaciones de compilación y aceptación.
