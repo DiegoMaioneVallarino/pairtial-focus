@@ -9,7 +9,7 @@ const root=createRoot(document.getElementById('root')!);
 async function boot(){
  const desktop=desktopBridge();
  const firstRun=!!desktop&&!hasProfile()&&localStorage.getItem('pairtial-desktop-welcomed')!=='1';
- if(location.pathname==='/profile-transfer'||firstRun||desktop&&localStorage.getItem(pendingKey)==='1'){
+ if(location.pathname==='/profile-transfer'||firstRun||localStorage.getItem(pendingKey)==='1'){
   const {ProfileTransfer}=await import('./features/desktop/ProfileTransfer');root.render(<StrictMode><ProfileTransfer firstRun={firstRun}/></StrictMode>);return;
  }
  const warnings:string[]=[];
