@@ -124,3 +124,6 @@ En escritorio ya no se ejecuta manualmente este script ni se copia el token. El 
 ### Preparación automática (v0.34.1)
 
 `build-preparation.example.json` muestra los tres comandos autorizados para un proyecto npm/Vite con lockfile y pruebas Node. Adapta raíz, ruta de npm y argumentos a tu proyecto; integra las entradas en la configuración externa `--command-config` existente, sin duplicar IDs. `npm ci` puede ejecutar scripts de dependencias y solo debe autorizarse para proyectos de confianza. No se instala nada si no se detectaron cambios de manifiestos/lockfiles en la entrega. Se requiere una suite `node-test` completa y aprobada antes de lanzar `user-test`. El proceso de preparación no es un sandbox y conserva los límites de tiempo del agente.
+
+### Direct historical recovery (v0.38.2)
+`POST /v1/restore` uses the same authenticated safe-apply envelope and external backup lock as `/v1/apply`. Explicit removals require an existing SHA-256 in `before`, `after: null`, `size: 0`, and empty `data`. Normal apply does not permit removal. Never derive removals from ZIP omissions. Use the RestorePanel preview and stop all external edits first. On interruption inspect the recovery journal; removed files can be recovered from verified original bytes. Do not remove unknown or guarded locks automatically.

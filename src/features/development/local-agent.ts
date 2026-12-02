@@ -48,11 +48,18 @@ export async function applyAgent(handleId:string,deliveryId:string,files:AgentAp
  const expected=new Map(files.map(f=>[f.path,f.after]));if(data.deliveryId!==deliveryId||data.rootId!==root.id||typeof data.id!=='string'||data.backupName!==`apply-${data.id}`||typeof data.completedAt!=='string'||!Array.isArray(data.files)||data.files.length!==files.length||new Set(data.files.map((f:{path:string})=>f.path)).size!==files.length||data.files.some((f:{path:string;sha256:string})=>expected.get(f.path)!==f.sha256))throw new Error('Respuesta de aplicación incompatible. Comprueba el disco antes de reintentar.');return data;
 }
 
+export async function restoreAgent(handleId:string,deliveryId:string,files:(Omit<AgentApplyFile,'after'>&{after:string|null})[]):Promise<unknown>{
+ const c=connection,root=c?.roots.find(r=>agentHandleId(r.id)===handleId);if(!c||c.mode!=='safe-apply'||!root)throw new Error('Conecta el agente con escritura autorizada para esta raíz.');
+ const res=await agentFetch(c,`/v1/restore`,{method:'POST',headers:{Authorization:`Bearer ${c.token}`,'Content-Type':'application/json'},body:JSON.stringify({root:root.id,deliveryId,files}),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(180000)});
+ const data=await res.json();if(!res.ok)throw new Error(typeof data.error==='string'?data.error:`Agente: HTTP ${res.status}`);
+ const expected=new Map(files.map(f=>[f.path,f.after]));if(data.deliveryId!==deliveryId||data.rootId!==root.id||typeof data.id!=='string'||data.backupName!==`apply-${data.id}`||typeof data.completedAt!=='string'||!Array.isArray(data.files)||data.files.length!==files.length||new Set(data.files.map((f:{path:string})=>f.path)).size!==files.length||data.files.some((f:{path:string;sha256:string|null})=>expected.get(f.path)!==f.sha256))throw new Error('Respuesta de aplicación incompatible. Comprueba el disco antes de reintentar.');return data;
+}
+
 export type RecoveryState='prepared'|'applying'|'interrupted'|'recovering'|'rolled-back'|'complete';
 export type RecoveryLock='none'|'active'|'unknown'|'guarded'|'recoverable';
 export interface RecoveryTransaction {id:string;deliveryId:string;state:RecoveryState;createdAt:string;files:number}
 export interface RecoveryList {lock:RecoveryLock;lockedId:string|null;unreadable:number;transactions:RecoveryTransaction[];total:number}
-export interface RecoveryFile {path:string;before:string|null;after:string;current:string|null;status:'original'|'applied'|'divergent'|'blocked';backupOk:boolean}
+export interface RecoveryFile {path:string;before:string|null;after:string|null;current:string|null;status:'original'|'applied'|'divergent'|'blocked';backupOk:boolean}
 export interface RecoveryPreview {id:string;deliveryId:string;createdAt:string;state:RecoveryState;files:RecoveryFile[];action:'rollback'|'release'|null;fingerprint:string;lock:RecoveryLock;allOriginal:boolean;allAfter:boolean}
 function recoveryConnection(handleId:string){const c=connection,root=c?.roots.find(r=>agentHandleId(r.id)===handleId);if(!c||c.mode!=='safe-apply'||!root)throw new Error('Conecta el agente con la carpeta de respaldos original.');return {c,root};}
 export async function listRecovery(handleId:string):Promise<RecoveryList>{const {c,root}=recoveryConnection(handleId);return (await request(c,'/v1/recovery',{root:root.id})).json();}
