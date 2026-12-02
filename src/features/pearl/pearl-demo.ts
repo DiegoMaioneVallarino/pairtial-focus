@@ -1,5 +1,5 @@
 import { useGoalsStore } from '../goals/goals.store';
-import { DEMO_DEVELOPMENT_GOAL_ID, DEVELOPMENT_GOAL_ID } from './development-journey';
+import { DEVELOPMENT_GOAL_ID } from './development-journey';
 import { useActivityStore } from '../activity/activity.store';
 import type { ActivitySession, ActivityCategory } from '../activity/activity.types';
 import { useProjectsStore } from '../projects/projects.store';
@@ -52,7 +52,7 @@ export function loadPearlDemo(now = new Date()) {
   return true;
 }
 export function removePearlDemo(){
-  useGoalsStore.setState(s=>({goals:s.goals.filter(g=>g.id!==DEMO_DEVELOPMENT_GOAL_ID),activeGoalId:s.activeGoalId===DEMO_DEVELOPMENT_GOAL_ID?(s.goals.some(g=>g.id===DEVELOPMENT_GOAL_ID)?DEVELOPMENT_GOAL_ID:s.goals.find(g=>g.id!==DEMO_DEVELOPMENT_GOAL_ID)?.id??null):s.activeGoalId}));
+  useGoalsStore.setState(s=>({goals:s.goals.filter(g=>!isDemoId(g.id)),activeGoalId:s.activeGoalId&&isDemoId(s.activeGoalId)?(s.goals.some(g=>g.id===DEVELOPMENT_GOAL_ID)?DEVELOPMENT_GOAL_ID:s.goals.find(g=>!isDemoId(g.id))?.id??null):s.activeGoalId}));
   usePlannerStore.setState(s=>({blocks:s.blocks.filter(b=>!(b.source==='task'&&b.sourceId&&isDemoId(b.sourceId)))}));
   useActivityStore.setState(s=>({sessions:s.sessions.filter(x=>!isDemoId(x.id)).map(x=>x.projectId&&isDemoId(x.projectId)?{...x,projectId:null}:x),activeTimer:s.activeTimer?.demo?null:s.activeTimer?.projectId&&isDemoId(s.activeTimer.projectId)?{...s.activeTimer,projectId:null}:s.activeTimer}));
   useTasksStore.setState(s=>({tasks:s.tasks.filter(t=>!isDemoId(t.id)).map(t=>t.projectId&&isDemoId(t.projectId)?{...t,projectId:null}:t)}));

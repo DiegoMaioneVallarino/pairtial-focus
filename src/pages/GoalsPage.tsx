@@ -1,3 +1,6 @@
+import {useSearchParams} from "react-router-dom";
+import {ProjectRoadmapEditor} from "../features/goals/ProjectRoadmapEditor";
+import {useResolvedGoal} from "../features/goals/use-roadmap";
 
 import { useState } from "react";
 import { Plus, Target } from "lucide-react";
@@ -12,6 +15,10 @@ import { calculateStreak } from "../features/streaks/streaks.utils";
 import "./GoalsPage.css";
 
 export function GoalsPage() {
+  const [params]=useSearchParams();const projectId=params.get("project");
+  return projectId?<ProjectRoadmapEditor key={projectId} projectId={projectId}/>:<GeneralGoalsPage/>;
+}
+function GeneralGoalsPage() {
   const goals = useGoalsStore((state) => state.goals);
   const activeGoalId = useGoalsStore(
     (state) => state.activeGoalId
@@ -34,9 +41,7 @@ export function GoalsPage() {
   const [months, setMonths] = useState(12);
   const [stageTitle, setStageTitle] = useState("");
 
-  const activeGoal = goals.find(
-    (goal) => goal.id === activeGoalId
-  );
+  const activeGoal = useResolvedGoal();
 
   function handleCreateGoal(e: React.FormEvent) {
     e.preventDefault();

@@ -1,6 +1,9 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { useProjectsStore } from "../projects/projects.store";
+import { useDevelopmentStore } from "../development/development.store";
+import { resolveRoadmapStages,validateRoadmapBinding,type RoadmapBinding } from "./project-roadmap";
 
 import type {
   Goal,
@@ -11,14 +14,17 @@ interface GoalsState {
   goals: Goal[];
   activeGoalId: string | null;
 
-  createGoal: (input: CreateGoalInput) => string;
+  createGoal: (input: CreateGoalInput, select?:boolean,demo?:boolean) => string;
   selectGoal: (id: string) => void;
 
   addStage: (
     goalId: string,
     title: string,
-    description: string
+    description: string,
+    binding?: RoadmapBinding
   ) => void;
+
+  setStageBinding: (goalId:string,stageId:string,binding?:RoadmapBinding)=>void;
 
   completeStage: (
     goalId: string,
@@ -72,8 +78,8 @@ export const useGoalsStore = create<GoalsState>()(
       goals: [initialGoal],
       activeGoalId: initialGoal.id,
 
-      createGoal: (input) => {
-        const id = crypto.randomUUID();
+      createGoal: (input, select=true,demo=false) => {
+        const id = (demo?"pearl-demo:":"")+crypto.randomUUID();
 
         const goal: Goal = {
           id,
@@ -84,7 +90,7 @@ export const useGoalsStore = create<GoalsState>()(
 
         set((state) => ({
           goals: [...state.goals, goal],
-          activeGoalId: id,
+          activeGoalId: select?id:state.activeGoalId,
         }));
 
         return id;
@@ -99,11 +105,13 @@ export const useGoalsStore = create<GoalsState>()(
             : state.activeGoalId,
         })),
 
-      addStage: (goalId, title, description) =>
+      addStage: (goalId, title, description, binding) =>
         set((state) => ({
           goals: state.goals.map((goal) => {
             if (goal.id !== goalId) return goal;
 
+            if(!title.trim()||title.length>120||goal.stages.length>=200) throw Error("Hito vacío, demasiado largo o límite de etapas alcanzado.");
+            const checked=binding?validateRoadmapBinding(goal,useProjectsStore.getState().projects,binding):undefined;
             return {
               ...goal,
               stages: [
@@ -113,14 +121,26 @@ export const useGoalsStore = create<GoalsState>()(
                   title,
                   description,
                   status:
-                    goal.stages.length === 0
+                    goal.stages.every(s=>s.status==="completed")
                       ? "available"
                       : "locked",
+                  ...(checked?{deliveryBinding:checked}:{}),
                 },
               ],
             };
           }),
         })),
+
+      setStageBinding: (goalId,stageId,binding)=>set(state=>({goals:state.goals.map(goal=>{
+        if(goal.id!==goalId)return goal;
+        const stage=goal.stages.find(s=>s.id===stageId);
+        const effective=resolveRoadmapStages(goal,useProjectsStore.getState().projects,useDevelopmentStore.getState().projects).find(s=>s.id===stageId);
+        if(!stage||stage.status==="completed"||effective?.status==="completed")throw Error("No se modifica el criterio de un hito completado.");
+        const checked=binding?validateRoadmapBinding(goal,useProjectsStore.getState().projects,binding,stageId):undefined;
+        const stages=goal.stages.map(s=>s.id===stageId?{...s,deliveryBinding:checked}:s);
+        if(!stages.some(s=>s.deliveryBinding)){let available=false;return {...goal,stages:stages.map(s=>{if(s.status==="completed")return s;const status=available?"locked":"available";available=true;return {...s,status};})};}
+        return {...goal,stages};
+      })})),
 
       completeStage: (goalId, stageId) =>
         set((state) => ({
@@ -131,9 +151,10 @@ export const useGoalsStore = create<GoalsState>()(
               (stage) => stage.id === stageId
             );
 
+            const effective=resolveRoadmapStages(goal,useProjectsStore.getState().projects,useDevelopmentStore.getState().projects);
             if (
-              index === -1 ||
-              goal.stages[index].status !== "available"
+              index === -1 || goal.stages[index].deliveryBinding ||
+              effective[index].status !== "available"
             ) {
               return goal;
             }

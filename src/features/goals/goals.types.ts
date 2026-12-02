@@ -10,6 +10,7 @@ export interface GoalStage {
   description: string;
   status: GoalStageStatus;
   completedAt?: string;
+  deliveryBinding?: {projectId:string;version:string};
 }
 
 export interface Goal {

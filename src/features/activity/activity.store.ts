@@ -60,6 +60,7 @@ export const useActivityStore = create<ActivityState>()(
           activeTimer: {
             title,
             projectId, targetMinutes,
+            ...(projectId?.startsWith("pearl-demo:")?{demo:true}:{}),
             goalId,
             category,
             startedAt: now,
