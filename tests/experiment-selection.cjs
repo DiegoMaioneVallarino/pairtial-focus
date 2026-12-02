@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,f);
+const {planExperiment,experimentZip}=require('../src/features/development/experiment-selection.ts');
+const {record}=require('../src/features/development/archive.ts');
+const f=(path,n)=>({path,size:1,sha256:String(n).repeat(64)});
+const a=f('a',1),b=f('b',1),a2=f('a',2),b2=f('b',2),c=f('c',3);
+assert.deepEqual(planExperiment([a,b],[a,b2],[a2,b,c]).writes,[a2,c]);
+assert.deepEqual(planExperiment([a],[f('a',3)],[a2]).conflicts,['a']);
+assert.deepEqual(planExperiment([a],[a],[]).deletions,['a']);
+assert.deepEqual(planExperiment([a],[a2],[a2]).already,['a']);
+assert.deepEqual(planExperiment([a],[a2],[a]).writes,[]);
+assert.throws(()=>planExperiment([], [f('A',1)],[a]));
+(async()=>{const blob=new Blob(['hello']);const meta=await record('src/a.txt',await blob.arrayBuffer());const p=planExperiment([],[],[meta]);const zip=await experimentZip(p,[],async()=>blob);assert.equal(zip.type,'application/zip');assert.equal(new DataView(await zip.arrayBuffer()).getUint32(0,true),0x04034b50);await assert.rejects(experimentZip(p,[],async()=>new Blob(['wrong'])));await assert.rejects(experimentZip(planExperiment([a],[a],[]),[],async()=>blob));for(const f of ['ExperimentSelection.tsx','ExperimentLab.tsx']){const path='src/features/development/'+f;assert.deepEqual(ts.transpileModule(fs.readFileSync(path,'utf8'),{fileName:path,reportDiagnostics:true,compilerOptions:{jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).diagnostics,[]);}console.log('PASS Experiment Selection: three-way changes, conflicts, deletion block, collision, verified ZIP and TSX syntax');})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,6 +1,6 @@
 # Pairtial Glass: Lucid Build — Manual maestro de implementaciones
 
-## Estado actual: v0.35.2 — Time Travel (validación Electron pendiente)
+## Estado actual: v0.36.3 — Experiment Selection (integración por ZIP; validación Electron pendiente)
 Base de esta entrega: v0.32.3 (`rep.zip` y `assets.zip` con desktop). El usuario confirmó compilación de TypeScript/Vite y apertura nativa de v0.32.0 en Windows tras limpiar NODE_OPTIONS. Se excluyen dist, dependencias, repositorios y respaldos privados. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
 
 ## Roadmap vigente — Lucid Build
@@ -28,7 +28,7 @@ Base de esta entrega: v0.32.3 (`rep.zip` y `assets.zip` con desktop). El usuario
 | 5 · Experiment Lab | 0.36.0 | Save Slots | Entregada |
 | 5 · Experiment Lab | 0.36.1 | Variants | Implementada; validación Electron pendiente |
 | 5 · Experiment Lab | 0.36.2 | Parallel Experiments | Implementada parcialmente; validación Electron pendiente |
-| 5 · Experiment Lab | 0.36.3 | Promote Variant | Pendiente |
+| 5 · Experiment Lab | 0.36.3 | Experiment Selection / Promote Variant | Parcial: selección y exportación verificadas; incorporación manual mediante Build Playground |
 | 6 · Visual Feedback | 0.37.0 | Capturas y anotaciones | Pendiente |
 | 6 · Visual Feedback | 0.37.1 | Selección y dibujo | Pendiente |
 | 6 · Visual Feedback | 0.37.2 | Idea Board | Pendiente |
@@ -606,3 +606,8 @@ Desde Experiment Lab se seleccionan dos variantes del mismo Save Slot y se abren
 El agente permite hasta dos procesos únicamente con solicitud paralela explícita y comandos user-test de Vite autorizados, con host 127.0.0.1, puerto fijo diferente y --strictPort. Comprueba que el puerto esté libre antes de iniciar y reserva raíz y puerto hasta la finalización. No asigna puertos automáticamente ni garantiza que otro proceso externo no tome el puerto después de la comprobación. La vista paralela solo admite la URL anunciada correspondiente al puerto autorizado. Los comandos ordinarios siguen siendo exclusivos; Git, escritura y recuperación permanecen bloqueados durante las ejecuciones. Cada vista Electron conserva su sesión aislada y se limita a su origen. Salir no detiene los procesos; el límite de 120 s permanece. El ejemplo agent/parallel-experiments.example.json muestra dos configuraciones; usar rutas reales y el archivo externo de comandos autorizado, sin sobreescribir autorizaciones existentes. Se necesitan dependencias instaladas y comandos previamente configurados.
 
 Validación: 65/65 suites Node aprobadas, incluida prueba con dos procesos TCP de prueba (no Vite real), puertos repetidos/ocupados, ámbito de raíz y cancelación independiente. Sintaxis TSX comprobada. Compilación bloqueada por tipos vite/client y node ausentes; Electron simultáneo no verificado. Siguiente: v0.36.3 Experiment Selection, previa aprobación.
+
+
+## v0.36.3 — Experiment Selection
+Selección visual de variantes del Save Slot exacto; HoldConfirm prepara un ZIP de cambios de una variante activa aprobada. Comparación de tres inventarios: snapshot de origen verificado, carpeta original actual y captura de la variante. Se conservan cambios exclusivos del original; coincidencias se omiten; conflictos, eliminaciones pendientes, colisiones de rutas y políticas de exclusión incompatibles bloquean exportación. Se comprueban hashes, procesos activos y se repiten escaneos antes de exportar. No se escriben archivos de los proyectos ni se eliminan alternativas. El usuario importa el ZIP manualmente mediante Nueva build (rutas originales, sin prefijo ni recorte) y revisa nuevamente el resultado; el ZIP no bloquea cambios concurrentes posteriores ni garantiza compatibilidad semántica. No hay fusión automática ni registro persistente de ganador.
+Validación: 66/66 suites, incluida experiment-selection.cjs. Compilación completa bloqueada por tipos vite/client y node ausentes; Electron pendiente. No se modifican estilos globales ni pantallas ajenas al laboratorio.
