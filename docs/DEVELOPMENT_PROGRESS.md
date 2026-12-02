@@ -1,8 +1,8 @@
 # Pairtial Glass: Lucid Build — Manual maestro de implementaciones
 
-## Estado actual: v0.39.1.2 — Progress & Gamification (entrega parcial; aceptación pendiente)
+## Estado actual: v0.39.1.3 — Activity & Statistics (entrega parcial; aceptación pendiente)
 Base de esta entrega: v0.32.3 (`rep.zip` y `assets.zip` con desktop). El usuario confirmó compilación de TypeScript/Vite y apertura nativa de v0.32.0 en Windows tras limpiar NODE_OPTIONS. Se excluyen dist, dependencias, repositorios y respaldos privados. Se conservan los documentos históricos PEARL_* y las pruebas anteriores. No se reconstruyen resultados no comprobados de versiones anteriores a partir de suposiciones.
-**Roadmap activo Core Stable:** 0.38.0 Build Health, 0.38.1 ZIP Engine Hardening, 0.38.2 Safe Recovery, 0.38.3 Persistent History, 0.39.0 Runtime Stability, 0.39.1 Version Integrity (entregas parciales); 0.39.1.1 Project Context (entrega parcial), 0.39.1.2 Progress & Gamification (entrega parcial), 0.39.1.3 Activity & Statistics; 0.39.2 Desktop Distribution, 0.39.3 Release Candidate pendientes. 0.40.0 Core Stable condicionado a aceptación. Discovery e inteligencia/agentes quedan después; la tabla histórica de abajo conserva la numeración original, no la vigente.
+**Roadmap activo Core Stable:** 0.38.0 Build Health, 0.38.1 ZIP Engine Hardening, 0.38.2 Safe Recovery, 0.38.3 Persistent History, 0.39.0 Runtime Stability, 0.39.1 Version Integrity (entregas parciales); 0.39.1.1 Project Context (entrega parcial), 0.39.1.2 Progress & Gamification (entrega parcial), 0.39.1.3 Activity & Statistics (entrega parcial); 0.39.2 Desktop Distribution, 0.39.3 Release Candidate pendientes. 0.40.0 Core Stable condicionado a aceptación. Discovery e inteligencia/agentes quedan después; la tabla histórica de abajo conserva la numeración original, no la vigente.
 
 ## Roadmap vigente — Lucid Build
 
@@ -702,3 +702,12 @@ Validation: 73/73 automated suites passed, including a real TCP fixture for star
 - OP09/10 conservados y vinculados, OP11–15 implementados, OP16 parcial (respuesta visual sin aceptación Electron). No hay análisis automático de documentos Markdown ni criterios arbitrarios de requisitos, solo hitos explícitos. No se certifica la estabilidad.
 - Validación: 76/76 suites en ejecución general; tras refinamientos finales se repitieron específicamente project-roadmap y Pearl smoke (31 pruebas), ambas aprobadas. Sintaxis TS/TSX inspeccionada; compilación `npm run build` bloqueada por TS2688 (tipos vite/client y node ausentes). Electron y Windows pendientes. Véase TEST_RESULTS_v0.39.1.2.txt.
 - Numeración visible v0.39.1.2; SemVer npm/Electron `0.39.2-operations.2`. Siguiente: v0.39.1.3 Activity & Statistics. Después Desktop Distribution y Release Candidate.
+
+
+## v0.39.1.3 — Activity & Statistics (entrega parcial)
+
+- OP17–OP20: agregador derivado de Ledger, proyectos y Development Store, con semana local lunes–domingo, 84 celdas de Git, deduplicación por hash normalizado, entrega por proyecto/ID y sesión por ID. Excluye fechas futuras y registros inválidos; distingue historial ausente, registrado y cobertura parcial entre proyectos. Las sesiones se atribuyen al día de finalización; no se inventan categorías ni duración diaria de sesiones que cruzan medianoche. Los porcentajes redondeados suman 100 cuando hay tiempo.
+- OP21: celdas naranja seleccionables mediante teclado o ratón, inspector modal nativo con fecha, commits, entregas recibidas y sesiones finalizadas. No incorpora paneles permanentes ni modifica la distribución Pearl.
+- OP22–OP23: tarjetas superiores, gráficas, mosaico y actividad reciente comparten las reglas de cálculo. Reactividad desde stores; actualización del calendario cada 30 s y al recuperar foco. Commits locales confirmados desde Glass se registran con fecha y asunto observados en HEAD si están disponibles. Los commits externos siguen requiriendo importar historial; no se afirma cobertura completa del repositorio ni publicación remota.
+- OP24: sin nuevo almacenamiento persistente; selector y fuentes existentes conservados. 77/77 suites en la ejecución general; tras el refinamiento de registro Git se repitieron operaciones estadísticas, Pearl smoke (31 pruebas), Build Git y contexto, y se verificó sintaxis de 10 módulos. Compilación bloqueada por TS2688 (vite/client y node ausentes); no se verificó visualmente Electron/Windows ni el flujo de UI real del inspector. Véase TEST_RESULTS_v0.39.1.3.txt.
+- Numeración visible v0.39.1.3; SemVer npm/Electron `0.39.2-operations.3`. Siguiente: v0.39.2 Desktop Distribution. No se declara Core Stable.

@@ -1,0 +1,15 @@
+/* Only the interactive cells and transient inspector; dashboard geometry is unchanged. */
+.pf-commit-day{width:100%;padding:0;cursor:pointer;min-height:0;box-shadow:none;}
+.pf-commit-day:focus-visible{outline:2px solid #9663d3;outline-offset:2px;}
+.pf-commit-day:disabled{cursor:default;transform:none;}
+.pf-commit-day-dialog{position:fixed;inset:0;margin:auto;width:min(460px,calc(100vw - 32px));max-height:80vh;overflow:auto;box-sizing:border-box;border:1px solid #fff;border-radius:20px;padding:20px;background:linear-gradient(145deg,#fff,#f4edf9);color:#30243e;box-shadow:0 18px 70px #36244c40;}
+.pf-commit-day-dialog::backdrop{background:#29203645;backdrop-filter:blur(4px);}
+.pf-commit-day-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.pf-commit-day-dialog header button{border:0;border-radius:10px;padding:6px;background:#ebe1f6;color:#7856a5;cursor:pointer;}
+.pf-commit-day-dialog h3{margin:0 0 4px;font-size:17px;}
+.pf-commit-day-dialog small{font-size:11px;color:#766789;display:block;}
+.pf-commit-day-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0;}
+.pf-commit-day-totals>div{padding:10px;background:#fff;border:1px solid #e7dced;border-radius:12px;overflow-wrap:anywhere;}
+.pf-commit-day-totals strong{display:block;font-size:18px;}
+.pf-commit-day-list{display:grid;gap:6px;max-height:36vh;overflow:auto;margin-bottom:12px;}
+.pf-commit-day-list>div,.pf-commit-day-list>a{display:block;padding:9px;border-radius:9px;background:#ffffffb0;color:inherit;text-decoration:none;overflow-wrap:anywhere;}
