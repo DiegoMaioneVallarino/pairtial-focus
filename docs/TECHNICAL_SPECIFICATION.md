@@ -1,6 +1,6 @@
 # Pairtial Glass: Lucid Build — Especificación técnica
 
-Revisión vigente: v0.36.3 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
+Revisión vigente: v0.37.0 (revisión inicial v0.22.0). Documento de trabajo elaborado a partir de la base v0.21.8 y el roadmap acordado. No implica que todos los requisitos estén satisfechos.
 
 ## Propósito
 Entorno local de gestión del desarrollo asistido por IA. Conservar el contexto, las entregas, los cambios y evidencias, evitando el registro manual cuando hay evidencia directa. Mantener la experiencia Pearl y los módulos de productividad existentes.
@@ -419,3 +419,8 @@ Validación: 65/65 suites Node aprobadas, incluida prueba con dos procesos TCP d
 ## v0.36.3 — Experiment Selection
 Selección visual de variantes del Save Slot exacto; HoldConfirm prepara un ZIP de cambios de una variante activa aprobada. Comparación de tres inventarios: snapshot de origen verificado, carpeta original actual y captura de la variante. Se conservan cambios exclusivos del original; coincidencias se omiten; conflictos, eliminaciones pendientes, colisiones de rutas y políticas de exclusión incompatibles bloquean exportación. Se comprueban hashes, procesos activos y se repiten escaneos antes de exportar. No se escriben archivos de los proyectos ni se eliminan alternativas. El usuario importa el ZIP manualmente mediante Nueva build (rutas originales, sin prefijo ni recorte) y revisa nuevamente el resultado; el ZIP no bloquea cambios concurrentes posteriores ni garantiza compatibilidad semántica. No hay fusión automática ni registro persistente de ganador.
 Validación: 66/66 suites, incluida experiment-selection.cjs. Compilación completa bloqueada por tipos vite/client y node ausentes; Electron pendiente. No se modifican estilos globales ni pantallas ajenas al laboratorio.
+
+
+## v0.37.0 — Visual Capture & Annotations
+Visual Feedback 1/4. Capturar y anotar desde Application Viewer guarda primero la captura real mediante Evidence Manager y abre su copia congelada; también se accede a capturas existentes de la build desde Project Workspace. No detiene el proceso ni altera la imagen original. Selección rectangular por arrastre, marcas numeradas, selección de observaciones, visibilidad y deshacer creación durante la sesión. Coordenadas normalizadas al tamaño de la imagen, persistencia localStorage por proyecto, entrega, evidencia y SHA-256; lectura de imagen verificada por Evidence Manager. Hasta 100 regiones por captura y 2000 caracteres por nota. No cambia evaluaciones humanas existentes ni incluye todavía las marcas en los paquetes User Test; se exportarán en Feedback Package. No hay dibujo libre, flechas, identificación DOM ni sincronización entre ventanas. Los datos permanecen en el perfil local; no se guardan en el repositorio.
+Validación: 67/67 suites Node, incluida visual-annotations.cjs (geometría, ámbito, identidad hash, persistencia simulada y sintaxis TSX). npm run build bloqueado por tipos vite/client y node ausentes; arrastre, captura y persistencia en Electron pendientes de validación. Se conserva dashboard, menú salvo versión, Pearl y pantallas ajenas. Siguiente: v0.37.1 Selection & Drawing, previa aprobación.

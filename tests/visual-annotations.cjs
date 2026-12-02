@@ -1,0 +1,9 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,f);
+const {annotationKey,regionBetween,parseAnnotations,saveAnnotations,loadAnnotations}=require('../src/features/development/visual-annotations.ts');
+const a={projectId:'p',deliveryId:'d',id:'c',sha256:'a'},b={...a,deliveryId:'other'};assert.notEqual(annotationKey(a),annotationKey(b));assert.notEqual(annotationKey(a),annotationKey({...a,sha256:'b'}));
+const region=regionBetween({x:1.1,y:.8},{x:-.2,y:.3});assert.deepEqual(region,{x:0,y:.3,width:1,height:.5});assert.throws(()=>regionBetween({x:NaN,y:0},{x:1,y:1}));
+const rows=[{id:'a',region,note:'Cambiar panel'}];assert.deepEqual(parseAnnotations(JSON.stringify(rows)),rows);assert.throws(()=>parseAnnotations(JSON.stringify([...rows,...rows])));assert.throws(()=>parseAnnotations(JSON.stringify([{...rows[0],region:{...region,width:2}}])));assert.throws(()=>parseAnnotations(JSON.stringify([{id:'x'}])));
+const store=new Map();global.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};saveAnnotations(a,rows);assert.deepEqual(loadAnnotations(a),rows);assert.deepEqual(loadAnnotations(b),[]);
+for(const f of ['VisualFeedback.tsx','ApplicationViewer.tsx','CreativeWorkspace.tsx']){const path='src/features/development/'+f;assert.deepEqual(ts.transpileModule(fs.readFileSync(path,'utf8'),{fileName:path,reportDiagnostics:true,compilerOptions:{jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).diagnostics,[]);}
+console.log('PASS Visual Feedback: coordinate normalization, scope, hash identity, persistent annotation records, validation and TSX syntax');
