@@ -1,6 +1,6 @@
 {
   "name": "pairtial-glass-desktop",
-  "version": "0.39.2-operations.4",
+  "version": "0.39.2-operations.5",
   "private": true,
   "type": "module",
   "main": "main.mjs",

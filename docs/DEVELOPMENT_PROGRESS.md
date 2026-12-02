@@ -721,3 +721,9 @@ Validation: 73/73 automated suites passed, including a real TCP fixture for star
 - Numeración visible 0.39.1.4; SemVer npm/Electron 0.39.2-operations.4. No se modifica el dashboard.
 - Validación: 8 pruebas de Build Chain (incluye 48 ZIP de ensayo y persistencia simulada mediante adaptador), 8 ZIP Hardening, 11 Snapshot Storage, navegación. No se ejecutó la suite completa ni se verificó IndexedDB en Electron; compilación bloqueada por tipos vite/client y node ausentes.
 - Siguiente: v0.39.1.5 Sequential Build Runner: cola persistente, revalidación de base, Safe Apply, tests opcionales, decisiones frente a errores y recuperación. No saltar una escritura de resultado incierto sin recuperar o verificar el disco; una omisión de delta puede invalidar siguientes versiones.
+
+## v0.39.1.5 — Sequential Build Runner (entrega parcial)
+- Aplicador de cadenas archivadas mediante el flujo seguro existente, selección de política de tests y errores, pausa en límites de build, journal en el workspace, reconciliación explícita tras interrupciones.
+- Mantiene una entrega pendiente como máximo; no inventa aprobaciones. Tests fallidos ignorables solo con referencia verificada; escrituras inciertas bloqueadas.
+- Pruebas del coordinador con adaptadores simulados y regresiones del agente HTTP de recuperación. No se verificó el flujo de 48 aplicaciones reales integrado en Electron. Compilación bloqueada por dependencias faltantes; no se ejecutó la suite completa.
+- Siguiente: GitHub Remote Integration; luego Chain Git Integration.
