@@ -16,7 +16,7 @@ const protectedNames=new Set(['.git','node_modules','dist','build','coverage','.
 export function protectedPath(p){return p.toLowerCase().split('/').some(x=>protectedNames.has(x)||x.startsWith('.pairtial-apply-')||x==='.env'||(x.startsWith('.env.')&&!['.env.example','.env.sample','.env.template'].includes(x))||/\.(pem|key|p12|pfx)$/.test(x));}
 class Rejected extends Error{constructor(status,message){super(message);this.status=status;}}
 const reject=(status,message)=>{throw new Rejected(status,message);};
-function parts(p,empty=false){if(p===''&&empty)return [];if(typeof p!=='string'||p.length>4096||p.split('/').length>65||/[\\:\x00-\x1f<>"|?*]/.test(p)||p.split('/').some(x=>!x||x==='.'||x==='..'||/[. ]$/.test(x)||/^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/i.test(x)))reject(400,'Ruta relativa no válida.');if(protectedPath(p))reject(403,'Ruta protegida.');return p.split('/');}
+function parts(p,empty=false){if(p===''&&empty)return [];if(typeof p!=='string'||p.length>1024||p.split('/').length>65||/[\\:\x00-\x1f<>"|?*]/.test(p)||p.split('/').some(x=>!x||x==='.'||x==='..'||x.length>255||/[. ]$/.test(x)||/^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?: *\.|$)/i.test(x)))reject(400,'Ruta relativa no válida.');if(protectedPath(p))reject(403,'Ruta protegida.');return p.split('/');}
 const same=(a,b)=>process.platform==='win32'?a.toLowerCase()===b.toLowerCase():a===b;
 const identity=s=>`${s.dev}:${s.ino}`;
 const stable=(a,b)=>identity(a)===identity(b)&&a.size===b.size&&a.mtimeMs===b.mtimeMs&&a.ctimeMs===b.ctimeMs;

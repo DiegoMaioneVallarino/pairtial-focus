@@ -1,10 +1,9 @@
-import { safePath, type FileRecord } from './archive';
+import type { FileRecord } from './archive';
+import {validatePortablePath} from './portable-path';
 import { excludedPath, defaultExclusions } from './workspace-policy';
 /** Never interpret executable content; all paths are relative to the project root. */
 export function deliveryPath(path:string):string {
- safePath(path);
- if(path.length>1024||path.split('/').some(p=>p.length>255||/[<>"|?*]/.test(p)||/[. ]$/.test(p)||/^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/i.test(p)))throw new Error(`Ruta incompatible con Windows: ${path}`);
- return path;
+ return validatePortablePath(path);
 }
 /** Reject file/directory collisions, including on case-insensitive workspaces. */
 export function validateDeliveryPaths(files:readonly FileRecord[],baseline:readonly FileRecord[]=[]){

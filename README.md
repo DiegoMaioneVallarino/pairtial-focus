@@ -147,3 +147,11 @@ Discovery se incorpora al menú principal, después de Proyectos, con ruta indep
 ## v0.38.0 — Build Health (partial)
 
 Unified health diagnostics and lockfile inventory, explicit verification commands, restricted desktop status and JSON export in existing Environment Manager. 71/71 suites passed. Full compilation and Windows GUI acceptance blocked by missing local dependencies; see [Build Health](docs/BUILD_HEALTH.md). Core Reliability remains in progress; Discovery and agents remain deferred.
+
+
+## v0.38.1 — ZIP Engine Hardening (partial)
+- The existing import workflow now supports full-project comparison at root and partial delivery mode. Missing paths are informational and always preserved. Protocol v1 stays partial and unmodified.
+- ZIP reads use bounded Blob slices and per-entry DEFLATE streams; the complete compressed archive is not copied into a renderer ArrayBuffer by the parser. Central directory capped at 16 MiB. Validate all local/central headers, data descriptors, overlapping ranges, unsupported flags/types, portable paths and directory/file collisions before inflation; excluded contents are not inflated or CRC-checked.
+- Display entry-count progress and allow cancellation during analysis, never during a write transaction. Desktop IPC, protocol unpacking, snapshot retention and Base64 apply still have memory costs.
+- Existing 100 MiB archive, 50 MiB per-file, 200 MiB inventory, 2500 entries in inventory and 32 MiB write limits remain. ZIP64, encrypted and multipart archives are unsupported.
+- Explicit deletion and individual change selection deferred; no deletion is inferred from omission. Recovery must be verified before destructive writes. Build Health compilation and Windows/Electron validation remain open.
