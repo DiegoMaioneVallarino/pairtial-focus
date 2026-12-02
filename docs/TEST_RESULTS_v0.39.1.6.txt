@@ -1,0 +1,53 @@
+Pairtial Glass v0.39.1.6 — targeted verification
+PASS strict GitHub URL allowlist
+PASS status is read only
+PASS fetch requires fingerprint and records tracking ref
+PASS push preview stale after remote change
+PASS push rejects dirty tree, publishes exact reviewed HEAD without force
+PASS pull with physical changes blocked
+PASS custom configuration rejected before network
+PASS recovery lock blocks network
+8 remote Git tests passed (real local repository, simulated network)
+PASS explicit write capability and mandatory confirmation
+PASS stage preview is read only; literal selection stages only one file
+PASS unstage preserves working file
+PASS same status but changed bytes invalidates stage proposal
+PASS commit uses exactly reviewed index; stale index rejected
+PASS branch creation does not switch HEAD
+PASS switch rejects dirty tree, then changes clean branch
+PASS protected paths and existing recovery lock block operation
+PASS switch refuses target containing protected path change
+PASS assume-unchanged and skip-worktree block writes
+PASS approved-build operation: exact paths, stale bytes, new branch and commit
+PASS approved-build rejects divergent branch and preexisting staged changes
+PASS Git operation disabled without separate permission
+13 Git operations tests passed
+PASS Git opt-in and authentication
+PASS real HEAD, current branch, local branches and commit parent
+PASS staged and unstaged states, paths with spaces, protected path redaction
+PASS index and worktree not modified by inspection
+PASS empty repo and unborn branch
+PASS reject non-repository, linked gitdir, unknown roots and arbitrary arguments
+PASS reject external config include and clean filter
+PASS detached HEAD
+PASS rename shown as add/delete and no arbitrary .git access
+9 Git integration tests passed
+PASS build Git approval, scope, staged changes, fingerprints and syntax
+PASS Lucid navigation routes, workspace destinations and version parity (static/domain)
+PASS Discovery independent route and main navigation
+Syntax check:
+PASS syntax src/features/development/GitRemote.tsx
+PASS syntax src/features/development/GitIntegration.tsx
+PASS syntax src/features/development/local-agent.ts
+Full build attempt:
+
+> pairtial-glass@0.39.2-operations.6 build
+> tsc -b && vite build
+
+error TS2688: Cannot find type definition file for 'vite/client'.
+  The file is in the program because:
+    Entry point of type library 'vite/client' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+Build exit: 1

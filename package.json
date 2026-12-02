@@ -1,7 +1,7 @@
 {
   "name": "pairtial-glass",
   "private": true,
-  "version": "0.39.2-operations.5",
+  "version": "0.39.2-operations.6",
   "type": "module",
   "scripts": {
     "dev": "vite",

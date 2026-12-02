@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {GitBranch,GitCommitHorizontal,RefreshCw,FileDiff,Download,ShieldCheck} from 'lucide-react';
 import {agentConnection,inspectAgentGit,isAgentHandle,type GitObservation} from './local-agent';
 import {emptyWorkspace,useDevelopmentStore} from './development.store';
+import {GitRemote} from './GitRemote';
 import {GitOperations} from './GitOperations';
 import './git-integration.css';
 const short=(s:string)=>s.slice(0,8);
@@ -21,6 +22,7 @@ export function GitIntegration({projectId}:{projectId:string}){
  {view==='changes'&&<><p className="sf-muted">Sin contenido de archivos. Renombres se muestran como altas y bajas; submódulos no inspeccionados. Los conteos de índice y árbol pueden solaparse.</p><div className="pf-git-changes">{changes.slice(shownPage*50,shownPage*50+50).map(c=><div key={c.path}><FileDiff size={16}/><strong>{c.path}</strong><small title="Índice">{state(c.index)}</small><small title="Árbol de trabajo">{state(c.worktree)}</small></div>)}</div></>}
  {view==='branches'&&<><p className="sf-muted">Ramas locales · {data.branches.length}{data.moreBranches?'+':''}</p><div className="pf-git-changes">{branches.slice(shownPage*50,shownPage*50+50).map(b=><div key={b.name}><GitBranch size={16}/><strong>{b.name}</strong><small>{short(b.hash)}</small>{b.name===data.branch&&<small>Actual</small>}</div>)}</div></>}
  {!total&&<p className="sf-muted">Sin resultados en esta vista.</p>}{total>50&&<div className="pf-git-pages"><button disabled={shownPage===0} onClick={()=>setPage(shownPage-1)}>Anterior</button><small>{shownPage+1} / {Math.ceil(total/50)}</small><button disabled={(shownPage+1)*50>=total} onClick={()=>setPage(shownPage+1)}>Siguiente</button></div>}
+ {handle&&<GitRemote key={handle} handle={handle} busy={busy} onBusy={setBusy} onRefresh={refresh}/>}
  {handle&&<GitOperations key={handle} projectId={projectId} handle={handle} data={data} onRefresh={refresh} busy={busy} onBusy={setBusy}/>}
  </>}</section>;
 }

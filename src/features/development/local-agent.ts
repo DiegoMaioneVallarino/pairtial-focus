@@ -106,3 +106,10 @@ export async function refreshAgentRoots(){
  c.roots=data.roots;return agentConnection()!;})();
  refreshing={connection:c,promise};try{return await promise;}finally{if(refreshing?.promise===promise)refreshing=undefined;}
 }
+
+export type RemoteGitOperation='remote-status'|'remote-fetch'|'remote-pull'|'remote-push';
+export interface RemoteGitProposal {rootId:string;operation:RemoteGitOperation;head:string;branch:string;url:string;remoteHead:string|null;trackingHead:string|null;fingerprint:string;completedAt?:string;result?:GitObservation}
+export async function agentRemoteGit(handleId:string,operation:RemoteGitOperation,proposal?:RemoteGitProposal):Promise<RemoteGitProposal>{
+ const c=connection,root=c?.roots.find(r=>agentHandleId(r.id)===handleId);if(!c?.gitWrite||!root)throw Error('Se requiere autorización Git de escritura.');
+ const res=await agentFetch(c,`/v1/git/${proposal?'execute':'preview'}`,{method:'POST',headers:{Authorization:`Bearer ${c.token}`,'Content-Type':'application/json'},body:JSON.stringify({root:root.id,operation,...(proposal?{confirm:true,fingerprint:proposal.fingerprint}:{})}),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(120000)});const data=await res.json();current(c);if(!res.ok)throw Error(data.error??`HTTP ${res.status}`);if(data.rootId!==root.id||data.operation!==operation||!/^[a-f0-9]{64}$/.test(data.fingerprint)||!/^https:\/\/github\.com\//.test(data.url)||proposal&&(!data.completedAt||data.fingerprint!==proposal.fingerprint||data.result?.rootId!==root.id))throw Error('Respuesta remota incierta.');return data;
+}
