@@ -13,6 +13,11 @@ assert(app.includes('path="developer-tools"'));
 const workspace=fs.readFileSync('src/features/development/workspace-view.ts','utf8');
 for(const {tab} of developerSpaces)assert(workspace.includes(`'${tab}'`));
 assert.equal(projectDestination('a/b?c','tests'),'/projects/a%2Fb%3Fc?tab=tests');
-assert.equal(require('../package.json').version,'0.37.3');
-assert.equal(require('../desktop/package.json').version,'0.37.3');
+assert.equal(require('../package.json').version,'0.38.0');
+assert.equal(require('../desktop/package.json').version,'0.38.0');
 console.log('PASS Lucid navigation routes, workspace destinations and version parity (static/domain)');
+
+assert(app.includes('path="discovery" element={<DiscoveryPage />}'));
+assert(fs.readFileSync("src/components/layout/Sidebar.tsx","utf8").includes('label:"Discovery",path:"/discovery"'));
+assert(fs.readFileSync("src/components/layout/AppShell.tsx","utf8").includes('"/discovery"'));
+console.log("PASS Discovery independent route and main navigation");

@@ -1,16 +1,18 @@
 import {useEffect,useRef,useState} from 'react';
-import {CheckCircle,AlertCircle,Monitor,RefreshCw} from 'lucide-react';
-import {desktopBridge,type EnvironmentReport} from './bridge';
+import {CheckCircle,AlertCircle,Monitor,RefreshCw,Download} from 'lucide-react';
+import {desktopBridge,type EnvironmentReport,type DesktopStatus} from './bridge';
 import './environment.css';
 const titles:Record<string,string>={'ready-to-attempt':'Todo preparado para intentar arrancar','needs-dependencies':'Faltan bibliotecas','needs-tools':'Faltan herramientas','review':'Necesita atención',unknown:'Entorno por identificar'};
 export function EnvironmentCard({handleId,compact=false}:{handleId?:string;compact?:boolean}){
- const [report,setReport]=useState<EnvironmentReport>(),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ const [report,setReport]=useState<EnvironmentReport>(),[error,setError]=useState(''),[busy,setBusy]=useState(false),[engine,setEngine]=useState<DesktopStatus>();
  const generation=useRef(0),lock=useRef(false);const rootId=handleId?.startsWith('agent:')?handleId.slice(6):undefined;
- useEffect(()=>{generation.current++;setReport(undefined);setError('');return()=>{generation.current++;};},[rootId]);
- async function inspect(){const bridge=desktopBridge();if(!bridge||lock.current)return;lock.current=true;const ticket=++generation.current;setBusy(true);setError('');setReport(undefined);try{const next=await bridge.environment(rootId);if(ticket===generation.current)setReport(next);}catch(e){if(ticket===generation.current)setError(e instanceof Error?e.message:String(e));}finally{lock.current=false;setBusy(false);}}
+ useEffect(()=>{generation.current++;setReport(undefined);setEngine(undefined);setError('');return()=>{generation.current++;};},[rootId]);
+ async function inspect(){const bridge=desktopBridge();if(!bridge||lock.current)return;lock.current=true;const ticket=++generation.current;setBusy(true);setError('');setReport(undefined);setEngine(undefined);try{const status=await bridge.status();if(ticket===generation.current)setEngine(status);if(!status.ready)throw Error('Motor integrado no disponible.');const next=await bridge.environment(rootId);if(ticket===generation.current)setReport(next);}catch(e){if(ticket===generation.current)setError(e instanceof Error?e.message:String(e));}finally{lock.current=false;setBusy(false);}}
  if(!desktopBridge()||handleId&&!rootId)return null;
+ function exportHealth(){const data={schema:1,checkedAt:new Date().toISOString(),engine:engine?{ready:engine.ready,transport:engine.transport}:null,report:report??null,error:error?'Consulta de entorno fallida':null};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='glass-environment-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}
  const project=report?.project,ready=project?.status==='ready-to-attempt',missing=report?.tools.filter(t=>t.state!=='available')??[];
  return <section className={`glass-env ${compact?'compact':''}`} aria-label="Preparación de la aplicación"><header><span className="glass-env-icon"><Monitor size={23}/></span><div><h3>{rootId?'Preparación de tu aplicación':'Herramientas de tu computadora'}</h3><p>{rootId?'Descubre qué necesita para poder probarla.':'Comprueba las herramientas de desarrollo disponibles.'}</p></div><button type="button" disabled={busy} onClick={()=>void inspect()}><RefreshCw size={15}/>{busy?'Revisando…':report?'Actualizar':'Comprobar'}</button></header>
+ {engine&&<p role="status">Motor integrado: {engine.ready?'disponible':'no disponible'} · IPC {engine.transport==='ipc'?'confirmado':'sin confirmar'}. {engine.warnings.length} avisos.</p>}{(report||error)&&<button type="button" onClick={exportHealth}><Download size={15}/> Exportar diagnóstico</button>}
  {error&&<p className="glass-env-error" role="alert">{error}</p>}
  {report&&<><div className="glass-env-result" role="status">{(rootId?ready:!missing.length)?<CheckCircle size={21}/>:<AlertCircle size={21}/>}<div><strong>{project?titles[project.status]??'Por comprobar':missing.length?'Hay herramientas por comprobar':'Herramientas disponibles'}</strong><p>{project?.message??(missing.length?'Si acabas de instalar una herramienta, reinicia Glass y vuelve a comprobar.':'Node.js, npm y Git respondieron a la comprobación de versión.')}</p></div></div>
  {project?.technologies.length? <div className="glass-env-tags">{project.technologies.map(t=><span key={t}>{t}</span>)}</div>:null}

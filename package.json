@@ -1,7 +1,7 @@
 {
   "name": "pairtial-glass",
   "private": true,
-  "version": "0.37.3",
+  "version": "0.38.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +11,9 @@
     "desktop:install": "npm --prefix desktop install --no-audit --no-fund",
     "desktop": "npm run build && npm --prefix desktop start",
     "desktop:open": "npm --prefix desktop start",
-    "test": "node tests/run-suites.mjs"
+    "test": "node tests/run-suites.mjs",
+    "health": "node scripts/build-health.mjs",
+    "health:verify": "node scripts/build-health.mjs --verify"
   },
   "dependencies": {
     "lucide-react": "^1.60.0",

@@ -30,3 +30,7 @@ dist-ssr
 # Local desktop authorization (never commit)
 /glass-desktop.local.json
 /pairtial-glass-profile*.json
+
+# Local diagnostics can contain internal project paths or compiler output
+/build-health-report.json
+/.glass-health-*/

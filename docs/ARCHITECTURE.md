@@ -777,3 +777,7 @@ Validación: 68/68 suites Node aprobadas, incluida selection-drawing.cjs (geomet
 Lienzo por proyecto con notas, referencias raster locales, capturas verificadas y anotaciones existentes, conexiones, grupos visuales, arrastre, redimensionado y zoom. Persistencia localStorage con límite de 3,500,000 caracteres por tablero, 80 objetos y 160 conexiones; referencias de hasta 2 MiB. Los grupos son fondos visuales, no contenedores jerárquicos. Las capturas se referencian sin duplicar archivos; las anotaciones se consultan al abrir. No se exporta todavía el tablero en Feedback Package. No se modifican las evidencias originales. Siguiente: v0.37.3 Feedback Package, previa aprobación.
 
 Validación: 69/69 suites Node aprobadas, incluida idea-board.cjs. npm run build bloqueado por los tipos vite/client y node ausentes (TS2688). Interacciones, imágenes y persistencia real en Electron pendientes de validación.
+
+## v0.38.0 — Build Health (partial)
+
+Unified health diagnostics and lockfile inventory, explicit verification commands, restricted desktop status and JSON export in existing Environment Manager. 71/71 suites passed. Full compilation and Windows GUI acceptance blocked by missing local dependencies; see [Build Health](BUILD_HEALTH.md). Core Reliability remains in progress; Discovery and agents remain deferred.
