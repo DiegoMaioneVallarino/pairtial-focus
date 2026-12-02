@@ -14,7 +14,7 @@ export async function historicalSnapshot(projectId:string,delivery:Delivery,port
 }
 /** Export only original source paths, never a manifest or overlay in the project tree. */
 export async function historicalSourceZip(m:SnapshotManifest,read=readSnapshotFile,progress?:(n:number)=>void):Promise<Blob>{
- validateManifest(m);if(m.kind!=='workspace'||!m.deliveryId||!m.files.length)throw Error('Se requiere un snapshot completo vinculado a una entrega.');
+ validateManifest(m);if(m.kind!=='workspace'||(!m.deliveryId&&!m.saveSlot)||!m.files.length)throw Error('Se requiere un snapshot completo vinculado a una entrega.');
  const entries=[];for(const f of m.files){const b=await verifiedBlob(f,await read(m,f.path));entries.push({path:f.path,data:new Uint8Array(await b.arrayBuffer())});progress?.(entries.length);}
  return new Blob([makeBinaryZip(entries,workspaceLimits.totalBytes+8*1024*1024)],{type:'application/zip'});
 }

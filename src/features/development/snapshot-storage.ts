@@ -7,6 +7,7 @@ import {makeBinaryZip} from './context-export';
 
 export interface SnapshotManifest {
  schema:1; id:string; projectId:string; kind:'workspace'|'delivery'; label:string; createdAt:string;
+ saveSlot?:boolean; intention?:string; sourceDeliveryId?:string; coverEvidenceId?:string;
  rootName?:string; rootHandleId?:string; deliveryId?:string; version?:string; exclusions:string[]; files:FileRecord[];
 }
 export type CapturedSnapshot={files:FileRecord[];blobs:Map<string,Blob>};
