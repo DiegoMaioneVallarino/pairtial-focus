@@ -1,0 +1,5 @@
+
+
+## v0.35.3 — Build Comparison
+Comparador de dos entregas por ID, accesible desde Gallery y Timeline. Reutiliza capturas verificadas y sus URLs existentes; permite escoger evidencia por lado y seleccionar otra build. Modos antes, después, deslizador, lado a lado, superposición y mapa RGBA de diferencias. El mapa exige dimensiones idénticas y un máximo de 8 millones de píxeles, no reescala para calcular diferencias; cambios de estado y encuadre pueden producir diferencias sin implicar regresión. Resumen de intención, cambios de entrega, comprobaciones, última suite, decisión humana y recibo Git realmente registrados; no ejecuta dos aplicaciones simultáneamente ni deduce capacidades desde screenshots. No modifica repositorios ni evidencias. Dashboard, Pearl y menú salvo versión conservados. Hotfix GitOperations conservado.
+Validación: 62/62 suites, incluidas pruebas de comparación de píxeles, selección e identidad y sintaxis TSX. Compilación bloqueada por tipos vite/client y node ausentes; interacción Canvas y Electron no verificada de extremo a extremo. Siguiente: v0.36.0 Experiment Lab, previa aprobación de diseño.

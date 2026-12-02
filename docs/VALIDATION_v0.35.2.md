@@ -1,0 +1,2 @@
+# Validación v0.35.2
+61/61 suites (NODE_PATH con TypeScript global). Nueva prueba de identidad de snapshot, exclusión de entregas parciales, integridad y rutas del ZIP histórico. Sintaxis TS/TSX de TimeTravel, BuildGallery, time-travel y GitOperations comprobada. No equivale a compilación de tipos ni ejecución Electron. `npm run build` bloqueado por ausencia de vite/client y node. Copia gestionada reutiliza el endpoint existente; integración UI no ejecutada. No se modifican ramas ni archivos del proyecto original. No se ejecutan comandos automáticamente.
