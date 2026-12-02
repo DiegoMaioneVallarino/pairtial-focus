@@ -8,7 +8,7 @@ export interface StudioInput extends CreateProjectInput {
   setup: Omit<ProjectSetup, 'reviewedAt'>;
   coverVariant: number;
   reviewed: boolean;
-  initial?: Pick<import('../development/development.store').Workspace,'baseline'|'binding'>;
+  initial?: Pick<import('../development/development.store').Workspace,'baseline'|'binding'|'experimentOrigin'>;
 }
 /** Keep the existing stores and persistence keys. Never activate a project with unfinished context. */
 export function createStudioProject(input: StudioInput): string {

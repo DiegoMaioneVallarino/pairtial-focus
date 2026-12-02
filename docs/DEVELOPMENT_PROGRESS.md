@@ -24,9 +24,9 @@ Base de esta entrega: v0.32.3 (`rep.zip` y `assets.zip` con desktop). El usuario
 | 4 · Build Gallery | 0.35.0 | Galería con capturas reales | Entregada |
 | 4 · Build Gallery | 0.35.1 | Timeline | Entregada con hotfix |
 | 4 · Build Gallery | 0.35.2 | Time Travel | Parcial: copias independientes; preparación del runtime manual |
-| 4 · Build Gallery | 0.35.3 | Comparación funcional e historial | Pendiente |
-| 5 · Experiment Lab | 0.36.0 | Save Slots | Pendiente |
-| 5 · Experiment Lab | 0.36.1 | Variants | Pendiente |
+| 4 · Build Gallery | 0.35.3 | Comparación funcional e historial | Entregada |
+| 5 · Experiment Lab | 0.36.0 | Save Slots | Entregada |
+| 5 · Experiment Lab | 0.36.1 | Variants | Implementada; validación Electron pendiente |
 | 5 · Experiment Lab | 0.36.2 | Visual Compare | Pendiente |
 | 5 · Experiment Lab | 0.36.3 | Promote Variant | Pendiente |
 | 6 · Visual Feedback | 0.37.0 | Capturas y anotaciones | Pendiente |
@@ -593,3 +593,9 @@ Validación: 62/62 suites, incluidas pruebas de comparación de píxeles, selecc
 ## v0.36.0 — Save Slots
 Experiment Lab 1/4. Acceso desde Project Workspace. Guarda el contenido observado de la carpeta vinculada aunque no coincida con la referencia de build, sin commit ni escritura en el proyecto. Reutiliza Snapshot Storage con metadatos explícitos de Save Slot, deduplicación SHA-256 y segundo escaneo de inventario; rechaza procesos activos del agente y cambios de referencia. No es una captura atómica: detener ediciones externas. Nombre e intención opcionales, tarjetas ilustradas y HoldConfirm. Si el inventario coincide con la build actual, vincula una captura previa verificada como referencia, no como captura nueva del slot. Si no hay evidencia válida, muestra un icono. Recuperación y exportación por Time Travel, en repositorios independientes; no instala ni inicia aplicaciones históricas automáticamente. Límites existentes de snapshots (2500 archivos, 200 MiB total, 50 MiB por archivo) e importación gestionada (32 MiB). No guarda RAM, estado de ejecución, dependencias ni archivos excluidos. Almacenamiento IndexedDB local, exportar copias de seguridad. Dashboard, Pearl, menú salvo versión y galería conservados.
 Validación: 63/63 suites, incluida prueba de ámbito, identidad, exportación verificada y sintaxis TSX. Compilación bloqueada por tipos vite/client y node ausentes; persistencia y recuperación desde Electron no probadas de extremo a extremo. Siguiente: v0.36.1 Experimental Variants, previa aprobación.
+
+
+## v0.36.1 — Experimental Variants
+Experiment Lab agrupa proyectos registrados por experimentOrigin (projectId, slotId, createdAt). Reutiliza Time Travel, verificación de snapshots y Managed Repositories para crear copias independientes. Cada alternativa conserva sus propios registros y evidencias; las portadas históricas se identifican como tales. No se fusionan archivos, no se inicia ejecución paralela ni se cambia el proyecto original. Las copias requieren Git y Managed Repositories; mantienen el límite de importación de 32 MiB. Siguiente: v0.36.2 Parallel Experiments, previa aprobación.
+
+Validación v0.36.1: 64/64 suites aprobadas; compilación bloqueada por tipos vite/client y node ausentes; Electron no verificado.
