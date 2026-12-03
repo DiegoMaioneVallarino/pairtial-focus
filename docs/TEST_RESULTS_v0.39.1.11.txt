@@ -1,0 +1,173 @@
+=== build-chain.cjs ===
+PASS 48 progressive deliveries are sorted numerically, not lexically
+PASS unknown version must be supplied; known and duplicate labels are blocked
+PASS gap detection and manual order
+PASS archive 48 real ZIPs, one at a time; preserve policy and verified bytes
+PASS corrupt ZIP pauses; replacing it allows continuation without replay
+PASS skip policy records error and continues without marking failed item archived
+PASS pause at safe boundary
+PASS wrapper removal and protected files; reject protocol packages
+8 Build Chain tests passed; TSX syntax checked
+=== chain-runner.cjs ===
+PASS 48 builds sequentially, tests off, journal before write
+PASS tests optional and failure prompts; ignore preserves application
+PASS retry tests without reapplying
+PASS skip preflight failure but not uncertain write
+PASS failed inventory preflight cannot be skipped
+PASS partial after missing or skipped predecessor blocks
+PASS partial with numerical gap blocks even with consecutive positions
+PASS pause after boundary and resume
+PASS interrupted applying or testing blocked after persisted reload
+PASS test failure with modified inventory cannot be ignored
+10 chain runner tests passed; syntax checked
+=== chain-git.cjs ===
+PASS 48 sequential commits; checkpoint before commit, parent pinned
+PASS failed tests require decision; ignoring commits with nonapproved state
+PASS commit failure cannot skip or reapply; subsequent build untouched
+PASS interrupted commit recovery blocks without auto repeat
+PASS safe pre-write skip does not generate a commit
+PASS branch or head drift blocks before file application
+PASS exact paths, no foreign changes or staged index
+PASS result needs exact parent and clean tree
+PASS messages distinguish untested and failed from passed
+9 chain Git tests passed; syntax checked
+=== commit-workflow.cjs ===
+PASS explicit manifest message, version fallback and filename inference
+PASS commit only exact changed paths; no tests required
+PASS reject extra staged missing or duplicate paths and mismatched content
+PASS deferred state stays resumable; uncertain and committed cannot retry
+PASS reject superseded restored resolved and pending references
+PASS validate result parent, branch, clean tree, first commit
+PASS single importer links workflow; chain bypasses duplicate prompt; syntax
+7 commit workflow tests passed
+=== build-playground.cjs ===
+PASS Build Playground: static wiring, single importer, guard, sustained confirmation, return, TSX syntax (not UI execution)
+=== zip-development.cjs ===
+PASS unique matching root is preselected without dropping src
+PASS wrapped project maps to root on unique evidence
+PASS ambiguous repeated names require explicit choice
+PASS zero matches require explicit destination including empty workspaces
+PASS version label is automatic and never collides with prior labels
+PASS real ZIP classifies changed, added and identical; omitted files are not deleted
+PASS identical archive cannot be applied again
+PASS 32 MiB limit counts only files to write
+PASS reference and history change invalidate review
+PASS existing apply planner keeps omitted paths and rejects changed local inventory
+10 ZIP development tests passed
+=== zip-hardening.cjs ===
+PASS bounded archive reads and progress
+PASS actual deflate and data descriptors
+PASS cancel before and during analysis
+PASS excluded entries still require valid local metadata
+PASS preflight rejects central/local disagreement, encryption and reserved names
+PASS preflight rejects case and structural collisions, including excluded entries
+PASS mapped collisions rejected before payload capture
+PASS complete delivery reports omitted files but apply preserves them
+8 ZIP hardening tests passed; TSX syntax checked
+=== safe-apply-plan.cjs ===
+PASS build exact create/replace plan, preserve missing files
+PASS mixed ZIP skips identical bytes, keeps metadata and counts only writes
+PASS reject any local divergence from reference
+PASS reject incompatible snapshot or delivery
+PASS respect current exclusions and binding
+PASS no write for identical files and reject oversized payload
+PASS binary-safe base64
+7 safe apply plan tests passed
+=== safe-apply.mjs ===
+PASS external backup required, root overlaps rejected
+PASS write opt-in advertised
+PASS bad authorization, origin and root
+PASS reject stale preconditions without modifying any file
+PASS reject tampered bytes
+PASS reject protected and invalid targets
+PASS reject duplicate, prefix and case collisions
+PASS reject links and hardlink-like alias directories
+PASS real create/replace, verified disk backup and journal, preserves other files
+PASS mixed request never rewrites identical files
+PASS persistent lock blocks subsequent operations
+PASS existing file cannot be created and old plan cannot be replayed
+PASS resolved plan preserves local files and applies manually merged bytes via HTTP
+13 safe apply HTTP tests passed
+=== git-operations.mjs ===
+PASS explicit write capability and mandatory confirmation
+PASS stage preview is read only; literal selection stages only one file
+PASS unstage preserves working file
+PASS same status but changed bytes invalidates stage proposal
+PASS commit uses exactly reviewed index; stale index rejected
+PASS branch creation does not switch HEAD
+PASS switch rejects dirty tree, then changes clean branch
+PASS protected paths and existing recovery lock block operation
+PASS switch refuses target containing protected path change
+PASS assume-unchanged and skip-worktree block writes
+PASS approved-build operation: exact paths, stale bytes, new branch and commit
+PASS approved-build rejects divergent branch and preexisting staged changes
+PASS Git operation disabled without separate permission
+13 Git operations tests passed
+=== git-remote.mjs ===
+PASS strict GitHub URL allowlist
+PASS status is read only
+PASS fetch requires fingerprint and records tracking ref
+PASS push preview stale after remote change
+PASS push rejects dirty tree, publishes exact reviewed HEAD without force
+PASS pull with physical changes blocked
+PASS custom configuration rejected before network
+PASS recovery lock blocks network
+8 remote Git tests passed (real local repository, simulated network)
+=== lucid-navigation.cjs ===
+PASS Lucid navigation routes, workspace destinations and version parity (static/domain)
+PASS Discovery independent route and main navigation
+=== pearl-smoke.cjs ===
+PASS git import deduplicates, sorts and preserves pipe in subject
+PASS invalid git import rejected
+PASS week membership uses local Monday to Sunday
+PASS focus starts with project and target and does not overwrite active timer
+PASS pause retains elapsed and finish keeps project link
+PASS legacy timer still accepts 3 args
+PASS task rescheduling preserves other fields
+PASS calendar move synchronizes planner
+PASS calendar move rejects conflict and keeps prior date
+PASS demo fixtures are dated, labeled and idempotent; existing data preserved
+PASS finishing demo timer marks generated session, and removing demo preserves real records
+PASS demo never replaces real running timer
+PASS journey handles empty and single stage
+PASS journey curves pass through every stage and preserve endpoint on partial route
+PASS development roadmap has 13 stages, real progress starts unverified
+PASS demo roadmap is explicitly marked and removal retains real goals
+PASS color update keeps other project data unchanged
+PASS templates are drafts and require completion
+PASS normalizes stack and rejects oversized UTF-8 documents
+PASS draft persists identity and context, cannot activate
+PASS reject false context confirmation before creating project
+PASS reviewed project activates; document change invalidates review without losing history
+PASS legacy projects retain existing activation behavior
+PASS first edit of legacy document preserves old text with unknown date
+PASS initial revisions, no-op and non-document edits do not grow history
+PASS restoring appends a revision and preserves subsequent history
+PASS history cap rejects rather than silently discarding revisions
+PASS generated export keeps authoritative history and round-trips manual text
+PASS document diff reconstructs both inputs and shows correct line numbers
+PASS large diff is bounded and explicitly marked approximate
+PASS context export uses three docs and opt-in history, truthful manifest
+31 smoke tests passed
+SELECTED SUITES: 13/13
+=== unified-build-import.cjs ===
+PASS one permanent header and mode controls, same root and Pearl style
+PASS multiple drop opens inline chain and keeps selection reference across mode switches
+PASS explicit consent before replacing a previous chain selection
+PASS archive or apply busy disables switching and history
+PASS persisted run opens in chain mode and locks individual mode
+PASS pending individual commit must be resolved before changing mode
+PASS chain uses same drop styling without independent header or close navigation
+7 unified import tests passed (mock hook/render harness and static wiring, not Electron)
+=== npm run build ===
+
+> pairtial-glass@0.39.2-operations.11 build
+> tsc -b && vite build
+
+error TS2688: Cannot find type definition file for 'vite/client'.
+  The file is in the program because:
+    Entry point of type library 'vite/client' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+Build exit status: 1

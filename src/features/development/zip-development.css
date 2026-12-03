@@ -8,3 +8,6 @@
 
 /* Scope controls reuse the existing Pearl tones; no global layout changes. */
 .pf-zip-mode{display:flex;gap:8px;flex-wrap:wrap}.pf-zip-mode button{flex:1;padding:12px;border:1px solid var(--zip-border);border-radius:12px;background:#fff;color:#756389}.pf-zip-mode button[aria-pressed=true]{background:#eee4f8;border-color:#b99bdc;color:#8054b8}.pf-zip-preserved{font-size:12px;color:var(--zip-muted)}.pf-zip-processing progress{width:min(340px,100%);accent-color:var(--zip-violet)}
+
+/* Unified import: preserve the mounted chain draft while the single pane is selected. */
+.pf-zip-mode-pane[hidden]{display:none!important}.pf-zip-mode-pane{min-width:0}
