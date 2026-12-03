@@ -1,0 +1,13 @@
+import type {Delivery,Workspace} from './development.store';
+import type {GitObservation} from './local-agent';
+import {isPendingDelivery} from './version-history';
+import {inferChainVersion} from './build-chain';
+export type DeliveryCommit={state:'pending'|'deferred'|'committing'|'committed';receipt?:{hash:string;branch:string;message:string;createdAt:string;publication?:{url:string;verifiedAt:string}}};
+export function deliveryCommitMessage(d:Pick<Delivery,'version'|'protocol'>){const declared=d.protocol?.manifest.commitMessage?.trim();return declared&&declared.length<=1000&&!/[\x00-\x08\x0b-\x1f\x7f]/.test(declared)?declared:`Update to ${/^v?\d+(?:\.\d+)+$/i.test(d.version)?'v'+d.version.replace(/^v/i,''):d.version.replace(/[\x00-\x1f\x7f]/g,' ').slice(0,160)}`;}
+export function zipVersion(name:string,fallback:string){return inferChainVersion(name)||fallback;}
+export function latestCommitDelivery(w:Workspace){const d=[...w.deliveries].reverse().find(d=>d.appliedAt&&!d.abandonedAt);return d&&d.commitWorkflow&&(!w.lastRestore||w.lastRestore.verifiedAt<d.appliedAt!)?d:undefined;}
+export function commitTarget(w:Workspace,id:string,g:GitObservation){const d=latestCommitDelivery(w);if(!d||d.id!==id||d.commitWorkflow?.state==='committed'||d.commitWorkflow?.state==='committing'||d.chainGitReceipt||d.diagnosisReceipt||d.gitReceipts?.length||w.referenceNeedsReview||w.deliveries.some(isPendingDelivery)||d.resolution||!w.binding?.handleId?.startsWith('agent:'))throw Error('Entrega no vigente o ya integrada. Revisa Git e historial.');
+ const allowed=new Map(d.changes.filter(c=>c.kind==='added'||c.kind==='modified').map(c=>[c.path,c.after?.sha256]));const base=new Map(w.baseline.map(f=>[f.path,f.sha256]));
+ if(!g.branch||g.hidden||g.moreBranches||!allowed.size||allowed.size>100||g.changes.length!==allowed.size||new Set(g.changes.map(c=>c.path)).size!==g.changes.length||g.changes.some(c=>!allowed.get(c.path)||allowed.get(c.path)!==base.get(c.path)||![' M','??'].includes(c.index+c.worktree)))throw Error('Git no coincide exactamente con esta entrega. Revisa cambios previos, índice y rutas excluidas.');
+ return {d,paths:g.changes.map(c=>c.path),hashes:Object.fromEntries(g.changes.map(c=>[c.path,base.get(c.path)!]))};}
+export function assertCommitResult(g:GitObservation,branch:string,parent:string|null,hash:string){const c=g.commits.find(c=>c.hash===hash);if(!hash||g.head!==hash||g.branch!==branch||g.hidden||g.changes.length||!c||c.parents.length!==(parent?1:0)||parent&&c.parents[0]!==parent)throw Error('Resultado Git incierto; no repitas sin revisar el repositorio.');}

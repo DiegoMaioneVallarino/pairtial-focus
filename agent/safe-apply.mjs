@@ -31,7 +31,7 @@ export function validateApply(body,parts,reject,allowRemoval=false){
 /** Explicit write mode. Only create/replace; no deletes, no command execution. */
 export const activeApplyRoots=new Set();
 export async function applyDelivery({root,backup,body,parts,read,resolveEntry,reject,allowRemoval=false}){
- const rows=validateApply(body,parts,reject,allowRemoval);await backupRoot(backup);const lock=path.join(backup.root,`${root.id}.lock`);try{await mkdir(lock,{mode:0o700});}catch(e){if(e.code==='EEXIST')reject(409,'Existe otra aplicación o recuperación pendiente para esta raíz. Revisa el respaldo antes de continuar.');throw e;}
+ let rows=validateApply(body,parts,reject,allowRemoval);await backupRoot(backup);const lock=path.join(backup.root,`${root.id}.lock`);try{await mkdir(lock,{mode:0o700});}catch(e){if(e.code==='EEXIST')reject(409,'Existe otra aplicación o recuperación pendiente para esta raíz. Revisa el respaldo antes de continuar.');throw e;}
  const id=randomUUID(),dir=path.join(backup.root,`apply-${id}`);let prepared=false,complete=false,data;activeApplyRoots.add(lock);
  // Check spelling, ancestor kinds and root identity at every step. No following links intentionally.
  async function locate(rel,create=false){const segments=parts(rel);let parent='';for(let i=0;i<segments.length;i++){const name=segments[i],p=parent?parent+'/'+name:name;const checked=await resolveEntry(root,parent,true);if(!checked.stat.isDirectory())reject(409,'Un directorio de destino es un archivo.');const names=await readdir(checked.current);const matches=names.filter(n=>n.toLowerCase()===name.toLowerCase());if(matches.length>1||matches.length===1&&matches[0]!==name)reject(409,`Colisión de mayúsculas: ${p}`);if(!matches.length){if(i===segments.length-1)return {current:path.join(checked.current,name),stat:null};if(!create)return {current:null,stat:null};await mkdir(path.join(checked.current,name));}
@@ -40,7 +40,7 @@ export async function applyDelivery({root,backup,body,parts,read,resolveEntry,re
  try{
   await durableFile(path.join(lock,'owner.json'),JSON.stringify({schema:1,id,rootId:root.id,pid:process.pid}));
   // All originals and incoming hashes must match before touching the workspace.
-  const originals=[];let total=0;for(const row of rows){const original=await check(row);total+=original.old?.length??0;if(total>200*1024*1024)reject(413,'Respaldo supera 200 MiB.');originals.push(original);}
+  const originals=[];const writes=[];let total=0;for(const row of rows){const original=await check(row);if(row.after!==null&&row.before===row.after)continue;total+=original.old?.length??0;if(total>200*1024*1024)reject(413,'Respaldo supera 200 MiB.');writes.push(row);originals.push(original);}rows=writes;if(!rows.length)reject(400,'No hay escrituras necesarias: contenido idéntico.');
   await backupRoot(backup);await mkdir(dir,{mode:0o700});data={schema:1,id,rootId:root.id,rootName:root.name,deliveryId:body.deliveryId,createdAt:new Date().toISOString(),state:'prepared',files:rows.map((r,i)=>({path:r.path,before:r.before,after:r.after,size:r.size,backup:originals[i].old!==null?`original-${i}.bin`:null,mode:originals[i].mode??null})),completed:[]};
   for(let i=0;i<rows.length;i++)if(originals[i].old!==null){const f=path.join(dir,data.files[i].backup);await durableFile(f,originals[i].old);if(hash(await readFile(f))!==rows[i].before)throw Error('Respaldo no verificable.');}
   await journal(dir,data);prepared=true;

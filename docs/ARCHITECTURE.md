@@ -882,3 +882,14 @@ Validation: eight new tests with real local Git and simulated network, 13 existi
 
 ### Project Entry & Git Setup (v0.39.1.9)
 ProjectCreationStudio → explicit overview route → WorkspaceOverview Git card → GitIntegration / GitSetup → local-agent Git preview and execute → git-setup.mjs. First commit reuses git-operations.mjs and observed HEAD ledger; publishing reuses git-remote.mjs. No duplicate Git state persistence. Existing project navigation default remains Playground except explicit creation route.
+
+
+## v0.39.1.10 — Commit Workflow (DX17–DX24)
+
+- La aplicación individual confirmada registra una solicitud de commit persistente, independiente de las pruebas. Se presenta en el importador; el historial permite retomar la última entrega. No se duplica el diálogo para una cadena.
+- Mensaje sugerido por manifiesto válido; si no existe, `Update to v0.0.9` cuando el ZIP contiene esa versión (o `Update to Entrega 0001` si no se identifica una versión). El usuario puede editarlo. La cadena conserva su marcador de identidad y estado de pruebas.
+- Git autorizado, comprobación de raíz, inventario y recuperación, rutas exactas (máximo 100), índice limpio respecto a preparación, confirmación prolongada, HEAD y padre verificados. El recibo se mantiene separado de aprobaciones, actualiza el historial Git observado y permite preparar un push opcional con segunda confirmación.
+- Aplazar conserva el registro y advierte antes de una aplicación posterior; los cambios ajenos bloquean el commit protegido. Una ejecución incierta se bloquea hasta revisión manual; con árbol limpio puede desbloquearse sin atribuir un commit no comprobado.
+- El planificador excluía ya los archivos con mismo tamaño y SHA-256. El agente ahora vuelve a verificar los originales y omite filas idénticas incluso si un cliente las envía; las solicitudes sin cambios se rechazan sin escribir. Se conservan archivos ausentes; no se generan commits vacíos.
+- Tests individuales opcionales tras el diálogo; las cadenas conservan su política. Los tests y el lanzamiento siguen siendo acciones distintas. No se modificó el dashboard ni se unificó todavía la interfaz de importación múltiple (DX25–DX32).
+- Límites: prueba del componente por sintaxis y reglas de dominio, no navegador/Electron; pruebas Git reales locales y red remota simulada; compilación completa bloqueada por tipos faltantes de Vite/Node. No se certifica Windows ni GitHub real. Los commits manuales externos no se asocian automáticamente. Versión interna SemVer `0.39.2-operations.10`.

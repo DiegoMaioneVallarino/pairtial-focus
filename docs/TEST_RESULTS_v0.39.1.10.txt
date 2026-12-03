@@ -1,0 +1,177 @@
+--- commit-workflow.cjs
+PASS explicit manifest message, version fallback and filename inference
+PASS commit only exact changed paths; no tests required
+PASS reject extra staged missing or duplicate paths and mismatched content
+PASS deferred state stays resumable; uncertain and committed cannot retry
+PASS reject superseded restored resolved and pending references
+PASS validate result parent, branch, clean tree, first commit
+PASS single importer links workflow; chain bypasses duplicate prompt; syntax
+7 commit workflow tests passed
+exit=0
+--- safe-apply-plan.cjs
+PASS build exact create/replace plan, preserve missing files
+PASS mixed ZIP skips identical bytes, keeps metadata and counts only writes
+PASS reject any local divergence from reference
+PASS reject incompatible snapshot or delivery
+PASS respect current exclusions and binding
+PASS no write for identical files and reject oversized payload
+PASS binary-safe base64
+7 safe apply plan tests passed
+exit=0
+--- safe-apply.mjs
+PASS external backup required, root overlaps rejected
+PASS write opt-in advertised
+PASS bad authorization, origin and root
+PASS reject stale preconditions without modifying any file
+PASS reject tampered bytes
+PASS reject protected and invalid targets
+PASS reject duplicate, prefix and case collisions
+PASS reject links and hardlink-like alias directories
+PASS real create/replace, verified disk backup and journal, preserves other files
+PASS mixed request never rewrites identical files
+PASS persistent lock blocks subsequent operations
+PASS existing file cannot be created and old plan cannot be replayed
+PASS resolved plan preserves local files and applies manually merged bytes via HTTP
+13 safe apply HTTP tests passed
+exit=0
+--- git-operations.mjs
+PASS explicit write capability and mandatory confirmation
+PASS stage preview is read only; literal selection stages only one file
+PASS unstage preserves working file
+PASS same status but changed bytes invalidates stage proposal
+PASS commit uses exactly reviewed index; stale index rejected
+PASS branch creation does not switch HEAD
+PASS switch rejects dirty tree, then changes clean branch
+PASS protected paths and existing recovery lock block operation
+PASS switch refuses target containing protected path change
+PASS assume-unchanged and skip-worktree block writes
+PASS approved-build operation: exact paths, stale bytes, new branch and commit
+PASS approved-build rejects divergent branch and preexisting staged changes
+PASS Git operation disabled without separate permission
+13 Git operations tests passed
+exit=0
+--- git-setup.mjs
+PASS URL rejects credentials, non-GitHub and custom protocols before network
+PASS preview leaves existing unborn repository unchanged
+PASS nonempty remote and stale confirmation block connection
+PASS existing remote cannot be replaced, even between preview and execution
+PASS connect existing unborn main and observe origin without committing
+PASS initialize authorized folder only after confirmation
+PASS first commit validates bytes and only commits reviewed files
+PASS first push publishes the reviewed initial HEAD to the empty remote
+PASS no credentials exposed for an unsupported origin
+9 Git setup checks passed (real local Git, simulated network)
+exit=0
+--- git-remote.mjs
+PASS strict GitHub URL allowlist
+PASS status is read only
+PASS fetch requires fingerprint and records tracking ref
+PASS push preview stale after remote change
+PASS push rejects dirty tree, publishes exact reviewed HEAD without force
+PASS pull with physical changes blocked
+PASS custom configuration rejected before network
+PASS recovery lock blocks network
+8 remote Git tests passed (real local repository, simulated network)
+exit=0
+--- chain-git.cjs
+PASS 48 sequential commits; checkpoint before commit, parent pinned
+PASS failed tests require decision; ignoring commits with nonapproved state
+PASS commit failure cannot skip or reapply; subsequent build untouched
+PASS interrupted commit recovery blocks without auto repeat
+PASS safe pre-write skip does not generate a commit
+PASS branch or head drift blocks before file application
+PASS exact paths, no foreign changes or staged index
+PASS result needs exact parent and clean tree
+PASS messages distinguish untested and failed from passed
+9 chain Git tests passed; syntax checked
+exit=0
+--- chain-runner.cjs
+PASS 48 builds sequentially, tests off, journal before write
+PASS tests optional and failure prompts; ignore preserves application
+PASS retry tests without reapplying
+PASS skip preflight failure but not uncertain write
+PASS failed inventory preflight cannot be skipped
+PASS partial after missing or skipped predecessor blocks
+PASS partial with numerical gap blocks even with consecutive positions
+PASS pause after boundary and resume
+PASS interrupted applying or testing blocked after persisted reload
+PASS test failure with modified inventory cannot be ignored
+10 chain runner tests passed; syntax checked
+exit=0
+--- build-git.cjs
+PASS build Git approval, scope, staged changes, fingerprints and syntax
+exit=0
+--- build-preparation.cjs
+PASS preparation: dependency detection, authorized commands, fail-closed exit, one-shot workspace ticket, TSX syntax
+exit=0
+--- lucid-navigation.cjs
+PASS Lucid navigation routes, workspace destinations and version parity (static/domain)
+PASS Discovery independent route and main navigation
+exit=0
+--- npm run build
+
+> pairtial-glass@0.39.2-operations.10 build
+> tsc -b && vite build
+
+error TS2688: Cannot find type definition file for 'vite/client'.
+  The file is in the program because:
+    Entry point of type library 'vite/client' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+build exit=1
+--- Final targeted regression
+--- commit-workflow.cjs
+PASS explicit manifest message, version fallback and filename inference
+PASS commit only exact changed paths; no tests required
+PASS reject extra staged missing or duplicate paths and mismatched content
+PASS deferred state stays resumable; uncertain and committed cannot retry
+PASS reject superseded restored resolved and pending references
+PASS validate result parent, branch, clean tree, first commit
+PASS single importer links workflow; chain bypasses duplicate prompt; syntax
+7 commit workflow tests passed
+exit=0
+--- safe-apply-plan.cjs
+PASS build exact create/replace plan, preserve missing files
+PASS mixed ZIP skips identical bytes, keeps metadata and counts only writes
+PASS reject any local divergence from reference
+PASS reject incompatible snapshot or delivery
+PASS respect current exclusions and binding
+PASS no write for identical files and reject oversized payload
+PASS binary-safe base64
+7 safe apply plan tests passed
+exit=0
+--- chain-git.cjs
+PASS 48 sequential commits; checkpoint before commit, parent pinned
+PASS failed tests require decision; ignoring commits with nonapproved state
+PASS commit failure cannot skip or reapply; subsequent build untouched
+PASS interrupted commit recovery blocks without auto repeat
+PASS safe pre-write skip does not generate a commit
+PASS branch or head drift blocks before file application
+PASS exact paths, no foreign changes or staged index
+PASS result needs exact parent and clean tree
+PASS messages distinguish untested and failed from passed
+9 chain Git tests passed; syntax checked
+exit=0
+--- diagnosis.cjs
+PASS factual message
+PASS manifest suggestion
+PASS inventory fingerprint order independent, content sensitive
+PASS eligible latest pass
+PASS incomplete, legacy, or restored results block commit
+PASS receipt and manual resolution block duplicate or uncertain commit
+PASS stage exact files only
+PASS unrelated hidden and partial changes rejected
+PASS commit only prepared exact files
+9 diagnosis tests passed
+exit=0
+--- build-git.cjs
+PASS build Git approval, scope, staged changes, fingerprints and syntax
+exit=0
+--- build-preparation.cjs
+PASS preparation: dependency detection, authorized commands, fail-closed exit, one-shot workspace ticket, TSX syntax
+exit=0
+--- lucid-navigation.cjs
+PASS Lucid navigation routes, workspace destinations and version parity (static/domain)
+PASS Discovery independent route and main navigation
+exit=0
