@@ -1,0 +1,95 @@
+=== native-developer.mjs ===
+PASS no native actions without explicit desktop capability
+PASS Vite dev, explicit npm install and manual CMD fixed actions
+PASS unsupported scripts and managers do not get automatic dev action
+PASS fixed launcher opens new console and does not interpolate project path into command
+PASS manual terminal available without npm tools
+PASS dynamic commands available for newly authorized roots, stale revision rejected
+PASS native actions reject parallel and missing confirmation before process creation
+PASS explicit command config cannot override reserved native action IDs
+PASS native tools are Windows only
+9 native developer contract tests passed (no Windows process launch on Linux).
+exit=0
+=== command-runner.mjs ===
+PASS config must be external and commands require authorized roots
+PASS authentication and exact root catalog
+PASS explicit confirmation and revision required
+PASS fixed argv, stdout stderr, successful exit
+PASS nonzero exit is failure
+PASS command starts in authorized root
+PASS active command blocks another command and apply, cancel scoped by root
+PASS timeout terminates child
+PASS bounded output
+PASS persistent apply lock blocks command
+10 command runner HTTP tests passed
+exit=0
+=== runtime-stability.mjs ===
+PASS Runtime Stability: strict authorization, occupied port, TCP readiness, survival beyond startup timeout, bounded rolling output, reservation, cancel/relaunch, startup timeout. Real TCP fixture, not Vite.
+exit=0
+=== automatic-tests.mjs ===
+PASS authorized structured reporter and revision
+PASS real passing suite with two individual cases and file paths
+PASS real failing and skipped cases, suite container excluded
+PASS file-only scripts are one actual runner test
+PASS invalid or missing summary cannot be marked complete
+PASS stream chunks preserve UTF-8 and duplicate names
+6 structured runner tests passed
+exit=0
+=== desktop-engine.mjs ===
+PASS runtime discovery uses real external Node, not Electron
+PASS IPC route allowlist rejects arbitrary URLs, traversal, query injection and unsupported operations
+PASS config only accepts documented keys and absolute paths
+PASS native engine has no listener and never shares credentials
+PASS real managed import with Git and root identity
+PASS binary adapter preserves file metadata and bytes
+PASS safe apply retains backup journal and rejects unknown roots
+PASS same frontend adapter connects automatically without token and reads real repository
+PASS engine close and restart retain root identities and content
+PASS authorized test commands use external node and actual results
+PASS missing tools degrade honestly without losing existing roots
+PASS static origin supports direct SPA routes and only serves dist assets
+12 desktop foundation tests passed
+exit=0
+=== application-viewer.cjs ===
+Application Viewer: root/job isolation, local URLs and fully visible viewport passed
+exit=0
+=== lucid-navigation.cjs ===
+PASS Lucid navigation routes, workspace destinations and version parity (static/domain)
+PASS Discovery independent route and main navigation
+exit=0
+src/features/development/ApplicationViewer.tsx syntax OK
+src/features/development/CommandRunner.tsx syntax OK
+src/features/development/GitRemote.tsx syntax OK
+src/features/development/local-agent.ts syntax OK
+src/features/development/application-viewer.ts syntax OK
+src/components/layout/Sidebar.tsx syntax OK
+agent/native-developer.mjs syntax OK
+agent/command-runner.mjs syntax OK
+agent/local-agent.mjs syntax OK
+desktop/engine.mjs syntax OK
+=== npm run build ===
+
+> pairtial-glass@0.39.2-operations.8 build
+> tsc -b && vite build
+
+error TS2688: Cannot find type definition file for 'vite/client'.
+  The file is in the program because:
+    Entry point of type library 'vite/client' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+exit=1
+=== final native contract and viewer checks ===
+PASS no native actions without explicit desktop capability
+PASS Vite dev, explicit npm install and manual CMD fixed actions
+PASS unsupported scripts and managers do not get automatic dev action
+PASS fixed launcher opens new console and does not interpolate project path into command
+PASS manual terminal available without npm tools
+PASS dynamic commands available for newly authorized roots, stale revision rejected
+PASS native actions reject parallel and missing confirmation before process creation
+PASS explicit command config cannot override reserved native action IDs
+PASS native tools are Windows only
+9 native developer contract tests passed (no Windows process launch on Linux).
+Application Viewer: root/job isolation, local URLs and fully visible viewport passed
+PASS Native CMD viewer: readiness and non-development job isolation
+exit=0

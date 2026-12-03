@@ -6,3 +6,6 @@ assert.equal(runningApplication([job],'agent:other'),undefined);assert.equal(run
 assert.deepEqual(applicationUrls(job),['http://localhost:5173/']);assert.deepEqual(applicationUrls({...job,state:'timeout'}),[]);assert.deepEqual(applicationUrls({...job,commandId:'tests'}),[]);
 const r={x:10,y:20,width:400,height:300};assert.deepEqual(fullViewport(r,800,600,true),r);for(const [rect,w,h,visible] of [[r,800,600,false],[r,400,600,true],[{...r,y:-1},800,600,true],[{...r,height:0},800,600,true]])assert.deepEqual(fullViewport(rect,w,h,visible),{x:0,y:0,width:0,height:0});
 console.log('Application Viewer: root/job isolation, local URLs and fully visible viewport passed');
+
+const native={...job,commandId:'native-dev',nativeConsole:true,mode:'server',serverPort:5173,readiness:'ready'};
+assert.equal(runningApplication([native],'agent:root'),native);assert.deepEqual(applicationUrls(native),['http://127.0.0.1:5173/']);assert.deepEqual(applicationUrls({...native,readiness:'starting'}),[]);assert.deepEqual(applicationUrls({...native,commandId:'native-install'}),[]);console.log('PASS Native CMD viewer: readiness and non-development job isolation');

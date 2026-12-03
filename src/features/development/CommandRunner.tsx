@@ -17,7 +17,7 @@ export function CommandRunner({projectId,w,d,caseId,disabled}:{projectId:string;
  const handle=w.binding?.handleId;const ready=!!handle&&!!agentConnection()?.commands;
  let eligible=true;try{assertCommandTarget(w,d,caseId);}catch{eligible=false;}
  const chosen=commands.find(c=>c.id===selected);
- async function refresh(){if(!handle)return;try{const data=await listCommands(handle);if(mounted.current){setCommands(data.commands);setRecent(data.jobs);setSelected(s=>data.commands.some(c=>c.id===s)?s:data.commands[0]?.id??'');setError('');}}catch(e){if(mounted.current)setError(message(e));}}
+ async function refresh(){if(!handle)return;try{const data=await listCommands(handle);if(mounted.current){const testCommands=data.commands.filter(c=>!c.nativeConsole);setCommands(testCommands);setRecent(data.jobs.filter(j=>!j.nativeConsole));setSelected(s=>testCommands.some(c=>c.id===s)?s:testCommands[0]?.id??'');setError('');}}catch(e){if(mounted.current)setError(message(e));}}
  useEffect(()=>{if(ready)void refresh();},[handle,ready]);
  async function execute(){if(!chosen||!handle||started.current)return;if(!window.confirm(`¿Ejecutar ${chosen.label}?\n${chosen.executable}\n${JSON.stringify(chosen.args)}\nEste proceso ejecutará código del proyecto con tus permisos. Puede modificar archivos, acceder a secretos o usar la red. No es un sandbox.${include?' Se guardará un extracto de la salida en el contexto.':''}`))return;
   started.current=true;setBusy(true);setError('');setNotice('Comprobando inventario…');setJob(undefined);const saveOutput=include;let launched=false;

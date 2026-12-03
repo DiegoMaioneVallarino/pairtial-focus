@@ -9,6 +9,7 @@ import {authorizeRoots,createAgent} from '../agent/local-agent.mjs';
 import {authorizeManagedDir,managedPaths,authorizeNpm} from '../agent/managed-projects.mjs';
 import {authorizeBackupDir,MAX_APPLY_BODY} from '../agent/safe-apply.mjs';
 import {authorizeGit} from '../agent/git-integration.mjs';
+import {nativeTools} from '../agent/native-developer.mjs';
 import {authorizeCommands} from '../agent/command-runner.mjs';
 const readRoutes=new Set(['/v1/roots','/v1/entries','/v1/file','/v1/recovery','/v1/commands','/v1/git']);
 const writeRoutes=new Set(['/v1/projects','/v1/apply','/v1/restore','/v1/recovery','/v1/command/start','/v1/command/cancel','/v1/git/preview','/v1/git/execute']);
@@ -49,7 +50,8 @@ export async function startEngine(root,{config={},tools}={}){
  if(!gitExecutable)warnings.push('Git no está disponible. Puedes consultar repositorios existentes, pero no crear nuevos.');
  if(!nodeExecutable||!npmCli)warnings.push('Node/npm no está disponible. No se pueden generar plantillas nuevas.');
  if(config.commandConfig){try{if(!nodeExecutable)throw Error('Node no disponible');commands=await authorizeCommands(config.commandConfig,roots,nodeExecutable);}catch(e){warnings.push('Comandos no habilitados: '+e.message);}}
- const token=randomBytes(32).toString('hex');const server=createAgent({roots,token,port:0,backup,commands,managed,gitExecutable,gitWrite:!!gitExecutable&&config.gitWrite!==false,npmCli:nodeExecutable?npmCli:undefined,nodeExecutable,origins:[]});
+ const nativeDeveloper=await nativeTools(nodeExecutable,npmCli);
+ const token=randomBytes(32).toString('hex');const server=createAgent({roots,token,port:0,backup,commands,managed,gitExecutable,gitWrite:!!gitExecutable&&config.gitWrite!==false,npmCli:nodeExecutable?npmCli:undefined,nodeExecutable,nativeDeveloper,origins:[]});
  let closing=false,inflight=0,environmentBusy=false;
  let toolCache,toolTime=0;
  return {
