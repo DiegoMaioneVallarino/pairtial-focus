@@ -1,6 +1,7 @@
 const {contextBridge,ipcRenderer}=require('electron');
 // No generic IPC, filesystem, command or token exposed to the renderer.
 contextBridge.exposeInMainWorld('glassDesktop',Object.freeze({
+ projectPath:(rootId,action)=>ipcRenderer.invoke('glass:project-path',rootId,action),
  environment:rootId=>ipcRenderer.invoke('glass:environment',rootId),
  status:()=>ipcRenderer.invoke('glass:status'),
  request:(input)=>ipcRenderer.invoke('glass:agent',input),

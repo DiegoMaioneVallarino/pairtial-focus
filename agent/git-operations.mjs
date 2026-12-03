@@ -2,11 +2,11 @@
 import {lstat,readFile,realpath} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
-import {inspectGit,run,plainRepository} from './git-integration.mjs';
+import {inspectGit,run,plainRepository,commitIdentity} from './git-integration.mjs';
 import {backupRoot} from './safe-apply.mjs';
 const digest=v=>createHash('sha256').update(v).digest('hex');
 async function absent(p,reject){try{await lstat(p);reject(409,'Repositorio ocupado, operación Git en curso o recuperación pendiente.');}catch(e){if(e.code!=='ENOENT')throw e;}}
-async function indexHash(root,reject){const p=path.join(root.root,'.git','index');try{const s=await lstat(p);if(!s.isFile()||s.isSymbolicLink()||s.nlink!==1||s.size>32*1024*1024||await realpath(p)!==p)reject(409,'Índice Git no admitido.');return digest(await readFile(p));}catch(e){if(e.code==='ENOENT')return null;throw e;}}
+async function indexHash(root,reject){const p=path.join(root.root,'.git','index');try{const s=await lstat(p);if(!s.isFile()||s.isSymbolicLink()||s.nlink!==1||s.size>32*1024*1024||(process.platform==='win32'?(await realpath(p)).toLowerCase()!==p.toLowerCase():await realpath(p)!==p))reject(409,'Índice Git no admitido.');return digest(await readFile(p));}catch(e){if(e.code==='ENOENT')return null;throw e;}}
 export async function gitOperation(ctx,body,execute=false){const {root,executable,reject,parts,read,backup}=ctx;
  if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).some(k=>!['root','operation','paths','message','branch','fingerprint','confirm'].includes(k)))reject(400,'Solicitud Git inválida.');
  const op=body.operation;if(!['stage','unstage','commit','branch','switch','build-commit'].includes(op))reject(400,'Operación Git no admitida.');
@@ -40,16 +40,18 @@ export async function gitOperation(ctx,body,execute=false){const {root,executabl
    args=['switch','--no-guess','--no-overwrite-ignore',branch];
   }
  }
- const fingerprint=digest(JSON.stringify({root:root.id,op,paths,message,branch,index,head:state.head,current:state.branch,branches:state.branches,changes:state.changes,details}));
+ const identity=['commit','build-commit'].includes(op)?await commitIdentity(executable,root,reject):null;
+ const commitArgs=identity?['-c','user.name='+identity['user.name'],'-c','user.email='+identity['user.email']]:[];
+ const fingerprint=digest(JSON.stringify({identity,root:root.id,op,paths,message,branch,index,head:state.head,current:state.branch,branches:state.branches,changes:state.changes,details}));
  const proposal={rootId:root.id,operation:op,head:state.head,branch:state.branch,targetBranch:branch,message,details,fingerprint};
  if(!execute)return proposal;if(body.fingerprint!==fingerprint||await indexHash(root,reject)!==index)reject(409,'La propuesta Git quedó desactualizada. Inspecciona nuevamente.');
  await absent(path.join(backup.root,root.id+'.lock'),reject);
  // Git provides its own mandatory index/ref locks. External concurrent processes remain outside our lock.
  if(op==='build-commit'){
-  if(!state.head){await git(['var','GIT_AUTHOR_IDENT']);await git(['var','GIT_COMMITTER_IDENT']);}
+  await git([...commitArgs,'var','GIT_AUTHOR_IDENT']);await git([...commitArgs,'var','GIT_COMMITTER_IDENT']);
   if(branch!==state.branch){const target=state.branches.find(b=>b.name===branch);await git(target?['switch','--no-guess','--no-overwrite-ignore',branch]:['switch','--no-overwrite-ignore','-c',branch]);}
   await git(args);const staged=await inspectGit(ctx);if(staged.branch!==branch||staged.head!==state.head||staged.changes.length!==paths.length||staged.changes.some(c=>!paths.includes(c.path)||!['M','A'].includes(c.index)||c.worktree!==' '))reject(409,'Índice inesperado; inspecciona Git manualmente.');
   for(const d of details){if(digest((await read(root,d.path)).buffer)!==d.sha256)reject(409,'Los archivos cambiaron durante la preparación.');const expected=(await git(['hash-object','--',d.path])).trim();const indexed=(await git(['rev-parse','--verify',':'+d.path])).trim();if(expected!==indexed)reject(409,'El contenido preparado no coincide con el archivo revisado.');}
-  await git(['commit','--no-verify','--no-gpg-sign','-m',message]);
- }else await git(args);const result=await inspectGit(ctx);return {...proposal,completedAt:new Date().toISOString(),result};
+  await git([...commitArgs,'commit','--no-verify','--no-gpg-sign','-m',message]);
+ }else await git(op==='commit'?[...commitArgs,...args]:args);const result=await inspectGit(ctx);return {...proposal,completedAt:new Date().toISOString(),result};
 }

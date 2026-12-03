@@ -57,6 +57,7 @@ export async function startEngine(root,{config={},tools}={}){
  return {
   status:()=>({ready:!closing,port:0,warnings:[...warnings],transport:'ipc'}),
   busy:()=>inflight>0||server.isBusy(),
+  async projectPath(rootId){if(closing||typeof rootId!=='string'||!roots.has(rootId))throw Error('Proyecto no autorizado.');const r=roots.get(rootId);if(!(await authorizeRoots([r.root])).has(rootId))throw Error('La raíz autorizada cambió.');return r.root;},
   async environment(rootId){if(closing||environmentBusy||inflight||server.isBusy())throw Error('Glass está realizando otra operación. Inténtalo de nuevo.');if(rootId!==undefined&&(typeof rootId!=='string'||!roots.has(rootId)))throw Error('Proyecto no autorizado.');environmentBusy=true;inflight++;try{
    if(!toolCache||Date.now()-toolTime>15000){toolCache=await inspectTools(detected,base);toolTime=Date.now();}
    const project=rootId===undefined?null:await inspectProjectEnvironment(roots.get(rootId),toolCache,[...(commands?.values()??[])].filter(c=>c.rootId===rootId));

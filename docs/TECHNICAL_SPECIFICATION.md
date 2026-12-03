@@ -570,3 +570,13 @@ Validation: 13 existing selected suites and seven new unified-import checks pass
 
 ### v0.39.1.12 — Project Creation Refinement
 Creation is isolated from the project list. Individual and multiple ZIP selection share the creation surface. A numbered, gap-free initial chain provisions the first ZIP as the baseline and archives remaining ZIPs sequentially through existing Build Chain snapshots; they are not automatically applied, tested or approved. Retry preserves archived rows in the current session; closing loses unarchived selections. Technology tags are in the identity card. The creation-only hold button uses orange progressive illumination and retains the existing 1100ms guard. Navigation targets the project overview. Internal SemVer: 0.39.2-operations.12. Six selected existing suites and one new static suite passed; full compilation blocked by missing vite/client and node types. Windows/Electron and end-to-end initial chain creation remain unverified.
+
+
+## v0.39.1.12-hotfix.1 — Git Diagnostics & Initial Commit
+
+- First commit preview and execution resolve only `user.name` and `user.email` from local Git configuration or, if absent, direct global configuration (includes disabled). The effective identity is part of the approval fingerprint and passed only to the commit/identity commands. Global configuration is not copied into the repository. Existing isolation of hooks, external filters and signing is retained.
+- Initial HEAD remains optional; review is read-only and no staging occurs without explicit confirmation. No automatic push.
+- Failed Git commands now report the subcommand, exit status and bounded local stderr with URL/token redaction; network stderr is deliberately suppressed to reduce credential leakage. Default Git command timeout increased to 15 seconds; Windows index path comparison is case-insensitive.
+- Git Setup exposes the authorized absolute project path and native desktop actions to open its folder, open Windows CMD and copy the path. IPC accepts only the root ID and a fixed action, revalidating directory identity.
+- Update the existing Glass source folder in place, retaining `repositories`, `managed-backups`, the desktop profile and `.git`. Rebuild and restart, then revisit the existing project's Git panel and review its first commit.
+- Validation: real local Git on Linux, simulated remote network, isolated global-identity fixture; Windows CMD/Electron launch and the original Windows failure are not yet reproduced. Full TypeScript/Vite compilation requires local dependencies.

@@ -1,5 +1,6 @@
-import {app,BrowserWindow,protocol,ipcMain,dialog,Menu,shell,session} from 'electron';
+import {app,BrowserWindow,protocol,ipcMain,dialog,Menu,shell,session,clipboard} from 'electron';
 import path from 'node:path';
+import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {access} from 'node:fs/promises';
 import {mkdirSync} from 'node:fs';
@@ -29,6 +30,7 @@ if(!lock){app.quit();}else{
   ipcMain.handle('glass:status',async event=>{checkSender(event);await ensureEngine();return engine?.status()??{ready:false,port:0,warnings:[engineError||'Motor no disponible.']};});
   ipcMain.handle('glass:environment',async(event,rootId)=>{checkSender(event);const active=await ensureEngine();if(!active)throw Error(engineError||'Motor no disponible.');return active.environment(rootId);});
   ipcMain.handle('glass:agent',(event,input)=>{checkSender(event);if(!engine)throw Error(engineError||'Motor no disponible.');return engine.request(input);});
+  ipcMain.handle('glass:project-path',async(event,rootId,action)=>{checkSender(event);if(!engine)throw Error('Motor no disponible.');const cwd=await engine.projectPath(rootId);if(action==='read')return cwd;if(action==='copy'){clipboard.writeText(cwd);return cwd;}if(action==='folder'){const error=await shell.openPath(cwd);if(error)throw Error(error);return cwd;}if(action==='terminal'&&process.platform==='win32'){const cmd=path.join(process.env.SystemRoot??'C:\\Windows','System32','cmd.exe');await new Promise((resolve,reject)=>{const child=spawn(cmd,['/d','/k'],{cwd,detached:true,stdio:'ignore',windowsHide:false,shell:false});child.once('error',reject);child.once('spawn',()=>{child.unref();resolve();});});return cwd;}throw Error('Acción no disponible.');});
   let picking=false;
   ipcMain.handle('glass:pick-zip',async event=>{checkSender(event);if(picking)throw Error('Ya hay un selector abierto.');picking=true;try{const result=await dialog.showOpenDialog(win,{title:'Elegir build ZIP',properties:['openFile'],filters:[{name:'Archivo ZIP',extensions:['zip']}]});if(result.canceled||result.filePaths.length!==1)return null;checkSender(event);return await readSelectedZip(result.filePaths[0]);}finally{picking=false;}});
   ipcMain.handle('glass:preview-open',(event,input)=>{checkSender(event);return preview.open(input);});
