@@ -18,7 +18,7 @@ export async function gitOperation(ctx,body,execute=false){const {root,executabl
  if(op==='build-commit'){
   message=body.message;branch=body.branch??state.branch;
   if(typeof message!=='string'||!message.trim()||message.length>1000||/[\x00-\x08\x0b-\x1f\x7f]/.test(message))reject(400,'Mensaje inválido.');
-  if(!state.head||state.moreBranches||typeof branch!=='string'||branch.length>100||!/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(branch))reject(400,'Rama inválida.');
+  if((!state.head&&branch!==state.branch)||state.moreBranches||typeof branch!=='string'||branch.length>100||!/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(branch))reject(400,'Rama inválida.');
   await git(['check-ref-format','--branch',branch]);const target=state.branches.find(b=>b.name===branch);if(target&&target.hash!==state.head)reject(409,'La rama destino tiene otra base; integración manual requerida.');
   if(!Array.isArray(paths)||!paths.length||paths.length>100||new Set(paths).size!==paths.length||state.changes.length!==paths.length||state.changes.some(c=>!paths.includes(c.path)||![' M','??'].includes(c.index+c.worktree)))reject(409,'Solo cambios explícitos sin índice previo.');
   for(const p of paths){parts(p);const file=await read(root,p);details.push({path:p,sha256:digest(file.buffer)});}
@@ -46,6 +46,7 @@ export async function gitOperation(ctx,body,execute=false){const {root,executabl
  await absent(path.join(backup.root,root.id+'.lock'),reject);
  // Git provides its own mandatory index/ref locks. External concurrent processes remain outside our lock.
  if(op==='build-commit'){
+  if(!state.head){await git(['var','GIT_AUTHOR_IDENT']);await git(['var','GIT_COMMITTER_IDENT']);}
   if(branch!==state.branch){const target=state.branches.find(b=>b.name===branch);await git(target?['switch','--no-guess','--no-overwrite-ignore',branch]:['switch','--no-overwrite-ignore','-c',branch]);}
   await git(args);const staged=await inspectGit(ctx);if(staged.branch!==branch||staged.head!==state.head||staged.changes.length!==paths.length||staged.changes.some(c=>!paths.includes(c.path)||!['M','A'].includes(c.index)||c.worktree!==' '))reject(409,'Índice inesperado; inspecciona Git manualmente.');
   for(const d of details){if(digest((await read(root,d.path)).buffer)!==d.sha256)reject(409,'Los archivos cambiaron durante la preparación.');const expected=(await git(['hash-object','--',d.path])).trim();const indexed=(await git(['rev-parse','--verify',':'+d.path])).trim();if(expected!==indexed)reject(409,'El contenido preparado no coincide con el archivo revisado.');}

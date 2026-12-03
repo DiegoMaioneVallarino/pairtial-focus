@@ -1,0 +1,102 @@
+PASS URL rejects credentials, non-GitHub and custom protocols before network
+PASS preview leaves existing unborn repository unchanged
+PASS nonempty remote and stale confirmation block connection
+PASS existing remote cannot be replaced, even between preview and execution
+PASS connect existing unborn main and observe origin without committing
+PASS initialize authorized folder only after confirmation
+PASS first commit validates bytes and only commits reviewed files
+PASS no credentials exposed for an unsupported origin
+8 Git setup checks passed (real local Git, simulated network)
+PASS strict GitHub URL allowlist
+PASS status is read only
+PASS fetch requires fingerprint and records tracking ref
+PASS push preview stale after remote change
+PASS push rejects dirty tree, publishes exact reviewed HEAD without force
+PASS pull with physical changes blocked
+PASS custom configuration rejected before network
+PASS recovery lock blocks network
+8 remote Git tests passed (real local repository, simulated network)
+PASS explicit write capability and mandatory confirmation
+PASS stage preview is read only; literal selection stages only one file
+PASS unstage preserves working file
+PASS same status but changed bytes invalidates stage proposal
+PASS commit uses exactly reviewed index; stale index rejected
+PASS branch creation does not switch HEAD
+PASS switch rejects dirty tree, then changes clean branch
+PASS protected paths and existing recovery lock block operation
+PASS switch refuses target containing protected path change
+PASS assume-unchanged and skip-worktree block writes
+PASS approved-build operation: exact paths, stale bytes, new branch and commit
+PASS approved-build rejects divergent branch and preexisting staged changes
+PASS Git operation disabled without separate permission
+13 Git operations tests passed
+PASS Git opt-in and authentication
+PASS real HEAD, current branch, local branches and commit parent
+PASS staged and unstaged states, paths with spaces, protected path redaction
+PASS index and worktree not modified by inspection
+PASS empty repo and unborn branch
+PASS reject non-repository, linked gitdir, unknown roots and arbitrary arguments
+PASS reject external config include and clean filter
+PASS detached HEAD
+PASS rename shown as add/delete and no arbitrary .git access
+9 Git integration tests passed
+PASS managed creation requires token and allowed origin
+PASS reject path traversal, protected files, Windows name and mismatched hashes
+PASS real ZIP payload import writes exact bytes and initializes Git without running scripts
+PASS auto-authorized root available via normal file API and rediscovered on restart
+PASS duplicate names and overlapping storage rejected without overwriting
+PASS fixed npm scaffold command creates physical project using fixture, then Git init
+PASS unsupported template and failed scaffold leave no published repo
+PASS symlink outside managed storage is not discovered
+8 managed project HTTP checks passed
+PASS creation entry: authorized roots, initial reference and one-shot launch
+PASS Lucid navigation routes, workspace destinations and version parity (static/domain)
+PASS Discovery independent route and main navigation
+PASS all navigation tabs resolve; unknown values fall back
+PASS direct delivery link selects correct historical entry or latest
+PASS delivery status distinguishes application, declared verification and failure
+PASS latest received, applied and verified are distinct
+PASS context is advisory; missing baseline requires files
+PASS empty but confirmed reference permits first delivery; legacy preserved
+PASS applied version routes to tests, including failed checks
+PASS verified project proceeds to next delivery
+8 workspace view tests passed
+PASS 48 sequential commits; checkpoint before commit, parent pinned
+PASS failed tests require decision; ignoring commits with nonapproved state
+PASS commit failure cannot skip or reapply; subsequent build untouched
+PASS interrupted commit recovery blocks without auto repeat
+PASS safe pre-write skip does not generate a commit
+PASS branch or head drift blocks before file application
+PASS exact paths, no foreign changes or staged index
+PASS result needs exact parent and clean tree
+PASS messages distinguish untested and failed from passed
+9 chain Git tests passed; syntax checked
+PASS creation entry: authorized roots, initial reference and one-shot launch
+PASS creation destination, no implicit launch, overview Git shortcut and setup without HEAD (static)
+8 changed TS/TSX files syntax checked; 0 errors (not type checking)
+
+> pairtial-glass@0.39.2-operations.9 build
+> tsc -b && vite build
+
+error TS2688: Cannot find type definition file for 'vite/client'.
+  The file is in the program because:
+    Entry point of type library 'vite/client' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+--- Final refinements ---
+PASS URL rejects credentials, non-GitHub and custom protocols before network
+PASS preview leaves existing unborn repository unchanged
+PASS nonempty remote and stale confirmation block connection
+PASS existing remote cannot be replaced, even between preview and execution
+PASS connect existing unborn main and observe origin without committing
+PASS initialize authorized folder only after confirmation
+PASS first commit validates bytes and only commits reviewed files
+PASS first push publishes the reviewed initial HEAD to the empty remote
+PASS no credentials exposed for an unsupported origin
+9 Git setup checks passed (real local Git, simulated network)
+PASS creation entry: authorized roots, initial reference and one-shot launch
+PASS creation destination, no implicit launch, overview Git shortcut and setup without HEAD (static)
+PASS syntax src/features/development/WorkspaceOverview.tsx
+PASS syntax src/features/development/GitSetup.tsx
+PASS syntax src/features/development/GitIntegration.tsx

@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {mkdtemp,mkdir,writeFile,rm,lstat} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {authorizeRoots,protectedPath} from '../agent/local-agent.mjs';
+import {authorizeBackupDir} from '../agent/safe-apply.mjs';
+import {authorizeGit,run,inspectGit} from '../agent/git-integration.mjs';
+import {gitSetup} from '../agent/git-setup.mjs';
+import {gitRemote} from '../agent/git-remote.mjs';
+import {gitOperation} from '../agent/git-operations.mjs';
+const dir=await mkdtemp(path.join(tmpdir(),'glass-git-setup-')),back=path.join(dir,'backup'),a=path.join(dir,'a'),b=path.join(dir,'b');let n=0;
+const executable=await authorizeGit(process.env.PF_TEST_GIT??'/usr/bin/git');const reject=(status,message)=>{throw Object.assign(Error(message),{status});};
+const git=(cwd,...args)=>execFileSync(executable,args,{cwd,encoding:'utf8'}).trim();
+const url='https://github.com/example/empty.git';let remote='',calls=0;
+const net=async(exe,root,args,r,missing,timeout)=>{if(args.includes('ls-remote')){calls++;return remote;}if(args.includes('push')){remote=args.at(-1).split(':')[0]+'\trefs/heads/main\n';return '';}return run(exe,root,args,r,missing,timeout);};
+const test=async(name,fn)=>{await fn();n++;console.log('PASS',name);};
+try{
+ await Promise.all([mkdir(back),mkdir(a),mkdir(b)]);git(a,'init','-q','-b','main');git(a,'config','user.name','Test');git(a,'config','user.email','test@example.invalid');await writeFile(path.join(a,'a.txt'),'one');await writeFile(path.join(b,'b.txt'),'two');
+ const roots=await authorizeRoots([a,b]),backup=await authorizeBackupDir(back,roots);const ctx=cwd=>({root:[...roots.values()].find(r=>r.root===cwd),backup,executable,reject,protectedPath,parts:p=>p.split('/'),resolveEntry:async()=>cwd,read:async(r,p)=>({buffer:await (await import('node:fs/promises')).readFile(path.join(r.root,p))})});const ca=ctx(a),cb=ctx(b);
+ const preview=(c,u=url)=>gitSetup(c,{root:c.root.id,operation:'remote-setup',url:u},false,net);const execute=(c,p)=>gitSetup(c,{root:c.root.id,operation:'remote-setup',url:p.url,confirm:true,fingerprint:p.fingerprint},true,net);
+ await test('URL rejects credentials, non-GitHub and custom protocols before network',async()=>{for(const u of ['http://github.com/x/y.git','https://x:y@github.com/x/y.git','https://github.com.evil/x/y.git','file:///tmp/a'])await assert.rejects(()=>preview(ca,u));assert.equal(calls,0);});
+ await test('preview leaves existing unborn repository unchanged',async()=>{const p=await preview(ca);assert.equal(p.initialize,false);assert.equal(p.head,null);assert.equal(git(a,'remote'),'');});
+ await test('nonempty remote and stale confirmation block connection',async()=>{const p=await preview(ca);remote='a'.repeat(40)+'\trefs/tags/old\n';await assert.rejects(()=>execute(ca,p),/no está vacío/);remote='';await assert.rejects(()=>execute(ca,{...p,fingerprint:'0'.repeat(64)}));assert.equal(git(a,'remote'),'');});
+ await test('existing remote cannot be replaced, even between preview and execution',async()=>{const p=await preview(ca);git(a,'remote','add','origin','https://github.com/example/other.git');await assert.rejects(()=>execute(ca,p));assert.equal(git(a,'remote','get-url','origin'),'https://github.com/example/other.git');git(a,'remote','remove','origin');});
+ await test('connect existing unborn main and observe origin without committing',async()=>{const p=await preview(ca),r=await execute(ca,p);assert.equal(r.result.origin,url);assert.equal(r.result.head,null);assert.equal(git(a,'remote','get-url','origin'),url);await assert.rejects(()=>preview(ca));});
+ await test('initialize authorized folder only after confirmation',async()=>{const p=await preview(cb);assert.equal(p.initialize,true);await assert.rejects(()=>lstat(path.join(b,'.git')));const r=await execute(cb,p);assert.equal(r.result.branch,'main');assert.equal(r.result.origin,url);assert.equal(r.result.head,null);});
+ await test('first commit validates bytes and only commits reviewed files',async()=>{const input={root:ca.root.id,operation:'build-commit',branch:'main',message:'Initial commit',paths:['a.txt']};const p=await gitOperation(ca,input);assert.equal(p.head,null);await writeFile(path.join(a,'a.txt'),'changed');await assert.rejects(()=>gitOperation(ca,{...input,confirm:true,fingerprint:p.fingerprint},true));await writeFile(path.join(a,'a.txt'),'one');const fresh=await gitOperation(ca,input);const result=await gitOperation(ca,{...input,confirm:true,fingerprint:fresh.fingerprint},true);assert(result.result.head);assert.equal(git(a,'show','HEAD:a.txt'),'one');assert.equal(git(a,'log','-1','--format=%s'),'Initial commit');assert.equal(result.result.changes.length,0);});
+ await test('first push publishes the reviewed initial HEAD to the empty remote',async()=>{const input={root:ca.root.id,operation:'remote-push'};const p=await gitRemote(ca,input,false,net);assert.equal(p.remoteHead,null);const r=await gitRemote(ca,{...input,confirm:true,fingerprint:p.fingerprint},true,net);assert.equal(r.remoteHead,git(a,'rev-parse','HEAD'));remote='';});
+ await test('no credentials exposed for an unsupported origin',async()=>{git(b,'remote','set-url','origin','https://user:secret@github.com/example/empty.git');assert.equal((await inspectGit(cb)).origin,'configured');});
+ console.log(`${n} Git setup checks passed (real local Git, simulated network)`);
+}finally{await rm(dir,{recursive:true,force:true});}

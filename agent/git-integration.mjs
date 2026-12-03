@@ -18,6 +18,7 @@ export async function inspectGit({executable,root,resolveEntry,reject,protectedP
  const before=await head(),branch=await branchName();if(!before&&!branch)reject(409,'HEAD no válido.');
  const rawBranches=await git(['for-each-ref','--count=201','--sort=refname','--format=%(refname:short)%00%(objectname)','refs/heads']);const branches=rawBranches.split('\n').filter(Boolean).map(row=>{const [name,id,...extra]=row.split('\0');if(!name||!hash.test(id)||extra.length)reject(409,'Rama Git inválida.');return {name,hash:id};});
  const history=before?parseGitLog(await git(['log','--no-notes','--no-show-signature','--format=%H%x00%P%x00%aI%x00%s','-z','-n','101',before,'--']),reject):{commits:[],moreCommits:false};
+ const remoteValue=await git(['config','--local','--no-includes','--get-all','remote.origin.url'],true);const origin=remoteValue===null?null:/^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+\.git\n?$/.test(remoteValue)?remoteValue.trim():'configured';
  const status=parseGitStatus(await git(['status','--porcelain=v1','-z','--no-renames','--untracked-files=all','--ignore-submodules=all']),protectedPath,reject);
  if(await head()!==before||await branchName()!==branch||await plainRepository(root,resolveEntry,reject)!==initial)reject(409,'El repositorio cambió durante la consulta. Actualiza de nuevo.');
- return {rootId:root.id,observedAt:new Date().toISOString(),head:before,branch,branches:branches.slice(0,200),moreBranches:branches.length>200,...history,...status};}
+ return {rootId:root.id,observedAt:new Date().toISOString(),head:before,branch,origin,branches:branches.slice(0,200),moreBranches:branches.length>200,...history,...status};}

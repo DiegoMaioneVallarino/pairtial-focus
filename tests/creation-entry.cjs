@@ -4,3 +4,10 @@ const {availableLocalRoots,initialViewerTarget,requestInitialLaunch,consumeIniti
 const roots=[{id:'a',name:'A'},{id:'b',name:'B',managed:true}];assert.deepEqual(availableLocalRoots(roots,['agent:b']),[roots[0]]);
 const w={deliveries:[],baseline:[{path:'index.html'}],binding:{handleId:'agent:a'}};assert.equal(initialViewerTarget(w,'agent:a'),true);for(const bad of [{...w,deliveries:[{}]},{...w,baseline:[]},{...w,referenceNeedsReview:true},{...w,lastRestore:{}},{...w,binding:{handleId:'agent:b'}}])assert.throws(()=>initialViewerTarget(bad,'agent:a'));
 requestInitialLaunch('p');assert.equal(consumeInitialLaunch('other'),false);assert.equal(consumeInitialLaunch('p'),true);assert.equal(consumeInitialLaunch('p'),false);console.log('PASS creation entry: authorized roots, initial reference and one-shot launch');
+const studio=fs.readFileSync('src/features/projects/components/ProjectCreationStudio.tsx','utf8');
+assert(studio.includes("navigate(projectDestination(id,'overview'),{replace:true})"));
+assert(!studio.includes('setTimeout(()=>navigate'));
+assert(!studio.includes('requestInitialLaunch(id)'));
+assert(fs.readFileSync('src/features/development/WorkspaceOverview.tsx','utf8').includes("onOpen('git')"));
+const integration=fs.readFileSync('src/features/development/GitIntegration.tsx','utf8');assert(integration.includes('<GitSetup'));assert(integration.includes('data.head&&data.origin'));
+console.log('PASS creation destination, no implicit launch, overview Git shortcut and setup without HEAD (static)');

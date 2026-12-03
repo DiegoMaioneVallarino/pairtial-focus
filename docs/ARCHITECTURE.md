@@ -879,3 +879,6 @@ Validation: eight new tests with real local Git and simulated network, 13 existi
 
 ### Native CMD (v0.39.1.8)
 `desktop/engine.mjs` → `agent/native-developer.mjs` (herramientas y acciones fijas) → `agent/local-agent.mjs` → `agent/command-runner.mjs` (autorización, exclusión, PID, TCP, cancelación) → `ApplicationViewer.tsx`. Las acciones se generan al consultar la raíz; no necesitan catálogo estático para los nuevos proyectos Vite. `CommandRunner.tsx` excluye acciones CMD de los resultados de pruebas. La interfaz utiliza las rutas IPC existentes, sin un puente genérico de shell. Se conserva el modelo de recuperación y los tests estructurados.
+
+### Project Entry & Git Setup (v0.39.1.9)
+ProjectCreationStudio → explicit overview route → WorkspaceOverview Git card → GitIntegration / GitSetup → local-agent Git preview and execute → git-setup.mjs. First commit reuses git-operations.mjs and observed HEAD ledger; publishing reuses git-remote.mjs. No duplicate Git state persistence. Existing project navigation default remains Playground except explicit creation route.

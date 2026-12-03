@@ -62,7 +62,7 @@ export function ProjectForm({ project }: ProjectFormProps) {
       updateProject(project.id, input);
     } else {
       const id = addProject(input);
-      navigate(`/projects/${id}`);
+      navigate(`/projects/${id}?tab=overview`);
     }
   }
 
