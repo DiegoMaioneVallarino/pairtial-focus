@@ -776,3 +776,6 @@ Creation is isolated from the project list. Individual and multiple ZIP selectio
 - Git Setup exposes the authorized absolute project path and native desktop actions to open its folder, open Windows CMD and copy the path. IPC accepts only the root ID and a fixed action, revalidating directory identity.
 - Update the existing Glass source folder in place, retaining `repositories`, `managed-backups`, the desktop profile and `.git`. Rebuild and restart, then revisit the existing project's Git panel and review its first commit.
 - Validation: real local Git on Linux, simulated remote network, isolated global-identity fixture; Windows CMD/Electron launch and the original Windows failure are not yet reproduced. Full TypeScript/Vite compilation requires local dependencies.
+
+## v0.39.1.12-hotfix.2
+Git Integration panels use distinct stable keys per repository to prevent reconciliation duplication.
