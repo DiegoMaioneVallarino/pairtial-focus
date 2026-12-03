@@ -1,0 +1,80 @@
+=== creation-entry ===
+PASS creation entry: authorized roots, initial reference and one-shot launch
+PASS creation destination, no implicit launch, overview Git shortcut and setup without HEAD (static)
+=== managed-project ===
+PASS slug handles names, accents and reserved Windows names
+PASS framework and language select compatible official templates
+PASS wrapper detection distinguishes project root from src
+PASS real ZIP import excludes credentials and Git metadata, preserves hashes
+PASS technology detection uses actual manifest and paths
+PASS recover only unregistered managed repositories
+6 managed project client checks passed
+=== build-chain ===
+PASS 48 progressive deliveries are sorted numerically, not lexically
+PASS unknown version must be supplied; known and duplicate labels are blocked
+PASS gap detection and manual order
+PASS archive 48 real ZIPs, one at a time; preserve policy and verified bytes
+PASS corrupt ZIP pauses; replacing it allows continuation without replay
+PASS skip policy records error and continues without marking failed item archived
+PASS pause at safe boundary
+PASS wrapper removal and protected files; reject protocol packages
+8 Build Chain tests passed; TSX syntax checked
+=== chain-runner ===
+PASS 48 builds sequentially, tests off, journal before write
+PASS tests optional and failure prompts; ignore preserves application
+PASS retry tests without reapplying
+PASS skip preflight failure but not uncertain write
+PASS failed inventory preflight cannot be skipped
+PASS partial after missing or skipped predecessor blocks
+PASS partial with numerical gap blocks even with consecutive positions
+PASS pause after boundary and resume
+PASS interrupted applying or testing blocked after persisted reload
+PASS test failure with modified inventory cannot be ignored
+10 chain runner tests passed; syntax checked
+=== lucid-navigation ===
+PASS Lucid navigation routes, workspace destinations and version parity (static/domain)
+PASS Discovery independent route and main navigation
+=== pearl-smoke ===
+PASS git import deduplicates, sorts and preserves pipe in subject
+PASS invalid git import rejected
+PASS week membership uses local Monday to Sunday
+PASS focus starts with project and target and does not overwrite active timer
+PASS pause retains elapsed and finish keeps project link
+PASS legacy timer still accepts 3 args
+PASS task rescheduling preserves other fields
+PASS calendar move synchronizes planner
+PASS calendar move rejects conflict and keeps prior date
+PASS demo fixtures are dated, labeled and idempotent; existing data preserved
+PASS finishing demo timer marks generated session, and removing demo preserves real records
+PASS demo never replaces real running timer
+PASS journey handles empty and single stage
+PASS journey curves pass through every stage and preserve endpoint on partial route
+PASS development roadmap has 13 stages, real progress starts unverified
+PASS demo roadmap is explicitly marked and removal retains real goals
+PASS color update keeps other project data unchanged
+PASS templates are drafts and require completion
+PASS normalizes stack and rejects oversized UTF-8 documents
+PASS draft persists identity and context, cannot activate
+PASS reject false context confirmation before creating project
+PASS reviewed project activates; document change invalidates review without losing history
+PASS legacy projects retain existing activation behavior
+PASS first edit of legacy document preserves old text with unknown date
+PASS initial revisions, no-op and non-document edits do not grow history
+PASS restoring appends a revision and preserves subsequent history
+PASS history cap rejects rather than silently discarding revisions
+PASS generated export keeps authoritative history and round-trips manual text
+PASS document diff reconstructs both inputs and shows correct line numbers
+PASS large diff is bounded and explicitly marked approximate
+PASS context export uses three docs and opt-in history, truthful manifest
+31 smoke tests passed
+
+> pairtial-glass@0.39.2-operations.12 build
+> tsc -b && vite build
+
+error TS2688: Cannot find type definition file for 'vite/client'.
+  The file is in the program because:
+    Entry point of type library 'vite/client' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+PASS creation refinement: isolated surface, dual ZIP selection, ordered initial base, archive-only remainder, retry guard, relocated stack, scoped orange hold and TSX syntax (static)

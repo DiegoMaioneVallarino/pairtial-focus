@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+const s=fs.readFileSync('src/features/projects/components/ProjectCreationStudio.tsx','utf8'),p=fs.readFileSync('src/pages/ProjectsPage.tsx','utf8'),css=fs.readFileSync('src/features/projects/components/ProjectCreationStudio.css','utf8');
+assert(p.indexOf('if(showForm)return')<p.indexOf('sf-projects-header'));
+assert(s.includes('pf-creation-import-pair')&&s.includes('type="file" multiple'));
+assert(s.includes('await loadZip(rows[0].file,true)')&&s.includes('chain.slice(1).entries()')&&s.includes('archiveChainEntry(id,chainKey.current,i+1'));
+assert(s.includes('chainGaps(rows).length')&&s.includes('archived.current.has(row.id)'));
+assert(s.indexOf('pf-creation-detected')>s.indexOf('pf-managed-visual'));
+assert(s.includes("'Crear proyecto'")&&!s.includes('Importar y abrir'));
+assert(css.includes('button.pf-hold-confirm.is-holding')&&css.includes('#f87922'));
+for(const [fileName,source] of [['ProjectCreationStudio.tsx',s],['ProjectsPage.tsx',p]])assert.equal(ts.transpileModule(source,{fileName,compilerOptions:{jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022},reportDiagnostics:true}).diagnostics.length,0);
+console.log('PASS creation refinement: isolated surface, dual ZIP selection, ordered initial base, archive-only remainder, retry guard, relocated stack, scoped orange hold and TSX syntax (static)');

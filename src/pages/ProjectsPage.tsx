@@ -24,6 +24,7 @@ export function ProjectsPage() {
   const [list,setList] = useState(false);
   const workspaces = useDevelopmentStore(s=>s.projects);
   const visible = projects.filter(p=>`${p.name} ${p.description}`.toLowerCase().includes(query.toLowerCase()) && (filter==="Todos" || (filter==="Activos" && p.status==="active") || (filter==="En pausa" && p.status==="paused") || (filter==="Por verificar" && !!workspaces[p.id]?.deliveries.some(d=>!d.abandonedAt) && ![...(workspaces[p.id]?.deliveries ?? [])].filter(d=>!d.abandonedAt).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0]?.verifiedAt && p.status!=="paused") || (filter==="Validados" && p.status!=="paused" && !![...(workspaces[p.id]?.deliveries ?? [])].filter(d=>!d.abandonedAt).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0]?.verifiedAt)));
+  if(showForm)return <div className="sf-projects-page"><ProjectCreationStudio recoveryRoot={recovery} onClose={()=>{setShowForm(false);setRecovery(null);}}/></div>;
   return (
     <div className="sf-projects-page">
       <header className="sf-projects-header">
@@ -46,9 +47,7 @@ export function ProjectsPage() {
       <div className="pf-search pt-pearl-search"><Search size={18}/><input aria-label="Buscar proyecto" placeholder="Buscar proyecto..." value={query} onChange={e=>setQuery(e.target.value)}/></div>
       <div className="pf-project-tools"><div className="pf-segments pt-pearl-tabs">{["Todos","Activos","Por verificar","Validados","En pausa"].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}</button>)}</div><div className="pf-segments pt-pearl-tabs"><button aria-label="Cuadrícula" aria-pressed={!list} onClick={()=>setList(false)}><LayoutGrid size={18}/></button><button aria-label="Lista" aria-pressed={list} onClick={()=>setList(true)}><List size={18}/></button></div></div>
       {!showForm&&<RepositoryRecovery disabled={showForm} onRecover={root=>{setRecovery(root);setShowForm(true);}}/>}
-      {showForm && (
-        <ProjectCreationStudio recoveryRoot={recovery} onClose={()=>{setShowForm(false);setRecovery(null);}}/>
-      )}
+
 
       {visible.length === 0 && projects.length > 0 && <p>No hay proyectos que coincidan.</p>}
       {projects.length === 0 ? (
