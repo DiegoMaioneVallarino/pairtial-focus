@@ -2,7 +2,7 @@ import type {EvidenceRecord} from './evidence-manager';
 export interface Region {x:number;y:number;width:number;height:number}
 export type DrawingTool='rectangle'|'ellipse'|'lasso'|'brush'|'arrow'|'text';
 export interface Point {x:number;y:number}
-export const drawingColors=['#ed9859','#a48acb','#79ac99','#75a9dc','#e57878','#ffffff'] as const;
+export const drawingColors=['#ed9859','#a48acb','#79ac99','#75a9dc','#e57878','#ffffff','#e5b94f'] as const;
 export interface VisualAnnotation {id:string;region:Region;note:string;tool?:DrawingTool;color?:string;points?:Point[]}
 export function clampPoint(p:Point):Point{if(!Number.isFinite(p.x)||!Number.isFinite(p.y))throw Error('Coordenadas inválidas.');return {x:Math.max(0,Math.min(1,p.x)),y:Math.max(0,Math.min(1,p.y))};}
 export function drawingRegion(points:Point[]):Region{if(!points.length)throw Error('Trazo vacío.');const p=points.map(clampPoint);const x=Math.min(...p.map(q=>q.x)),y=Math.min(...p.map(q=>q.y));return {x:Math.min(x,.999),y:Math.min(y,.999),width:Math.max(.001,Math.max(...p.map(q=>q.x))-x),height:Math.max(.001,Math.max(...p.map(q=>q.y))-y)};}

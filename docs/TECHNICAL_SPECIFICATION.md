@@ -644,3 +644,6 @@ Superficie Pearl de verificación en importación individual y Tests. Muestra re
 
 ## v0.40.15 — Human Build Verifier
 Pearl split workspace in Application: existing runtime and capture controls alongside read-only manual criteria from the selected delivery test plan. Tests links directly to the selected delivery in Application. No new approval, semantic interpretation, or changes to runtime permissions. Existing annotation workflow preserved; new editor and checklist interactions are reserved for v0.40.16–17. Native viewport may require scrolling to become fully visible.
+
+### v0.40.16 — Annotation Editor
+Visual Feedback now uses five primary tools (pencil, arrow, circle, rectangle, click-to-erase) and three colors; original captures and legacy marks remain intact. Right sidebar shows recorded manual criteria (read-only), build notes stored as evidence, screenshot selection/import/refresh and verified gallery cover assignment. Region notes remain attached to the original capture. Checklist editing is deferred to v0.40.17; semantic analysis is not connected. No automatic Git or DNA changes.

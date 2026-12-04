@@ -35,7 +35,7 @@ export function CreativeWorkspace({projectId,workspace,deliveryId,onOpen,onImpor
  const capture=selected?captures[selected.id]:undefined;
  if(pack)return <FeedbackPackage key={projectId} projectId={projectId} workspace={workspace} deliveryId={selected?.id} onBack={()=>setPack(false)}/>;
  if(ideas)return <IdeaBoard key={projectId} projectId={projectId} onBack={()=>setIdeas(false)}/>;
- if(feedback&&feedback.deliveryId===selected?.id)return <VisualFeedback key={feedback.deliveryId} projectId={projectId} deliveryId={feedback.deliveryId} initialId={feedback.captureId} onBack={()=>{setFeedback(null);setViewer(canView);}}/>;
+ if(feedback&&feedback.deliveryId===selected?.id)return <VisualFeedback key={JSON.stringify([projectId,feedback.deliveryId])} projectId={projectId} deliveryId={feedback.deliveryId} initialId={feedback.captureId} onBack={()=>{setFeedback(null);setEvidenceRevision(x=>x+1);setViewer(canView);}}/>;
  if(lab)return <ExperimentLab key={projectId} projectId={projectId} onBack={()=>setLab(false)} onSlots={()=>{setLab(false);setSlots(true);}}/>;
  if(slots)return <SaveSlots key={projectId} projectId={projectId} onBack={()=>setSlots(false)}/>;
  if(gallery)return <BuildGallery projectId={projectId} workspace={workspace} initialId={selected?.id} onBack={()=>setGallery(false)} onExplore={id=>{setGallery(false);onOpen('versions',id);}}/>;
