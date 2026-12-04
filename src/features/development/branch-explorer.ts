@@ -4,7 +4,7 @@ export function branchLayout(rows:readonly Delivery[]){
  const unique=[...new Map(rows.map(d=>[d.id,d])).values()];
  const byId=new Map(unique.map(d=>[d.id,d]));
  const parents=new Map<string,string>();
- for(const d of unique){if(d.parentRestoreId||!d.parentDeliveryId||!byId.has(d.parentDeliveryId))continue;const seen=new Set([d.id]);let cursor:string|undefined=d.parentDeliveryId;while(cursor&&byId.has(cursor)&&!seen.has(cursor)){seen.add(cursor);const p=byId.get(cursor)!;cursor=p.parentRestoreId?undefined:p.parentDeliveryId??undefined;}if(cursor&&seen.has(cursor))continue;parents.set(d.id,d.parentDeliveryId);}
+ for(const d of unique){if(d.parentRestoreId||!d.parentDeliveryId||!byId.has(d.parentDeliveryId))continue;const seen=new Set([d.id]);let cursor:string|undefined=d.parentDeliveryId;while(cursor&&byId.has(cursor)&&!seen.has(cursor)){seen.add(cursor);const p:Delivery=byId.get(cursor)!;cursor=p.parentRestoreId?undefined:p.parentDeliveryId??undefined;}if(cursor&&seen.has(cursor))continue;parents.set(d.id,d.parentDeliveryId);}
  const children=new Map<string,string[]>();for(const [id,parent] of parents){const list=children.get(parent)??[];list.push(id);children.set(parent,list);}
  const nodes:{id:string;label:string;x:number;y:number;lane:number;origin:string;state:string}[]=[];let lanes=0;
  const roots=unique.filter(d=>!parents.has(d.id));const queue=roots.map(d=>({id:d.id,depth:0,lane:lanes++}));

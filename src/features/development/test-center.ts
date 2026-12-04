@@ -38,7 +38,7 @@ export function currentChecks(plan:DeliveryTestPlan):Check[]{
  const latest=new Map(plan.runs.map(r=>[r.caseId,r]));return plan.cases.map((c,i)=>{const r=latest.get(c.id),legacy=plan.legacyChecks?.[i];return {name:c.name,status:r?.status??legacy?.status??'pending',evidence:r?.evidence??legacy?.evidence??''};});
 }
 export function canDeclareValidation(d:Delivery):boolean{return !!d.appliedAt&&!d.abandonedAt&&d.checks.length>0&&d.checks.every(c=>c.status==='passed'&&c.evidence.trim());}
-export function recordTestRun(w:Workspace,deliveryId:string,caseId:string,status:CheckStatus,evidence:string,expectedDelivery:Delivery,id=crypto.randomUUID(),now=new Date().toISOString(),command?:CommandEvidence):Workspace{
+export function recordTestRun(w:Workspace,deliveryId:string,caseId:string,status:CheckStatus,evidence:string,expectedDelivery:Delivery,id:string=crypto.randomUUID(),now=new Date().toISOString(),command?:CommandEvidence):Workspace{
  const d=w.deliveries.find(x=>x.id===deliveryId);if(!d||d!==expectedDelivery)throw new Error('La entrega cambió. Revisa antes de registrar.');
  if(!d.appliedAt||d.abandonedAt)throw new Error('Solo se registran resultados de entregas aplicadas y no descartadas.');
  const plan=getTestPlan(d);if(!plan.cases.some(c=>c.id===caseId))throw new Error('La prueba no pertenece al plan de esta entrega.');

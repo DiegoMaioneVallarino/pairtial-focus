@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import net from 'node:net';
+import {probeHttp,chooseNativePort} from '../agent/runtime-probe.mjs';
+import {nativeCommands,nativeSpawnSpec} from '../agent/native-developer.mjs';
+const listen=async server=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));return server.address().port;};
+const close=server=>new Promise(r=>server.close(r));
+const server=http.createServer((req,res)=>{res.writeHead(200);res.end('ready');});const port=await listen(server);assert.equal((await probeHttp(port)).phase,'http-ready');assert.equal((await probeHttp(port)).statusCode,200);await close(server);assert.equal((await probeHttp(port)).phase,'waiting-port');
+const failed=http.createServer((req,res)=>{res.writeHead(503);res.end();});const p=await listen(failed);assert.equal((await probeHttp(p)).phase,'http-error');await close(failed);
+const sockets=new Set();const tcp=net.createServer(s=>{sockets.add(s);s.on('close',()=>sockets.delete(s));});const t=await listen(tcp);assert.equal((await probeHttp(t,100)).phase,'waiting-http');await assert.rejects(chooseNativePort(t,t));for(const s of sockets)s.destroy();await close(tcp);assert.equal(await chooseNativePort(t,t),t);
+const tools={cmd:'cmd.exe',powershell:'powershell.exe',nodeExecutable:'node.exe',npmCli:'npm-cli.js'};const root={id:'a',root:process.cwd()};const cmd=nativeCommands(root,tools,{scripts:{dev:'vite'},devDependencies:{vite:'8'}}).find(c=>c.id==='native-dev');assert.match(nativeSpawnSpec({...cmd,serverPort:5180},root,tools).options.env.GLASS_DEV_LINE,/--port 5180 --strictPort/);assert.throws(()=>nativeSpawnSpec({...cmd,serverPort:9999},root,tools));console.log('PASS runtime probe: HTTP 200, refused port, HTTP 503, TCP without HTTP, bounded port selection, native launch port');

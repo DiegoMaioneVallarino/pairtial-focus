@@ -355,3 +355,9 @@ Global Pearl workspace under Más herramientas. Six provider cards, editable in-
 
 ## v0.40.20 — Visual & Kinesthetic Review
 Scoped consolidation of Project Workspace and Intelligence Center: keyboard focus, disabled cursor, hidden navigation, long labels, reduced motion, and container-width responsive layout for review panels, DNA cards and calendar. No global dashboard changes, no provider calls, no Git or persistence changes. Visual Foundation iteration 20/20; real Electron/Windows visual acceptance remains pending. Next: v0.41.1 Connected Interfaces (shared project context).
+
+### v0.40.21 — Runtime Diagnostics & Port Detection
+Operational stabilization 1/7. Native Vite selects a free loopback port in 5173–5183 before launching with strictPort; explicitly configured server commands retain their authorized port. A bounded HTTP probe distinguishes unavailable ports, TCP without HTTP, non-2xx HTTP responses and HTTP readiness. The viewer exposes the assigned endpoint, latest response and attachment state. HTTP readiness is not proof of socket ownership, successful rendering or build verification. Port selection has a bind/launch race; strictPort prevents silent fallback. Windows CMD/Electron integration and viewer clipping remain pending. Previous TS7022 and TS2345 hotfixes included. No dependencies changed.
+
+### v0.40.22 — Application Viewer Connection & Recovery
+Clips native preview to visible viewport and scrolling ancestors, rejects sampled occlusion, bounds initial layout wait and main-process navigation, and reconnects without restarting the server. Partial preview changes viewport size; Windows visual verification pending.

@@ -9,3 +9,9 @@ console.log('Application Viewer: root/job isolation, local URLs and fully visibl
 
 const native={...job,commandId:'native-dev',nativeConsole:true,mode:'server',serverPort:5173,readiness:'ready'};
 assert.equal(runningApplication([native],'agent:root'),native);assert.deepEqual(applicationUrls(native),['http://127.0.0.1:5173/']);assert.deepEqual(applicationUrls({...native,readiness:'starting'}),[]);assert.deepEqual(applicationUrls({...native,commandId:'native-install'}),[]);console.log('PASS Native CMD viewer: readiness and non-development job isolation');
+const {runtimeStatus}=require('../src/features/development/application-viewer.ts');assert.equal(runtimeStatus(native,true),'Aplicación conectada');assert.equal(runtimeStatus(native,false),'HTTP disponible · conectando visor');assert.match(runtimeStatus({...native,readiness:'starting',runtimeProbe:{phase:'waiting-http'}}),/Puerto detectado/);assert.match(runtimeStatus({...native,readiness:'starting',runtimeProbe:{phase:'http-error',detail:'HTTP 503'}}),/503/);assert.match(runtimeStatus({...native,stopReason:'timeout'}),/agotado/);console.log('PASS runtime diagnostic states');
+const {clippedViewport}=require('../src/features/development/application-viewer.ts');
+assert.deepEqual(clippedViewport({x:-20,y:30,width:100,height:200},80,120),{x:0,y:30,width:80,height:90});
+assert.equal(clippedViewport({x:900,y:30,width:100,height:200},80,120).width,0);
+assert.deepEqual(clippedViewport(r,800,600),r);
+console.log('PASS partial viewport clipping');
