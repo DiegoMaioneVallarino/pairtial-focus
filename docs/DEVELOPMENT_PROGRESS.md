@@ -895,3 +895,7 @@ Explicit native confirmation allows trashing a repository with pending Git chang
 - Explicit filename version feedback; validation unchanged.
 - Sequential commits and optional verified per-build push; persistent error boundaries and 25-second minimum pacing for new Git chains.
 - Version-only, detailed and JSON message modes. Automated tests use a simulated clock and publication adapter; Windows/Electron and real GitHub publication still require validation.
+
+
+### v0.40.30 — Verified Git Publication
+Default per-build publication for detected origin, explicit local-only choice, and pending publication action for completed local chains. Retains the 25-second interval and verified remote HEAD.

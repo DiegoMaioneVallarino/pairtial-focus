@@ -383,3 +383,7 @@ Explicit native confirmation allows trashing a repository with pending Git chang
 
 ### v0.40.29 — Build Version Indicators & Paced Git Chains
 Filename version indicators retain mandatory unique versions. New Git-enabled chains default to one commit per build, with a minimum 25-second wait after the preceding confirmed commit before applying the next build. Select version-only, detailed, or JSON messages keyed by exact version. Optional per-build publication pins origin and branch, verifies remote HEAD, and blocks the queue on uncertainty. Local-only and separately confirmed final push remain available. No empty commits are fabricated; unchanged deliveries remain subject to existing preflight checks.
+
+
+### v0.40.30 — Verified Git Publication
+Default per-build publication for detected origin, explicit local-only choice, and pending publication action for completed local chains. Retains the 25-second interval and verified remote HEAD.
