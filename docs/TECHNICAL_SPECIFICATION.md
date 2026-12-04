@@ -665,3 +665,6 @@ Scoped consolidation of Project Workspace and Intelligence Center: keyboard focu
 
 ### v0.40.21 — Runtime Diagnostics & Port Detection
 Operational stabilization 1/7. Native Vite selects a free loopback port in 5173–5183 before launching with strictPort; explicitly configured server commands retain their authorized port. A bounded HTTP probe distinguishes unavailable ports, TCP without HTTP, non-2xx HTTP responses and HTTP readiness. The viewer exposes the assigned endpoint, latest response and attachment state. HTTP readiness is not proof of socket ownership, successful rendering or build verification. Port selection has a bind/launch race; strictPort prevents silent fallback. Windows CMD/Electron integration and viewer clipping remain pending. Previous TS7022 and TS2345 hotfixes included. No dependencies changed.
+
+### v0.40.23 — Zero-Copy Local Project Import
+Native desktop folder selection authorizes an external directory in place. The private glass-local-projects.json catalog stores path and root identity; restart revalidates identities and does not silently adopt replacement folders. Existing inventory and project registration are reused; no source files, dependencies or Git metadata are copied, installed or initialized. Existing context review and inventory limits remain. Git recovery and deletion are subsequent iterations.

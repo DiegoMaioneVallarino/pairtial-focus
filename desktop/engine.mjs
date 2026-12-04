@@ -1,5 +1,6 @@
 // The same authorized engine as web mode, invoked in-process without a listening socket.
 import path from 'node:path';
+import {localProjectRegistry} from './local-projects.mjs';
 import {inspectTools,inspectProjectEnvironment} from './environment.mjs';
 import {dispatchNative} from './native-transport.mjs';
 import {mkdir,realpath,lstat,readFile,access} from 'node:fs/promises';
@@ -43,10 +44,11 @@ export async function startEngine(root,{config={},tools}={}){
  const base=await realpath(root);const repositories=path.join(base,'repositories'),backups=path.join(base,'managed-backups');
  await mkdir(backups,{recursive:true});const roots=await authorizeRoots(config.roots??[]);const managed=await authorizeManagedDir(repositories,roots,backups);
  for(const [id,r] of await authorizeRoots(await managedPaths(managed)))roots.set(id,r);
+ const warnings=[];const local=await localProjectRegistry(base,roots,authorizeRoots,warnings);
  const backup=await authorizeBackupDir(backups,roots);const detected=tools??await detectTools(config);
  const {nodeExecutable,gitExecutable,npmCli}=detected;
  // Never use Electron's executable as the Node interpreter for npm or tests.
- const warnings=[];let commands;
+ let commands;
  if(!gitExecutable)warnings.push('Git no está disponible. Puedes consultar repositorios existentes, pero no crear nuevos.');
  if(!nodeExecutable||!npmCli)warnings.push('Node/npm no está disponible. No se pueden generar plantillas nuevas.');
  if(config.commandConfig){try{if(!nodeExecutable)throw Error('Node no disponible');commands=await authorizeCommands(config.commandConfig,roots,nodeExecutable);}catch(e){warnings.push('Comandos no habilitados: '+e.message);}}
@@ -57,6 +59,7 @@ export async function startEngine(root,{config={},tools}={}){
  return {
   status:()=>({ready:!closing,port:0,warnings:[...warnings],transport:'ipc'}),
   busy:()=>inflight>0||server.isBusy(),
+  async adoptLocalProject(input){if(closing||inflight||server.isBusy())throw Error('Hay operaciones en curso.');inflight++;environmentBusy=true;try{return await local.add(input);}finally{environmentBusy=false;inflight--; }},
   async projectPath(rootId){if(closing||typeof rootId!=='string'||!roots.has(rootId))throw Error('Proyecto no autorizado.');const r=roots.get(rootId);if(!(await authorizeRoots([r.root])).has(rootId))throw Error('La raíz autorizada cambió.');return r.root;},
   async environment(rootId){if(closing||environmentBusy||inflight||server.isBusy())throw Error('Glass está realizando otra operación. Inténtalo de nuevo.');if(rootId!==undefined&&(typeof rootId!=='string'||!roots.has(rootId)))throw Error('Proyecto no autorizado.');environmentBusy=true;inflight++;try{
    if(!toolCache||Date.now()-toolTime>15000){toolCache=await inspectTools(detected,base);toolTime=Date.now();}

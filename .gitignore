@@ -34,3 +34,7 @@ dist-ssr
 # Local diagnostics can contain internal project paths or compiler output
 /build-health-report.json
 /.glass-health-*/
+
+# External project authorization (local paths; never commit)
+/glass-local-projects.json
+/glass-local-projects.json.*.tmp

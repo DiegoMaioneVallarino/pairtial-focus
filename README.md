@@ -361,3 +361,6 @@ Operational stabilization 1/7. Native Vite selects a free loopback port in 5173�
 
 ### v0.40.22 — Application Viewer Connection & Recovery
 Clips native preview to visible viewport and scrolling ancestors, rejects sampled occlusion, bounds initial layout wait and main-process navigation, and reconnects without restarting the server. Partial preview changes viewport size; Windows visual verification pending.
+
+### v0.40.23 — Zero-Copy Local Project Import
+Native desktop folder selection authorizes an external directory in place. The private glass-local-projects.json catalog stores path and root identity; restart revalidates identities and does not silently adopt replacement folders. Existing inventory and project registration are reused; no source files, dependencies or Git metadata are copied, installed or initialized. Existing context review and inventory limits remain. Git recovery and deletion are subsequent iterations.

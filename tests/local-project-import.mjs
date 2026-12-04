@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {mkdtemp,mkdir,writeFile,readFile,readdir,rename,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {startEngine} from '../desktop/engine.mjs';
+const temp=await mkdtemp(path.join(tmpdir(),'glass-local-import-'));let engine;
+try{const base=path.join(temp,'glass'),project=path.join(temp,'external');await mkdir(base);await mkdir(path.join(project,'node_modules'),{recursive:true});await mkdir(path.join(project,'.git'));await writeFile(path.join(project,'package.json'),'{}');await writeFile(path.join(project,'node_modules','keep'),'dependency');await writeFile(path.join(project,'.git','keep'),'history');
+ const before=await readdir(project);engine=await startEngine(base,{tools:{}});const r=await engine.adoptLocalProject(project);assert.equal(r.path,project);assert.equal(await engine.projectPath(r.id),project);assert.deepEqual(await readdir(project),before);assert.equal(await readFile(path.join(project,'node_modules','keep'),'utf8'),'dependency');assert.equal(await readFile(path.join(project,'.git','keep'),'utf8'),'history');assert.equal((await engine.adoptLocalProject(project)).id,r.id);assert.deepEqual(await readdir(path.join(base,'repositories')),[]);console.log('PASS zero-copy and duplicate registration');
+ await assert.rejects(engine.adoptLocalProject(path.join(project,'node_modules')));await assert.rejects(engine.adoptLocalProject(base));await assert.rejects(engine.adoptLocalProject(temp));console.log('PASS overlap and internal paths rejected');
+ const list=async()=>JSON.parse(Buffer.from((await engine.request({method:'GET',route:'/v1/roots?refresh=1'})).bytes).toString());assert.ok((await list()).roots.some(x=>x.id===r.id&&!x.managed));await engine.close();engine=await startEngine(base,{tools:{}});assert.equal(await engine.projectPath(r.id),project);assert.ok((await list()).roots.some(x=>x.id===r.id));console.log('PASS persistent catalog and refresh');
+ await engine.close();await rename(project,project+'-old');await mkdir(project);engine=await startEngine(base,{tools:{}});assert.ok(!(await list()).roots.some(x=>x.id===r.id));await assert.rejects(engine.adoptLocalProject(project));assert.ok(engine.status().warnings.some(x=>x.includes('Proyecto local no disponible')));console.log('PASS identity replacement rejected');
+}finally{if(engine)await engine.close();await rm(temp,{recursive:true,force:true});}
