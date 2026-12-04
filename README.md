@@ -323,3 +323,7 @@ Three Pearl import cards below the dedicated Build Gallery: individual and linea
 ## v0.40.11 — Branch Explorer
 
 Read-only horizontal delivery ancestry based on explicit parentDeliveryId links. Unknown ancestry, missing parents, cycles and restoration bases are not inferred. Select a node and open its delivery; Git branches and merges are not executed. Drag and screenshot previews remain pending.
+
+
+## v0.40.12 — Branch Navigation & Drag
+Branch Explorer reuses the horizontal pointer drag hook with a branch-node selector, a 6 px threshold, click suppression and keyboard navigation. Center view clamps both axes to the selected node; reduced motion uses immediate scrolling. Selection stays independent of scrolling. No Git writes or new ancestry. Real Electron gesture validation pending.

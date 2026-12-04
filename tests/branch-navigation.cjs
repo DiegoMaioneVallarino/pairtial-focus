@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+const p='src/features/development/branch-navigation.ts';const m={exports:{}};new Function('exports','module',ts.transpileModule(fs.readFileSync(p,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(m.exports,m);
+const center=m.exports.centerBranchNode;
+assert.deepEqual(center({x:500,y:300},200,100,1000,600),{left:400,top:250});
+assert.deepEqual(center({x:10,y:10},200,100,1000,600),{left:0,top:0});
+assert.deepEqual(center({x:990,y:590},200,100,1000,600),{left:800,top:500});
+assert.deepEqual(center({x:90,y:90},200,200,100,100),{left:0,top:0});
+for(const f of ['src/features/development/BranchExplorer.tsx','src/features/development/useBuildStack.ts'])assert.deepEqual(ts.transpileModule(fs.readFileSync(f,'utf8'),{fileName:f,reportDiagnostics:true,compilerOptions:{jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).diagnostics,[]);
+const s=fs.readFileSync('src/features/development/BranchExplorer.tsx','utf8');for(const t of ['...handlers','button.pf-branch-node:not(:disabled)','centerBranchNode','prefers-reduced-motion','onClick={center}'])assert(s.includes(t));
+console.log('PASS branch navigation: center bounds, no overflow, syntax and wiring; browser gestures not tested');

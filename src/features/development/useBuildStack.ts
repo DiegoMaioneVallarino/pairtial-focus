@@ -1,6 +1,6 @@
 import {useRef,useState,type PointerEvent,type MouseEvent,type KeyboardEvent} from 'react';
 import {stackDrag} from './build-stack-interaction';
-export function useBuildStack(enabled:boolean){
+export function useBuildStack(enabled:boolean,selector="button.pf-creative-build:not(:disabled)"){
  const drag=useRef<{id:number;x:number;scroll:number;active:boolean}|null>(null);
  const suppress=useRef(false);
  const [dragging,setDragging]=useState(false);
@@ -26,7 +26,7 @@ export function useBuildStack(enabled:boolean){
  }
  function onKeyDown(e:KeyboardEvent<HTMLDivElement>){
   if(!enabled||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
-  const cards=Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('button.pf-creative-build:not(:disabled)'));
+  const cards=Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>(selector));
   const index=cards.indexOf(e.target as HTMLButtonElement);if(index<0)return;
   const next=e.key==='Home'?0:e.key==='End'?cards.length-1:Math.max(0,Math.min(cards.length-1,index+(e.key==='ArrowRight'?1:-1)));
   e.preventDefault();cards[next]?.focus();cards[next]?.click();
