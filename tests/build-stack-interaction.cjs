@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+const path='src/features/development/build-stack-interaction.ts';
+const output=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+const m={exports:{}};new Function('exports','module',output)(m.exports,m);const {stackDrag}=m.exports;
+assert.deepEqual(stackDrag(100,50,105,200),{active:false,scroll:50});
+assert.deepEqual(stackDrag(100,50,94,200),{active:true,scroll:56});
+assert.deepEqual(stackDrag(100,50,180,200),{active:true,scroll:0});
+assert.deepEqual(stackDrag(100,50,-200,200),{active:true,scroll:200});
+assert.deepEqual(stackDrag(100,50,101,200,true),{active:true,scroll:49});
+assert.deepEqual(stackDrag(100,0,80,0),{active:true,scroll:0});
+for(const p of ['src/features/development/useBuildStack.ts','src/features/development/BuildGallery.tsx'])assert.deepEqual(ts.transpileModule(fs.readFileSync(p,'utf8'),{fileName:p,reportDiagnostics:true,compilerOptions:{jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).diagnostics,[]);
+const hook=fs.readFileSync('src/features/development/useBuildStack.ts','utf8');for(const token of ['setPointerCapture','onLostPointerCapture','onPointerCancel','e.stopPropagation()','e.detail!==0','ArrowLeft','ArrowRight','Home','End'])assert(hook.includes(token));
+console.log('PASS drag threshold, scroll bounds, reverse motion, no overflow, syntax and static event wiring; real pointer events not tested');

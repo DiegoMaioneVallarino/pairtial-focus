@@ -817,3 +817,6 @@ Builds abre la galería de entregas reales como vista inicial, con tarjetas Pear
 
 ## v0.40.8 — Glass Build Stack
 Dedicated Build Gallery uses a horizontally scrollable, overlapping translucent card stack with backdrop blur, stable selection and keyboard focus. Existing screenshots, timeline, import and comparison remain unchanged. Enhanced drag and stack navigation belong to v0.40.9.
+
+### v0.40.9 — Build Stack Interaction
+Dedicated gallery supports mouse drag after a 6 px threshold, bounded scroll, click suppression after drag, pointer cancellation, native touch scrolling and keyboard Arrow/Home/End navigation. No repository writes or new dependencies. Electron visual/pointer validation remains pending.
