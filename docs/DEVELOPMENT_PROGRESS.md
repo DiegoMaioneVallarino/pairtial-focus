@@ -853,3 +853,7 @@ Manual review controls in the live verifier and annotation sidebar use the exist
 
 ## v0.40.18 — Build Calendar
 Project-local monthly calendar derived from retained delivery timestamps, with received/applied/verified/publication filters, unique build counts, local dates and direct gallery navigation. Applied is the default. Missing historical events are not reconstructed. Read-only; no Git or DNA mutations.
+
+
+## v0.40.19 — Intelligence Center
+Global Pearl workspace under Más herramientas. Six provider cards, editable in-page model identifier drafts, a default model and per-operation overrides. Credential Vault is explicitly locked until secure desktop integration; no secret inputs, storage, network requests, model discovery, or provider connections. Drafts reset on leaving the page. No change to project files, Git or the general dashboard.

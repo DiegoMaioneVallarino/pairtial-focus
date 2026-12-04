@@ -15,6 +15,7 @@ import { CalendarPage } from "../pages/CalendarPage";
 import { HabitsPage } from "../pages/HabitsPage";
 import { TasksPage } from "../pages/TasksPage";
 
+import { IntelligenceCenterPage } from "../pages/IntelligenceCenterPage";
 import { DiscoveryPage } from "../pages/DiscoveryPage";
 import { ProjectsPage } from "../pages/ProjectsPage";
 import { ProjectDetailPage } from "../pages/ProjectDetailPage";
@@ -36,6 +37,7 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<AppShell />}>
+          <Route path="intelligence" element={<IntelligenceCenterPage />} />
           <Route path="discovery" element={<DiscoveryPage />} />
           <Route path="playground" element={<CreativeSpace space="playground" />} />
           <Route path="gallery" element={<CreativeSpace space="gallery" />} />

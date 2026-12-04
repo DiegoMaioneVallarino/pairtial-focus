@@ -19,7 +19,7 @@ import { PearlArt } from "../../features/pearl/PearlArt";
 
 export function AppShell() {
   const path = useLocation().pathname;
-  const pearl = ["/","/calendar","/projects","/discovery","/playground","/gallery","/library","/developer-tools"].includes(path) || path.startsWith("/projects/");
+  const pearl = ["/","/calendar","/projects","/discovery","/playground","/gallery","/library","/developer-tools","/intelligence"].includes(path) || path.startsWith("/projects/");
   return (
     <OperationsProvider><div className={`sf-app ${pearl?"pf-pearl pt-pearl-scope":""} ${path==="/"?"pf-home":""}`}>
       <ProgressionSync />
