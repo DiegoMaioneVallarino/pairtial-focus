@@ -273,3 +273,8 @@ Creation is isolated from the project list. Individual and multiple ZIP selectio
 
 ## v0.39.1.12-hotfix.2
 Fix duplicate React sibling keys in Git Integration (setup, remote, operations). No publication policy changes.
+
+
+## v0.40.1 — Project Workspace Visual Foundation
+
+Project-only navigation: Dashboard, Specs, Style, Files, Builds, Branches, Tests, Calendar, Aplicación and Git. Existing URL tabs and legacy tools remain accessible under Más herramientas. Specs, Style, Branches and Calendar are explicitly pending surfaces with links to existing tools; no fabricated data or model integration. Existing Pearl, dashboard and Git operations remain unchanged. Full visual validation in Windows Electron is pending.

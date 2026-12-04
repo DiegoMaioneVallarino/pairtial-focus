@@ -14,3 +14,6 @@
 
 /* Approved Git entry card only; other workspace layout unchanged. */
 .pf-ws-git-connect{width:100%;min-height:100px;text-align:left;font:inherit;color:inherit;cursor:pointer}.pf-ws-git-connect>div{flex:1;min-width:0}.pf-ws-git-connect>svg{flex:none;color:var(--ws-accent)}.pf-ws-git-connect:hover{box-shadow:0 4px 14px #a389c32b}
+
+/* v0.40.1: project navigation only; Pearl material and existing surfaces retained. */
+.pf-ws-legacy{border-top:1px solid #e1d9eb;margin-top:8px;padding-top:8px}.pf-ws-legacy summary{cursor:pointer;font-size:12px;font-weight:650;color:#60586f;padding:8px 10px}.pf-ws-legacy nav{margin-top:4px}.pf-ws-nav button:disabled{opacity:.5;cursor:not-allowed}.pf-ws-preview{min-height:160px}.pf-ws-preview .pf-ws-row{width:fit-content}.pf-ws-preview header>span{font-size:11px}.pf-ws-nav{max-height:calc(100vh - 36px);overflow-y:auto}@media(max-width:950px){.pf-ws-nav{max-height:none;overflow:visible}}

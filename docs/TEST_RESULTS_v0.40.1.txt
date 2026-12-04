@@ -1,0 +1,71 @@
+=== project-navigation.cjs ===
+PASS project navigation: all 18 destinations unique, existing URL compatibility, import guard and explicit future surfaces (static/domain)
+Exit: 0
+=== lucid-navigation.cjs ===
+PASS Lucid navigation routes, workspace destinations and version parity (static/domain)
+PASS Discovery independent route and main navigation
+Exit: 0
+=== workspace-view.cjs ===
+PASS all navigation tabs resolve; unknown values fall back
+PASS direct delivery link selects correct historical entry or latest
+PASS delivery status distinguishes application, declared verification and failure
+PASS latest received, applied and verified are distinct
+PASS context is advisory; missing baseline requires files
+PASS empty but confirmed reference permits first delivery; legacy preserved
+PASS applied version routes to tests, including failed checks
+PASS verified project proceeds to next delivery
+8 workspace view tests passed
+Exit: 0
+=== creative-workspace.cjs ===
+PASS creative workspace: real selection, historical safety, restored reference, eligibility
+Exit: 0
+=== git-panel-keys.mjs ===
+TAP version 13
+# Subtest: Git panels use independent stable keys for the same repository
+ok 1 - Git panels use independent stable keys for the same repository
+  ---
+  duration_ms: 0.819726
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7.264423
+Exit: 0
+=== git-first-commit-hotfix.mjs ===
+PASS missing identity rejected before staging in unborn main
+PASS global-only identity supports read-only first commit preview
+PASS changed author invalidates reviewed proposal
+PASS real first commit uses global author without writing local config
+PASS failed Git command reports subcommand and original diagnostic
+Exit: 0
+=== git-remote.mjs ===
+PASS strict GitHub URL allowlist
+PASS status is read only
+PASS fetch requires fingerprint and records tracking ref
+PASS push preview stale after remote change
+PASS push rejects dirty tree, publishes exact reviewed HEAD without force
+PASS pull with physical changes blocked
+PASS custom configuration rejected before network
+PASS recovery lock blocks network
+8 remote Git tests passed (real local repository, simulated network)
+Exit: 0
+=== TSX syntax ===
+[]
+=== npm run build ===
+
+> pairtial-glass@0.40.1 build
+> tsc -b && vite build
+
+error TS2688: Cannot find type definition file for 'vite/client'.
+  The file is in the program because:
+    Entry point of type library 'vite/client' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+Exit: 1

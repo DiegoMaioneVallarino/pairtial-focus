@@ -16,7 +16,7 @@ import { DevelopmentPanel } from "../features/development/DevelopmentPanel";
 
 import { useState, useEffect, useRef, type CSSProperties } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Pencil, Trash2, CheckCircle, Circle, FileText, LayoutDashboard, Package, FolderTree, FlaskConical, ListTodo, GitBranch, Plus, BookOpen, ClipboardList, Layers, Grid3X3, Activity, Sparkles, PanelRight, Monitor } from "lucide-react";
+import { ArrowLeft, Pencil, Trash2, CheckCircle, Circle, FileText, LayoutDashboard, Package, FolderTree, FlaskConical, ListTodo, GitBranch, Plus, BookOpen, ClipboardList, Layers, Grid3X3, Activity, Sparkles, PanelRight, Monitor, Palette, CalendarDays } from "lucide-react";
 
 import { useProjectsStore } from "../features/projects/projects.store";
 import { useTasksStore } from "../features/tasks/tasks.store";
@@ -172,10 +172,24 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
       )}
 
       <div className={`pf-ws-layout pf-creative-layout ${inspector||tab!=="playground"?"with-inspector":""}`}>
-      <aside className="pf-ws-nav pf-creative-inspector" hidden={!inspector&&tab==="playground"}><nav aria-label="Secciones del proyecto">{([
-        ["playground","Aplicación",Monitor],["overview","Resumen",LayoutDashboard],["develop","Desarrollo",Plus],["versions","Versiones",Package],["docs","Contexto",BookOpen],["requirements","Requisitos",ClipboardList],["capabilities","Capacidades",Layers],["coverage","Cobertura",Grid3X3],["files","Archivos",FolderTree],["tests","Pruebas",FlaskConical],["tasks","Tareas",ListTodo],["git","Git y evidencias",GitBranch],["events","Eventos",Activity],["sense","Sense",Sparkles]
-      ] as const).map(([key,label,Icon])=><button type="button" key={key} aria-current={tab===key?'page':undefined} onClick={()=>setTab(key)}><Icon size={18}/><span>{label}</span>{key==='docs'&&<small>{summary.documents}/3</small>}{key==='versions'&&<small>{workspace.deliveries.length}</small>}{key==='tests'&&summary.failed>0&&<small>{summary.failed}</small>}</button>)}</nav><div className="pf-ws-nav-foot"><span>{workspace.setup?.managed?'Repositorio gestionado':'Carpeta de trabajo'}</span><strong>{workspace.binding?.rootName??'Sin vincular'}</strong><small>{summary.baseline?'Referencia registrada':'Referencia pendiente'}</small></div></aside>
+      <aside className="pf-ws-nav pf-creative-inspector" hidden={!inspector&&tab==="playground"}>
+        <nav aria-label="Secciones del proyecto">{([
+          ["overview","Dashboard",LayoutDashboard],["specs","Specs",ClipboardList],["style","Style",Palette],["files","Files",FolderTree],["versions","Builds",Package],["branches","Branches",GitBranch],["tests","Tests",FlaskConical],["calendar","Calendar",CalendarDays],["playground","Aplicación",Monitor],["git","Git y evidencias",GitBranch]
+        ] as const).map(([key,label,Icon])=><button type="button" key={key} disabled={importBusy} aria-current={tab===key?'page':undefined} onClick={()=>setTab(key)}><Icon size={18}/><span>{label}</span>{key==='versions'&&<small>{workspace.deliveries.length}</small>}{key==='tests'&&summary.failed>0&&<small>{summary.failed}</small>}</button>)}</nav>
+        <details className="pf-ws-legacy" open={(['develop','docs','requirements','capabilities','coverage','tasks','events','sense'] as string[]).includes(tab)||undefined}><summary>Más herramientas</summary><nav aria-label="Herramientas del proyecto">{([
+          ["develop","Desarrollo",Plus],["docs","Contexto",BookOpen],["requirements","Requisitos",ClipboardList],["capabilities","Capacidades",Layers],["coverage","Cobertura",Grid3X3],["tasks","Tareas",ListTodo],["events","Eventos",Activity],["sense","Sense",Sparkles]
+        ] as const).map(([key,label,Icon])=><button type="button" key={key} disabled={importBusy} aria-current={tab===key?'page':undefined} onClick={()=>setTab(key)}><Icon size={18}/><span>{label}</span>{key==='docs'&&<small>{summary.documents}/3</small>}</button>)}</nav></details>
+        <div className="pf-ws-nav-foot"><span>{workspace.setup?.managed?'Repositorio gestionado':'Carpeta de trabajo'}</span><strong>{workspace.binding?.rootName??'Sin vincular'}</strong><small>{summary.baseline?'Referencia registrada':'Referencia pendiente'}</small></div>
+      </aside>
       <div className="pf-ws-content">
+      {(tab==='specs'||tab==='style'||tab==='branches'||tab==='calendar')&&<section className="sf-card pf-ws-card pf-ws-preview" aria-label="Superficie en preparación">
+        <header><h3>{tab==='specs'?<ClipboardList size={20}/>:tab==='style'?<Palette size={20}/>:tab==='branches'?<GitBranch size={20}/>:<CalendarDays size={20}/>} {({specs:'Specs',style:'Style',branches:'Branches',calendar:'Calendar'})[tab]}</h3><span>En preparación</span></header>
+        <p>{({specs:'Los seis documentos Project DNA tendrán su propia superficie en la v0.40.3.',style:'La identidad visual y kinestésica tendrá su espacio en la v0.40.5.',branches:'El árbol visual de ramas llegará en la v0.40.11.',calendar:'El calendario de builds llegará en la v0.40.18.'})[tab]}</p>
+        {tab==='specs'&&<button type="button" className="pf-ws-row" onClick={()=>setTab('docs')}><BookOpen size={17}/> Abrir documentos actuales</button>}
+        {tab==='style'&&<button type="button" className="pf-ws-row" onClick={()=>setEditing(true)}><Palette size={17}/> Editar identidad actual</button>}
+        {tab==='branches'&&<button type="button" className="pf-ws-row" onClick={()=>setTab('git')}><GitBranch size={17}/> Abrir operaciones Git actuales</button>}
+        {tab==='calendar'&&<button type="button" className="pf-ws-row" onClick={()=>setTab('events')}><Activity size={17}/> Abrir eventos actuales</button>}
+      </section>}
       {tab==="playground"&&!creativeImport&&<CreativeWorkspace key={project.id} projectId={project.id} workspace={workspace} deliveryId={deliveryId} onOpen={setTab} onImport={()=>setImportOpen(true)}/>}
       {workspace.setup&&!workspace.setup.managed&&tab==="docs"&&<section className="pf-context-setup" aria-label="Preparación del proyecto">
         <div><FileText size={19}/><strong>Contexto inicial · {contextCount(workspace)}/3</strong><small>{contextReady?"Revisado por el usuario":"Preparación pendiente"} · {workspace.setup.origin==='new'?"Desde cero":"Proyecto existente"} · {workspace.setup.technologies.join(', ')||"Tecnologías por definir"}</small></div>
