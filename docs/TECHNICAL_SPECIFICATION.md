@@ -588,3 +588,7 @@ Git Integration panels use distinct stable keys per repository to prevent reconc
 ## v0.40.1 — Project Workspace Visual Foundation
 
 Project-only navigation: Dashboard, Specs, Style, Files, Builds, Branches, Tests, Calendar, Aplicación and Git. Existing URL tabs and legacy tools remain accessible under Más herramientas. Specs, Style, Branches and Calendar are explicitly pending surfaces with links to existing tools; no fabricated data or model integration. Existing Pearl, dashboard and Git operations remain unchanged. Full visual validation in Windows Electron is pending.
+
+
+## v0.40.2 — Project Dashboard & Roadmap Visualization
+Project-only roadmap surface: horizontal selectable milestones, existing project-scoped goal progress, shortcuts to Specs, Style and Files, explicit pending Checklist Log. Existing overview, Git and runtime preserved. No DNA parser or LLM integration yet. Empty or shared goals are not presented as project-specific completion.

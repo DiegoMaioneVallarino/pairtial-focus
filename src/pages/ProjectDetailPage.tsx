@@ -29,6 +29,7 @@ import type { ProjectStatus } from "../features/projects/projects.types";
 import "./ProjectsPage.css";
 import "./ProjectWorkspace.css";
 import { CreativeWorkspace } from "../features/development/CreativeWorkspace";
+import { ProjectRoadmapOverview } from "../features/development/ProjectRoadmapOverview";
 import { WorkspaceOverview } from "../features/development/WorkspaceOverview";
 import { ContextStudio } from "../features/development/ContextStudio";
 import { readWorkspaceTab, workspaceSummary, type WorkspaceTab } from "../features/development/workspace-view";
@@ -196,7 +197,7 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
         <div>{contextDocuments.map(d=><span className="pf-context-item" key={d.key}>{hasDocument(workspace[d.key])?<CheckCircle size={15}/>:<Circle size={15}/>} {d.name}</span>)}</div>
         <div><button type="button" onClick={()=>setTab('docs')}>Editar documentos</button><button type="button" disabled={contextReady||contextCount(workspace)!==3} onClick={()=>{if(window.confirm('¿Confirmas que revisaste el contenido de los tres documentos maestros?'))updateWorkspace(project.id,w=>w.setup?{...w,setup:{...w.setup,reviewedAt:new Date().toISOString()}}:w);}}>Confirmar contexto</button>{project.status==='planning'&&<button type="button" disabled={!contextReady&&!workspace.setup?.managed} onClick={()=>updateProject(project.id,{status:'active'})}>Activar proyecto</button>}</div>
       </section>}
-      {tab==="overview"&&<><WorkspaceOverview workspace={workspace} onOpen={setTab}/><div className="pf-workspace-grid"><section className="sf-card sf-project-detail-summary">
+      {tab==="overview"&&<><ProjectRoadmapOverview projectId={project.id} onOpen={setTab}/><WorkspaceOverview workspace={workspace} onOpen={setTab}/><div className="pf-workspace-grid"><section className="sf-card sf-project-detail-summary">
         <div className="sf-project-detail-top">
           <div>
             <span className="sf-muted">Progreso de tareas</span>

@@ -1,0 +1,59 @@
+=== project-roadmap-overview.cjs ===
+PASS Project Roadmap Overview: project scope, existing overview retained, selectable milestones, empty state and explicit future surfaces (static)
+Exit: 0
+=== project-roadmap.cjs ===
+PASS Project Roadmap: scoped approval, version retries, sequential unlock, stale validation, historical closure, manual guards, focus, streak and legacy stage append
+Exit: 0
+=== project-navigation.cjs ===
+PASS project navigation: all 18 destinations unique, existing URL compatibility, import guard and explicit future surfaces (static/domain)
+Exit: 0
+=== lucid-navigation.cjs ===
+PASS Lucid navigation routes, workspace destinations and version parity (static/domain)
+PASS Discovery independent route and main navigation
+Exit: 0
+=== workspace-view.cjs ===
+PASS all navigation tabs resolve; unknown values fall back
+PASS direct delivery link selects correct historical entry or latest
+PASS delivery status distinguishes application, declared verification and failure
+PASS latest received, applied and verified are distinct
+PASS context is advisory; missing baseline requires files
+PASS empty but confirmed reference permits first delivery; legacy preserved
+PASS applied version routes to tests, including failed checks
+PASS verified project proceeds to next delivery
+8 workspace view tests passed
+Exit: 0
+=== creative-workspace.cjs ===
+PASS creative workspace: real selection, historical safety, restored reference, eligibility
+Exit: 0
+=== git-panel-keys.mjs ===
+TAP version 13
+# Subtest: Git panels use independent stable keys for the same repository
+ok 1 - Git panels use independent stable keys for the same repository
+  ---
+  duration_ms: 0.807688
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7.850457
+Exit: 0
+src/features/development/ProjectRoadmapOverview.tsx PASS syntax
+src/pages/ProjectDetailPage.tsx PASS syntax
+=== npm run build ===
+
+> pairtial-glass@0.40.2 build
+> tsc -b && vite build
+
+error TS2688: Cannot find type definition file for 'vite/client'.
+  The file is in the program because:
+    Entry point of type library 'vite/client' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+Exit: 1
