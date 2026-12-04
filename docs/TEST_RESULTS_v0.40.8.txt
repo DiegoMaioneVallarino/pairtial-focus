@@ -1,0 +1,52 @@
+--- glass-build-stack ---
+PASS glass stack static wiring, CSS overlap, selection, reduced motion and syntax; browser rendering not tested
+Exit: 0
+--- dedicated-build-gallery ---
+PASS dedicated gallery: static wiring, controlled selection, existing import/history, evidence isolation and TSX syntax (not browser execution)
+Exit: 0
+--- build-gallery ---
+PASS gallery capture isolation, deterministic covers, human decisions and syntax
+Exit: 0
+--- lucid-navigation ---
+PASS Lucid navigation routes, workspace destinations and version parity (static/domain)
+PASS Discovery independent route and main navigation
+Exit: 0
+--- project-navigation ---
+PASS project navigation: all 18 destinations unique, existing URL compatibility, import guard and explicit future surfaces (static/domain)
+Exit: 0
+--- project-roadmap-overview ---
+PASS Project Roadmap Overview: project scope, existing overview retained, selectable milestones, empty state and explicit future surfaces (static)
+Exit: 0
+--- creative-workspace ---
+PASS creative workspace: real selection, historical safety, restored reference, eligibility
+Exit: 0
+--- version-history ---
+PASS legacy group identity is stable and legacy ancestry is unknown
+PASS new correction reuses version ID and increments attempt
+PASS new version records parent and unique ID
+PASS first version has explicit absent base
+PASS pending delivery and duplicate IDs prevent registration
+PASS discard preserves bytes reference, old records and reason
+PASS discard cannot apply to completed or already discarded delivery
+PASS discarded attempt permits correction without becoming parent
+PASS nonconsecutive attempts stay grouped and retain their own base
+PASS snapshot link checks project, kind, delivery, ID and label
+PASS context exports distinguish attempts and discarded records
+PASS discard review flag routes to files before further import
+PASS new delivery after verified restoration references the restore, not the prior delivery
+13 version history tests passed
+Exit: 0
+--- time-travel ---
+PASS Time Travel: release identity, scope, missing and corrupt snapshots, original ZIP paths
+Exit: 0
+
+> pairtial-glass@0.40.8 build
+> tsc -b && vite build
+
+error TS2688: Cannot find type definition file for 'vite/client'.
+  The file is in the program because:
+    Entry point of type library 'vite/client' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+Build exit: 1
