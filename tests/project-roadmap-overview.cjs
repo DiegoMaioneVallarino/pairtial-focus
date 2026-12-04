@@ -1,11 +1,11 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const page=fs.readFileSync('src/pages/ProjectDetailPage.tsx','utf8');
 const view=fs.readFileSync('src/features/development/ProjectRoadmapOverview.tsx','utf8');
-assert.match(page,/tab==="overview"&&<><ProjectRoadmapOverview projectId=\{project.id\} onOpen=\{setTab\}\/><WorkspaceOverview/);
+assert.match(page,/tab==="overview"&&<><ProjectRoadmapOverview projectId=\{project.id\} onOpenSpec=\{openDna\}\/><WorkspaceOverview/);
 assert.match(view,/uniqueGoalProject\(goal.id,projects\)===projectId\?resolveRoadmapStages/);
 assert.match(view,/onClick=\{\(\)=>setSelected\(s.id\)\}/);
 assert.match(view,/aria-pressed=\{active\?\.id===s.id\}/);
 assert.match(view,/stages.length\?`\$\{completed\}\/\$\{stages.length\}`:'—'/);
-for(const label of ['N-Feature List','Visual Alignments','File List','Checklist Log','En preparación'])assert.ok(view.includes(label));
+for(const label of ['N-Feature List','Visual Alignments','File List','Checklist Log','Vista previa DNA'])assert.ok(view.includes(label));
 assert.ok(view.includes('aún no están conectados'));
 console.log('PASS Project Roadmap Overview: project scope, existing overview retained, selectable milestones, empty state and explicit future surfaces (static)');

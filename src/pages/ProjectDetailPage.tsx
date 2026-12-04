@@ -29,6 +29,8 @@ import type { ProjectStatus } from "../features/projects/projects.types";
 import "./ProjectsPage.css";
 import "./ProjectWorkspace.css";
 import { CreativeWorkspace } from "../features/development/CreativeWorkspace";
+import { ProjectDnaCards } from "../features/development/ProjectDnaCards";
+import type { DnaDocumentId } from "../features/development/project-dna";
 import { ProjectRoadmapOverview } from "../features/development/ProjectRoadmapOverview";
 import { WorkspaceOverview } from "../features/development/WorkspaceOverview";
 import { ContextStudio } from "../features/development/ContextStudio";
@@ -82,7 +84,8 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
   currentNavigation.current={tab,setSearchParams};
   const mounted=useRef(false);
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
-  function setTab(next:WorkspaceTab, delivery?:string){if(importBusyRef.current)return;setImportOpen(false);setSearchParams(old=>{const p=new URLSearchParams(old);if(next==='playground')p.delete('tab');else p.set('tab',next);if(delivery&&(next==='versions'||next==='tests'||next==='playground'))p.set('delivery',delivery);else if(next!=='tests'&&next!=='versions'&&next!=='playground')p.delete('delivery');return p;});}
+  function setTab(next:WorkspaceTab, delivery?:string){if(importBusyRef.current)return;setImportOpen(false);setSearchParams(old=>{const p=new URLSearchParams(old);if(next==='playground')p.delete('tab');else p.set('tab',next);if(next!=='specs'||tab!=='specs')p.delete('dna');if(delivery&&(next==='versions'||next==='tests'||next==='playground'))p.set('delivery',delivery);else if(next!=='tests'&&next!=='versions'&&next!=='playground')p.delete('delivery');return p;});}
+  function openDna(id:DnaDocumentId|null){if(importBusyRef.current)return;setImportOpen(false);setSearchParams(old=>{const p=new URLSearchParams(old);p.set('tab','specs');p.delete('delivery');if(id)p.set('dna',id);else p.delete('dna');return p;});}
   function selectDelivery(id:string){const current=currentNavigation.current;if(!mounted.current||!['versions','tests'].includes(current.tab))return;current.setSearchParams(old=>{const p=new URLSearchParams(old);p.set('delivery',id);return p;});}
   const workspace=useDevelopmentStore(s=>s.projects[projectId??""]??emptyWorkspace);
   const updateWorkspace=useDevelopmentStore(s=>s.update);
@@ -183,10 +186,10 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
         <div className="pf-ws-nav-foot"><span>{workspace.setup?.managed?'Repositorio gestionado':'Carpeta de trabajo'}</span><strong>{workspace.binding?.rootName??'Sin vincular'}</strong><small>{summary.baseline?'Referencia registrada':'Referencia pendiente'}</small></div>
       </aside>
       <div className="pf-ws-content">
-      {(tab==='specs'||tab==='style'||tab==='branches'||tab==='calendar')&&<section className="sf-card pf-ws-card pf-ws-preview" aria-label="Superficie en preparación">
-        <header><h3>{tab==='specs'?<ClipboardList size={20}/>:tab==='style'?<Palette size={20}/>:tab==='branches'?<GitBranch size={20}/>:<CalendarDays size={20}/>} {({specs:'Specs',style:'Style',branches:'Branches',calendar:'Calendar'})[tab]}</h3><span>En preparación</span></header>
-        <p>{({specs:'Los seis documentos Project DNA tendrán su propia superficie en la v0.40.3.',style:'La identidad visual y kinestésica tendrá su espacio en la v0.40.5.',branches:'El árbol visual de ramas llegará en la v0.40.11.',calendar:'El calendario de builds llegará en la v0.40.18.'})[tab]}</p>
-        {tab==='specs'&&<button type="button" className="pf-ws-row" onClick={()=>setTab('docs')}><BookOpen size={17}/> Abrir documentos actuales</button>}
+      {tab==='specs'&&<ProjectDnaCards projectName={project.name} selected={searchParams.get('dna')} onSelect={openDna} onLegacy={()=>setTab('docs')}/>}
+      {(tab==='style'||tab==='branches'||tab==='calendar')&&<section className="sf-card pf-ws-card pf-ws-preview" aria-label="Superficie en preparación">
+        <header><h3>{tab==='style'?<Palette size={20}/>:tab==='branches'?<GitBranch size={20}/>:<CalendarDays size={20}/>} {({style:'Style',branches:'Branches',calendar:'Calendar'})[tab]}</h3><span>En preparación</span></header>
+        <p>{({style:'La identidad visual y kinestésica tendrá su espacio en la v0.40.5.',branches:'El árbol visual de ramas llegará en la v0.40.11.',calendar:'El calendario de builds llegará en la v0.40.18.'})[tab]}</p>
         {tab==='style'&&<button type="button" className="pf-ws-row" onClick={()=>setEditing(true)}><Palette size={17}/> Editar identidad actual</button>}
         {tab==='branches'&&<button type="button" className="pf-ws-row" onClick={()=>setTab('git')}><GitBranch size={17}/> Abrir operaciones Git actuales</button>}
         {tab==='calendar'&&<button type="button" className="pf-ws-row" onClick={()=>setTab('events')}><Activity size={17}/> Abrir eventos actuales</button>}
@@ -197,7 +200,7 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
         <div>{contextDocuments.map(d=><span className="pf-context-item" key={d.key}>{hasDocument(workspace[d.key])?<CheckCircle size={15}/>:<Circle size={15}/>} {d.name}</span>)}</div>
         <div><button type="button" onClick={()=>setTab('docs')}>Editar documentos</button><button type="button" disabled={contextReady||contextCount(workspace)!==3} onClick={()=>{if(window.confirm('¿Confirmas que revisaste el contenido de los tres documentos maestros?'))updateWorkspace(project.id,w=>w.setup?{...w,setup:{...w.setup,reviewedAt:new Date().toISOString()}}:w);}}>Confirmar contexto</button>{project.status==='planning'&&<button type="button" disabled={!contextReady&&!workspace.setup?.managed} onClick={()=>updateProject(project.id,{status:'active'})}>Activar proyecto</button>}</div>
       </section>}
-      {tab==="overview"&&<><ProjectRoadmapOverview projectId={project.id} onOpen={setTab}/><WorkspaceOverview workspace={workspace} onOpen={setTab}/><div className="pf-workspace-grid"><section className="sf-card sf-project-detail-summary">
+      {tab==="overview"&&<><ProjectRoadmapOverview projectId={project.id} onOpenSpec={openDna}/><WorkspaceOverview workspace={workspace} onOpen={setTab}/><div className="pf-workspace-grid"><section className="sf-card sf-project-detail-summary">
         <div className="sf-project-detail-top">
           <div>
             <span className="sf-muted">Progreso de tareas</span>

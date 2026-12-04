@@ -924,3 +924,11 @@ Project-only navigation: Dashboard, Specs, Style, Files, Builds, Branches, Tests
 
 ## v0.40.2 — Project Dashboard & Roadmap Visualization
 Project-only roadmap surface: horizontal selectable milestones, existing project-scoped goal progress, shortcuts to Specs, Style and Files, explicit pending Checklist Log. Existing overview, Git and runtime preserved. No DNA parser or LLM integration yet. Empty or shared goals are not presented as project-specific completion.
+
+
+## v0.40.3 — Project DNA Cards
+
+- Specs presenta seis tarjetas Pearl con ilustraciones vectoriales, selección y vistas previas individuales.
+- La selección se vincula al URL del proyecto; los accesos del dashboard abren su documento correspondiente.
+- Catálogo visual independiente; no crea archivos ni interpreta los documentos antiguos. El editor, la persistencia DNA y las APIs se mantienen para sus etapas previstas.
+- Contexto anterior disponible mediante Documentos actuales. Dashboard general y Git sin cambios.
