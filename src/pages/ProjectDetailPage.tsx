@@ -30,6 +30,7 @@ import type { ProjectStatus } from "../features/projects/projects.types";
 
 import "./ProjectsPage.css";
 import "./ProjectWorkspace.css";
+import "../styles/visual-foundation-review.css";
 import { CreativeWorkspace } from "../features/development/CreativeWorkspace";
 import { FileAlignmentWorkspace } from "../features/development/FileAlignmentWorkspace";
 import { StyleWorkspace } from "../features/development/StyleWorkspace";

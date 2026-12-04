@@ -1,0 +1,34 @@
+/* v0.40.20: scoped consolidation; preserve Pearl geometry and existing navigation. */
+.pf-ws-shell,.pf-intelligence{min-width:0}
+:is(.pf-ws-shell,.pf-intelligence) :is(button,summary,a,input,textarea,select,[tabindex]):focus-visible{
+  outline:2px solid #9675bf;outline-offset:3px;
+}
+:is(.pf-ws-shell,.pf-intelligence) button:disabled{cursor:not-allowed}
+.pf-ws-shell .pf-ws-nav[hidden],.pf-ws-shell .pf-ws-pane[hidden]{display:none!important}
+.pf-ws-shell .pf-ws-nav button span{min-width:0;overflow-wrap:anywhere}
+.pf-ws-shell .pf-ws-nav button svg{flex-shrink:0}
+:is(.pf-dna-head,.pf-gallery-header,.pf-human-heading,.pf-branch-selection-head){flex-wrap:wrap}
+.pf-ws-shell :is(.pf-dna-document-grid,.pf-style-grid,.pf-align-grid,.pf-human-layout,.pf-vf-layout,.pf-import-options)>*{min-width:0}
+.pf-ws-shell :is(.pf-vf-note,.pf-manual-review,.pf-branch-selection,.pf-gallery-info,.pf-bc-day){overflow-wrap:anywhere}
+.pf-intelligence .pf-int-provider :is(strong,small){max-width:100%;overflow-wrap:anywhere}
+/* Respond to workspace width, not just the entire desktop window. */
+.pf-ws-content{container-name:glass-workspace;container-type:inline-size}
+@container glass-workspace (max-width:620px){
+  .pf-human-layout,.pf-vf-layout{grid-template-columns:minmax(0,1fr)}
+  .pf-vf-sidebar{max-height:none;overflow:visible}
+  .pf-human-criteria{max-height:240px}
+  .pf-dna-grid,.pf-import-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pf-bc-grid{gap:3px}
+  .pf-bc-grid>button{padding:4px;min-height:48px}
+}
+@container glass-workspace (max-width:390px){
+  .pf-dna-grid,.pf-import-options,.pf-align-grid,.pf-style-grid,.pf-dna-document-grid{grid-template-columns:minmax(0,1fr)}
+  .pf-branch-actions{grid-template-columns:minmax(0,1fr)}
+  .pf-bc-grid>span{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  :is(.pf-ws-shell,.pf-intelligence) :is(button,summary,a){transition:none!important;animation:none!important;scroll-behavior:auto!important}
+  :is(.pf-dna-card,.pf-int-provider,.pf-import-choice,.pf-bc-grid>button,.pf-vf-palette button,.pf-vf-tools button):hover{transform:none!important}
+  :is(.pf-vf-palette button,.pf-vf-tools button):active{transform:none!important}
+  .pf-ws-shell :is(.pf-gallery-stack,.pf-branch-viewport){scroll-behavior:auto!important}
+}

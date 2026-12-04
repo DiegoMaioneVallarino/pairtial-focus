@@ -857,3 +857,7 @@ Project-local monthly calendar derived from retained delivery timestamps, with r
 
 ## v0.40.19 — Intelligence Center
 Global Pearl workspace under Más herramientas. Six provider cards, editable in-page model identifier drafts, a default model and per-operation overrides. Credential Vault is explicitly locked until secure desktop integration; no secret inputs, storage, network requests, model discovery, or provider connections. Drafts reset on leaving the page. No change to project files, Git or the general dashboard.
+
+
+## v0.40.20 — Visual & Kinesthetic Review
+Scoped consolidation of Project Workspace and Intelligence Center: keyboard focus, disabled cursor, hidden navigation, long labels, reduced motion, and container-width responsive layout for review panels, DNA cards and calendar. No global dashboard changes, no provider calls, no Git or persistence changes. Visual Foundation iteration 20/20; real Electron/Windows visual acceptance remains pending. Next: v0.41.1 Connected Interfaces (shared project context).

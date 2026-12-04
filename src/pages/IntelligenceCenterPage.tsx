@@ -3,6 +3,7 @@ import {BrainCircuit,ShieldCheck,Lock,ChevronRight,Check,Network,Eye,FileCheck,G
 import {providers,operations,emptyDraft,modelChoice,assignModel,effectiveModel,type ProviderId,type OperationId} from '../features/intelligence/intelligence-draft';
 import './ProjectsPage.css';
 import '../features/intelligence/intelligence-center.css';
+import '../styles/visual-foundation-review.css';
 const icons=[BookOpen,Network,Eye,FileCheck,GitBranch];
 export function IntelligenceCenterPage(){
  const [provider,setProvider]=useState<ProviderId>('openai');
