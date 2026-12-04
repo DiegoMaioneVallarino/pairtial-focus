@@ -1,0 +1,8 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,f);
+const {buildCalendarEvents,monthCells}=require('../src/features/development/build-calendar.ts');
+const {toLocalDateKey}=require('../src/features/calendar/calendar.utils.ts');
+const date='2026-12-03T16:30:00Z';const d={id:'a',version:'1',intention:'test',createdAt:date,appliedAt:date,verifiedAt:'invalid',commitWorkflow:{receipt:{publication:{verifiedAt:date}}},chainGitReceipt:{publication:{verifiedAt:date}}};
+assert.deepEqual(buildCalendarEvents([]),[]);const events=buildCalendarEvents([d]);assert.equal(events.length,3);assert.deepEqual(events.map(e=>e.kind),['received','applied','published']);assert(events.every(e=>e.day===toLocalDateKey(new Date(date))));assert.equal(buildCalendarEvents([d,{...d,id:'b'}]).length,6);assert.equal(monthCells(2026,11).filter(c=>!c.outside).length,31);assert.equal(monthCells(2026,11)[0].day,'2026-11-30');assert.equal(monthCells(2024,1).filter(c=>!c.outside).length,29);assert.equal(monthCells(2026,0)[0].day,'2025-12-29');assert.equal(monthCells(2026,11).length%7,0);
+for(const f of ['src/features/development/BuildCalendar.tsx','src/pages/ProjectDetailPage.tsx'])assert.deepEqual(ts.transpileModule(fs.readFileSync(f,'utf8'),{fileName:f,reportDiagnostics:true,compilerOptions:{jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).diagnostics,[]);
+console.log('PASS calendar: empty data, timestamp validation, event deduplication, local dates, leap year, year boundary, TSX syntax');

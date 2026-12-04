@@ -1,3 +1,4 @@
+import { BuildCalendar } from "../features/development/BuildCalendar";
 import { BranchExplorer } from "../features/development/BranchExplorer";
 import { SenseDevelopment } from "../features/development/SenseDevelopment";
 import { DevelopmentEvents } from "../features/development/DevelopmentEvents";
@@ -192,7 +193,7 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
       {tab==='specs'&&<ProjectDnaCards projectId={project.id} projectName={project.name} selected={searchParams.get('dna')} onSelect={openDna} onLegacy={()=>setTab('docs')}/>}
       {tab==='style'&&<StyleWorkspace project={project} coverVariant={workspace.coverVariant} onEditIdentity={()=>setEditing(true)} onOpenVisual={()=>openDna('visual')}/>}
       {tab==='branches'&&<BranchExplorer projectId={project.id} covers={workspace.galleryCovers} deliveries={workspace.deliveries} disabled={importBusy} onBuild={id=>setTab('versions',id)} onGit={()=>setTab('git')}/>}
-      {tab==='calendar'&&<section className="sf-card pf-ws-card pf-ws-preview" aria-label="Superficie en preparación"><header><h3><CalendarDays size={20}/> Calendar</h3><span>En preparación</span></header><p>El calendario de builds llegará en la v0.40.18.</p><button type="button" className="pf-ws-row" onClick={()=>setTab('events')}><Activity size={17}/> Abrir eventos actuales</button></section>}
+      {tab==='calendar'&&<BuildCalendar deliveries={workspace.deliveries} onBuild={id=>setTab('versions',id)}/>}
       {tab==="playground"&&!creativeImport&&<CreativeWorkspace key={project.id} projectId={project.id} workspace={workspace} deliveryId={deliveryId} onOpen={setTab} onImport={()=>setImportOpen(true)}/>}
       {workspace.setup&&!workspace.setup.managed&&tab==="docs"&&<section className="pf-context-setup" aria-label="Preparación del proyecto">
         <div><FileText size={19}/><strong>Contexto inicial · {contextCount(workspace)}/3</strong><small>{contextReady?"Revisado por el usuario":"Preparación pendiente"} · {workspace.setup.origin==='new'?"Desde cero":"Proyecto existente"} · {workspace.setup.technologies.join(', ')||"Tecnologías por definir"}</small></div>

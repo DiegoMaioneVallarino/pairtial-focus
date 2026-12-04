@@ -850,3 +850,6 @@ Visual Feedback now uses five primary tools (pencil, arrow, circle, rectangle, c
 
 ## v0.40.17 — Checklist & Tests
 Manual review controls in the live verifier and annotation sidebar use the existing Test Center journal. Results require explicit evidence; no automatic approval, command execution or DNA inference. The live verifier only accepts current, open viewer context; historical screenshots may be manually reviewed with evidence. Existing validation is invalidated on new attempts.
+
+## v0.40.18 — Build Calendar
+Project-local monthly calendar derived from retained delivery timestamps, with received/applied/verified/publication filters, unique build counts, local dates and direct gallery navigation. Applied is the default. Missing historical events are not reconstructed. Read-only; no Git or DNA mutations.

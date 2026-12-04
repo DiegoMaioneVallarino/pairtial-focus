@@ -9,5 +9,5 @@ for(const tab of [...primary,...legacy]){assert.equal(readWorkspaceTab(tab),tab)
 assert.equal(readWorkspaceTab(null),'playground');assert.equal(readWorkspaceTab('unknown'),'playground');
 assert.ok(source.indexOf('["overview","Dashboard"')<source.indexOf('["specs","Specs"'));
 assert.ok(source.includes('disabled={importBusy}'));assert.ok(source.includes('if(importBusyRef.current)return'));
-assert.ok(source.includes('En preparación'));assert.ok(source.includes('<GitIntegration key='));
+assert.ok(source.includes('<BuildCalendar deliveries={workspace.deliveries}')); assert.ok(source.includes('<GitIntegration key='));
 console.log('PASS project navigation: all 18 destinations unique, existing URL compatibility, import guard and explicit future surfaces (static/domain)');
