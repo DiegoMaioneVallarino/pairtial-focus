@@ -796,3 +796,6 @@ Project-only roadmap surface: horizontal selectable milestones, existing project
 - La selección se vincula al URL del proyecto; los accesos del dashboard abren su documento correspondiente.
 - Catálogo visual independiente; no crea archivos ni interpreta los documentos antiguos. El editor, la persistencia DNA y las APIs se mantienen para sus etapas previstas.
 - Contexto anterior disponible mediante Documentos actuales. Dashboard general y Git sin cambios.
+
+### v0.40.4 — DNA Document Workspace
+Visual Foundation 04/20. Specs opens a document workspace with read/write modes, a natural-language sheet and optional content guidance. Drafts are held in a non-persisted, project/document-scoped Zustand store for the current application session; switching tabs or projects preserves them, but reload/exit clears them. Read mode renders literal text, including line breaks, without interpreting Markdown or HTML. No repository files, verified checklist entries, commits or API requests are created. The Checklist Log editor is explicitly an unverified draft. Durable persistence and LLM integration remain deferred to their scheduled phases. Existing DNA cards, legacy documents and project navigation remain available.

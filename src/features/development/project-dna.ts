@@ -1,4 +1,4 @@
-/** Visual catalog only. Document persistence and editing arrive in later builds. */
+/** Visual catalog. Session-only drafting is supported; durable persistence arrives later. */
 export const dnaDocuments = [
  {id:'features',title:'N-Feature List',file:'n-feature-list.md',question:'¿Qué debe hacer?',description:'Funciones, capacidades y criterios de aceptación.',topics:['Características y subfunciones','Comportamientos esperados','Criterios de aceptación'],tone:'#9578c5'},
  {id:'architecture',title:'Architecture',file:'arch.md',question:'¿Cómo debe construirse?',description:'Arquitectura, stack y principios funcionales.',topics:['Stack y lenguajes','Responsabilidades y comunicación','Paradigmas e idiomas de interfaz'],tone:'#7598c7'},

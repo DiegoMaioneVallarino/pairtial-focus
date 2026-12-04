@@ -186,7 +186,7 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
         <div className="pf-ws-nav-foot"><span>{workspace.setup?.managed?'Repositorio gestionado':'Carpeta de trabajo'}</span><strong>{workspace.binding?.rootName??'Sin vincular'}</strong><small>{summary.baseline?'Referencia registrada':'Referencia pendiente'}</small></div>
       </aside>
       <div className="pf-ws-content">
-      {tab==='specs'&&<ProjectDnaCards projectName={project.name} selected={searchParams.get('dna')} onSelect={openDna} onLegacy={()=>setTab('docs')}/>}
+      {tab==='specs'&&<ProjectDnaCards projectId={project.id} projectName={project.name} selected={searchParams.get('dna')} onSelect={openDna} onLegacy={()=>setTab('docs')}/>}
       {(tab==='style'||tab==='branches'||tab==='calendar')&&<section className="sf-card pf-ws-card pf-ws-preview" aria-label="Superficie en preparación">
         <header><h3>{tab==='style'?<Palette size={20}/>:tab==='branches'?<GitBranch size={20}/>:<CalendarDays size={20}/>} {({style:'Style',branches:'Branches',calendar:'Calendar'})[tab]}</h3><span>En preparación</span></header>
         <p>{({style:'La identidad visual y kinestésica tendrá su espacio en la v0.40.5.',branches:'El árbol visual de ramas llegará en la v0.40.11.',calendar:'El calendario de builds llegará en la v0.40.18.'})[tab]}</p>
