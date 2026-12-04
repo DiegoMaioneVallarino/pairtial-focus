@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+const read=p=>fs.readFileSync(p,'utf8');
+const panel=read('src/features/development/DevelopmentPanel.tsx'),gallery=read('src/features/development/BuildGallery.tsx'),page=read('src/pages/ProjectDetailPage.tsx');
+assert(panel.includes("view==='versions'?'gallery':'list'"));
+assert(panel.includes('visible&&<BuildGallery'));
+assert(panel.includes('onSelection={chooseDelivery}'));
+assert(panel.includes("onExplore={id=>{chooseDelivery(id);setHistoryView('list');}}"));
+assert(panel.includes('<VersionHistory')&&panel.includes('<VersionGraph'));
+assert(panel.includes("onImport={onOpen?()=>onOpen('develop'):undefined}"));
+assert(gallery.includes('dedicated?initialId:id'));
+assert(gallery.includes('readEvidence(r)')&&gallery.includes('URL.revokeObjectURL'));
+assert(gallery.includes('galleryCaptures(projectId,deliveryId,records'));
+assert(gallery.includes('Sin captura')&&gallery.includes('pf-gallery-version'));
+assert(page.includes("visible={tab==='versions'||tab==='tests'||tab==='develop'||creativeImport}"));
+for(const p of ['src/features/development/DevelopmentPanel.tsx','src/features/development/BuildGallery.tsx','src/pages/ProjectDetailPage.tsx','src/components/layout/Sidebar.tsx'])assert.deepEqual(ts.transpileModule(read(p),{fileName:p,reportDiagnostics:true,compilerOptions:{jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).diagnostics,[],p);
+console.log('PASS dedicated gallery: static wiring, controlled selection, existing import/history, evidence isolation and TSX syntax (not browser execution)');

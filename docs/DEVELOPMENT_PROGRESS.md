@@ -808,3 +808,8 @@ Project-only Style surface with current project identity preview and existing id
 ### v0.40.6 — File Alignment Workspace
 
 Dual read-only alignment surfaces in Files. Actual paths come from the registered reference, not a live scan. Explicit temporary planned paths are separate from natural-language File List; no semantic parser or automatic DNA updates. Exact path/type comparison, shared search and selection, add/remove planned paths, explicit unknown/excluded states. Empty folders cannot be verified from file inventory. Existing explorer, binding and snapshots retained. Session-only plan; LLM interpretation deferred.
+
+
+## v0.40.7 — Build Gallery
+
+Builds abre la galería de entregas reales como vista inicial, con tarjetas Pearl, versión en la esquina y capturas vinculadas a la entrega mediante el almacén de evidencias existente. Conserva historial detallado, grafo, comparación y Time Travel. La selección se sincroniza con la entrega del workspace. Añadir build abre el importador existente. No se inventan capturas ni ramas. El stack solapado y las tres superficies de importación se reservan para las siguientes iteraciones.
