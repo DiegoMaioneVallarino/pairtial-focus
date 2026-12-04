@@ -380,3 +380,6 @@ Two explicit deletion modes: remove Glass project data (preserve original code),
 
 ### v0.40.28 — Dirty Git deletion hotfix
 Explicit native confirmation allows trashing a repository with pending Git changes. Cancellation, identity checks, Git status recheck and trash-only behavior remain. No automatic commit or push.
+
+### v0.40.29 — Build Version Indicators & Paced Git Chains
+Filename version indicators retain mandatory unique versions. New Git-enabled chains default to one commit per build, with a minimum 25-second wait after the preceding confirmed commit before applying the next build. Select version-only, detailed, or JSON messages keyed by exact version. Optional per-build publication pins origin and branch, verifies remote HEAD, and blocks the queue on uncertainty. Local-only and separately confirmed final push remain available. No empty commits are fabricated; unchanged deliveries remain subject to existing preflight checks.
