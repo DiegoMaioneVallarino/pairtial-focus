@@ -935,3 +935,12 @@ Project-only roadmap surface: horizontal selectable milestones, existing project
 
 ### v0.40.4 — DNA Document Workspace
 Visual Foundation 04/20. Specs opens a document workspace with read/write modes, a natural-language sheet and optional content guidance. Drafts are held in a non-persisted, project/document-scoped Zustand store for the current application session; switching tabs or projects preserves them, but reload/exit clears them. Read mode renders literal text, including line breaks, without interpreting Markdown or HTML. No repository files, verified checklist entries, commits or API requests are created. The Checklist Log editor is explicitly an unverified draft. Durable persistence and LLM integration remain deferred to their scheduled phases. Existing DNA cards, legacy documents and project navigation remain available.
+
+
+### v0.40.5 — Style Workspace
+Project-only Style surface with current project identity preview and existing identity editor, three interactive drag-return samples, local raster reference gallery (six images per project, 2 MiB each), natural-language exploration notes and a direct link to Visual Alignments. Notes and references are session-only, isolated per project, and never automatically alter DNA or repository files. No LLM calls, file persistence or automatic approval. Motion samples are illustrative, not applied to the project.
+
+
+### v0.40.6 — File Alignment Workspace
+
+Dual read-only alignment surfaces in Files. Actual paths come from the registered reference, not a live scan. Explicit temporary planned paths are separate from natural-language File List; no semantic parser or automatic DNA updates. Exact path/type comparison, shared search and selection, add/remove planned paths, explicit unknown/excluded states. Empty folders cannot be verified from file inventory. Existing explorer, binding and snapshots retained. Session-only plan; LLM interpretation deferred.

@@ -1,0 +1,59 @@
+--- style-workspace.cjs
+PASS Style Workspace: project isolation, immutable updates, reference limits and removal, explicit DNA separation, drag and keyboard wiring (domain/static; image decoding and gestures require browser validation).
+exit=0
+--- dna-document-workspace.cjs
+PASS DNA document workspace: empty drafts, six documents, project isolation, immutable updates, deletion, session-only store and explicit unverified checklist (domain/static).
+exit=0
+--- project-dna-cards.cjs
+PASS Project DNA: six unique documents, safe selection, deep links, legacy access, explicit visual-only scope (domain/static).
+exit=0
+--- project-roadmap-overview.cjs
+PASS Project Roadmap Overview: project scope, existing overview retained, selectable milestones, empty state and explicit future surfaces (static)
+exit=0
+--- project-navigation.cjs
+PASS project navigation: all 18 destinations unique, existing URL compatibility, import guard and explicit future surfaces (static/domain)
+exit=0
+--- lucid-navigation.cjs
+PASS Lucid navigation routes, workspace destinations and version parity (static/domain)
+PASS Discovery independent route and main navigation
+exit=0
+--- workspace-view.cjs
+PASS all navigation tabs resolve; unknown values fall back
+PASS direct delivery link selects correct historical entry or latest
+PASS delivery status distinguishes application, declared verification and failure
+PASS latest received, applied and verified are distinct
+PASS context is advisory; missing baseline requires files
+PASS empty but confirmed reference permits first delivery; legacy preserved
+PASS applied version routes to tests, including failed checks
+PASS verified project proceeds to next delivery
+8 workspace view tests passed
+exit=0
+--- ai-context.cjs
+PASS minimal package does not include docs, code, tests or Git by default
+PASS scope deduplicates descendants and explicitly selected requirements
+PASS stale linked hashes are identified without auto-selecting source
+PASS explicit documents only, no generated full history
+PASS linked tests preserve revision and omit evidence text and unrelated runs
+PASS linked regression report filters unrelated tests
+PASS Git opt-in only
+PASS UTF-8 BOM and CRLF preserved, manifest hashes match
+PASS reject stale, binary, and incorrectly decoded bytes
+PASS requires reviewed bound reference for source
+PASS protected, traversal, missing and oversized paths rejected before reading
+PASS rejects unknown IDs and invalid goal, preserves input
+PASS limits total size and file count without silent truncation
+13 AI context tests passed
+exit=0
+TS/TSX transpilation: 5 files; 0 errors
+--- Full build
+
+> pairtial-glass@0.40.5 build
+> tsc -b && vite build
+
+error TS2688: Cannot find type definition file for 'vite/client'.
+  The file is in the program because:
+    Entry point of type library 'vite/client' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+exit=1

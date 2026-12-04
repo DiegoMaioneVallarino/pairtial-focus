@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+require.extensions['.ts']=(mod,file)=>mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,file);
+const {readStyleDraft,updateStyleDraft,addStyleReference,removeStyleReference,maxStyleReferences}=require('../src/features/development/style-drafts.ts');
+const ref=i=>({id:String(i),name:`ref${i}.png`,src:'data:image/png;base64,YQ=='});
+let drafts=new Map();const original=drafts;assert.equal(readStyleDraft(drafts,'a').references.length,0);
+drafts=updateStyleDraft(drafts,'a',d=>({...d,notes:'Fluidez'}));assert.equal(original.size,0);assert.equal(readStyleDraft(drafts,'b').notes,'');
+for(let i=0;i<maxStyleReferences;i++)drafts=updateStyleDraft(drafts,'a',d=>addStyleReference(d,ref(i)));
+assert.equal(readStyleDraft(drafts,'a').references.length,6);assert.throws(()=>updateStyleDraft(drafts,'a',d=>addStyleReference(d,ref(6))),/Máximo/);
+assert.throws(()=>updateStyleDraft(drafts,'b',d=>addStyleReference(d,{...ref(1),src:'data:image/svg+xml;base64,YQ=='})),/no admitida/);
+assert.throws(()=>updateStyleDraft(drafts,'b',d=>addStyleReference(d,{...ref(1),src:'https://example.com/a.png'})),/no admitida/);
+assert.throws(()=>updateStyleDraft(drafts,'b',d=>addStyleReference(d,{...ref(1),src:'data:image/png;base64,'+'A'.repeat(3000000)})),/demasiado grande/);
+const before=drafts;drafts=updateStyleDraft(drafts,'a',d=>removeStyleReference(d,'0'));assert.equal(readStyleDraft(before,'a').references.length,6);assert.equal(readStyleDraft(drafts,'a').references.length,5);assert.equal(readStyleDraft(drafts,'b').references.length,0);
+drafts=updateStyleDraft(drafts,'b',d=>addStyleReference(d,ref(1)));drafts=updateStyleDraft(drafts,'b',d=>removeStyleReference(d,'1'));assert.equal(drafts.has('b'),false);
+const ui=fs.readFileSync('src/features/development/StyleWorkspace.tsx','utf8');for(const marker of ['onPointerDown={start}','onPointerMove={move}','onPointerCancel={end}','onLostPointerCapture={end}','onKeyDown=','image.decode()','onOpenVisual','onEditIdentity','se pierden al cerrar o recargar'])assert.ok(ui.includes(marker),marker);assert.ok(!ui.includes('setDraft('));assert.ok(!ui.includes('fetch('));
+const page=fs.readFileSync('src/pages/ProjectDetailPage.tsx','utf8');assert.ok(page.includes("tab==='style'&&<StyleWorkspace"));assert.ok(page.includes("onOpenVisual={()=>openDna('visual')}"));
+const store=fs.readFileSync('src/features/development/style-drafts.store.ts','utf8');assert.ok(!store.includes('persist('));assert.ok(!store.includes('localStorage'));
+console.log('PASS Style Workspace: project isolation, immutable updates, reference limits and removal, explicit DNA separation, drag and keyboard wiring (domain/static; image decoding and gestures require browser validation).');

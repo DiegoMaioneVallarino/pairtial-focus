@@ -29,6 +29,8 @@ import type { ProjectStatus } from "../features/projects/projects.types";
 import "./ProjectsPage.css";
 import "./ProjectWorkspace.css";
 import { CreativeWorkspace } from "../features/development/CreativeWorkspace";
+import { FileAlignmentWorkspace } from "../features/development/FileAlignmentWorkspace";
+import { StyleWorkspace } from "../features/development/StyleWorkspace";
 import { ProjectDnaCards } from "../features/development/ProjectDnaCards";
 import type { DnaDocumentId } from "../features/development/project-dna";
 import { ProjectRoadmapOverview } from "../features/development/ProjectRoadmapOverview";
@@ -187,10 +189,10 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
       </aside>
       <div className="pf-ws-content">
       {tab==='specs'&&<ProjectDnaCards projectId={project.id} projectName={project.name} selected={searchParams.get('dna')} onSelect={openDna} onLegacy={()=>setTab('docs')}/>}
-      {(tab==='style'||tab==='branches'||tab==='calendar')&&<section className="sf-card pf-ws-card pf-ws-preview" aria-label="Superficie en preparación">
-        <header><h3>{tab==='style'?<Palette size={20}/>:tab==='branches'?<GitBranch size={20}/>:<CalendarDays size={20}/>} {({style:'Style',branches:'Branches',calendar:'Calendar'})[tab]}</h3><span>En preparación</span></header>
-        <p>{({style:'La identidad visual y kinestésica tendrá su espacio en la v0.40.5.',branches:'El árbol visual de ramas llegará en la v0.40.11.',calendar:'El calendario de builds llegará en la v0.40.18.'})[tab]}</p>
-        {tab==='style'&&<button type="button" className="pf-ws-row" onClick={()=>setEditing(true)}><Palette size={17}/> Editar identidad actual</button>}
+      {tab==='style'&&<StyleWorkspace project={project} coverVariant={workspace.coverVariant} onEditIdentity={()=>setEditing(true)} onOpenVisual={()=>openDna('visual')}/>}
+      {(tab==='branches'||tab==='calendar')&&<section className="sf-card pf-ws-card pf-ws-preview" aria-label="Superficie en preparación">
+        <header><h3>{tab==='branches'?<GitBranch size={20}/>:<CalendarDays size={20}/>} {tab==='branches'?'Branches':'Calendar'}</h3><span>En preparación</span></header>
+        <p>{tab==='branches'?'El árbol visual de ramas llegará en la v0.40.11.':'El calendario de builds llegará en la v0.40.18.'}</p>
         {tab==='branches'&&<button type="button" className="pf-ws-row" onClick={()=>setTab('git')}><GitBranch size={17}/> Abrir operaciones Git actuales</button>}
         {tab==='calendar'&&<button type="button" className="pf-ws-row" onClick={()=>setTab('events')}><Activity size={17}/> Abrir eventos actuales</button>}
       </section>}
@@ -271,7 +273,7 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
       <div hidden={tab!=="requirements"} className="pf-ws-pane"><RequirementsRegistry projectId={project.id} onDelivery={id=>setTab("versions",id)}/></div>
       <div hidden={tab!=="capabilities"} className="pf-ws-pane"><CapabilityMap key={project.id} projectId={project.id} onRequirements={()=>setTab("requirements")}/></div>
       {tab==="coverage"&&<CoverageMatrix key={project.id} projectId={project.id} onRequirements={()=>setTab("requirements")} onTests={id=>setTab("tests",id)}/> }
-      <div hidden={tab!=="files"} className="pf-ws-pane"><DevelopmentPanel projectId={project.id} view="files"/></div>
+      <div hidden={tab!=="files"} className="pf-ws-pane">{tab==="files"&&<FileAlignmentWorkspace projectId={project.id} workspace={workspace} onOpenFileList={()=>openDna('files')}/>}<DevelopmentPanel projectId={project.id} view="files"/></div>
       <div hidden={!creativeImport&&tab!=="versions"&&tab!=="tests"&&tab!=="develop"} className="pf-ws-pane">{creativeImport&&<button type="button" className="pf-ws-link" disabled={importBusy} onClick={()=>setImportOpen(false)}><ArrowLeft size={17}/> Volver a la aplicación</button>}<DevelopmentPanel projectId={project.id} view={creativeImport||tab==='develop'?'develop':tab==='tests'?'tests':'versions'} creativeImport={creativeImport} onImportBusy={updateImportBusy} deliveryId={deliveryId} onDeliverySelect={selectDelivery} onOpen={setTab}/></div>
       {tab==="sense"&&<SenseDevelopment key={project.id} projectId={project.id} onOpen={setTab}/>}
       {tab==="events"&&<DevelopmentEvents key={project.id} projectId={project.id} onDelivery={id=>setTab("versions",id)}/>}

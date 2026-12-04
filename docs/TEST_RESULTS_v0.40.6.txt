@@ -1,0 +1,54 @@
+--- file-alignment
+PASS File Alignment: explicit paths, unknown/excluded states, comparison, collision guards, integration (domain/static).
+exit=0
+--- workspace-explorer
+PASS tree nests paths and sorts folders before files
+PASS empty tree and multi-term case-insensitive search
+PASS reject traversal and file-directory collision
+PASS local UTF8 source and exact SHA-256
+PASS binary and invalid UTF8 are not rendered
+PASS large file never reads arrayBuffer
+PASS protected and excluded files blocked before traversal
+PASS missing or changed local paths rejected
+8 explorer tests passed
+exit=0
+--- workspace-view
+PASS all navigation tabs resolve; unknown values fall back
+PASS direct delivery link selects correct historical entry or latest
+PASS delivery status distinguishes application, declared verification and failure
+PASS latest received, applied and verified are distinct
+PASS context is advisory; missing baseline requires files
+PASS empty but confirmed reference permits first delivery; legacy preserved
+PASS applied version routes to tests, including failed checks
+PASS verified project proceeds to next delivery
+8 workspace view tests passed
+exit=0
+--- project-navigation
+PASS project navigation: all 18 destinations unique, existing URL compatibility, import guard and explicit future surfaces (static/domain)
+exit=0
+--- project-dna-cards
+PASS Project DNA: six unique documents, safe selection, deep links, legacy access, explicit visual-only scope (domain/static).
+exit=0
+--- dna-document-workspace
+PASS DNA document workspace: empty drafts, six documents, project isolation, immutable updates, deletion, session-only store and explicit unverified checklist (domain/static).
+exit=0
+--- style-workspace
+PASS Style Workspace: project isolation, immutable updates, reference limits and removal, explicit DNA separation, drag and keyboard wiring (domain/static; image decoding and gestures require browser validation).
+exit=0
+--- lucid-navigation
+PASS Lucid navigation routes, workspace destinations and version parity (static/domain)
+PASS Discovery independent route and main navigation
+exit=0
+Transpilation files: 5 status: 0
+--- Full build
+
+> pairtial-glass@0.40.6 build
+> tsc -b && vite build
+
+error TS2688: Cannot find type definition file for 'vite/client'.
+  The file is in the program because:
+    Entry point of type library 'vite/client' specified in compilerOptions
+error TS2688: Cannot find type definition file for 'node'.
+  The file is in the program because:
+    Entry point of type library 'node' specified in compilerOptions
+exit=1
