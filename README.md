@@ -376,3 +376,7 @@ Two explicit deletion modes: remove Glass project data (preserve original code),
 - Adds `tests/operational-lifecycle.mjs`: one disposable external repository is adopted without copying, reopened after engine restart, updated using the native safe-apply route, protected from dirty deletion, and removed using a simulated trash adapter. No remote network operations are performed.
 - Corrects the unavailable-Git diagnostic. No interface redesign or dependency changes.
 - Acceptance remains conditional on Windows/Electron verification, full compilation and a live dependency audit. The selected 16 Node regression suites passed; the native viewer and actual Windows recycle bin were not exercised end-to-end.
+
+
+### v0.40.28 — Dirty Git deletion hotfix
+Explicit native confirmation allows trashing a repository with pending Git changes. Cancellation, identity checks, Git status recheck and trash-only behavior remain. No automatic commit or push.

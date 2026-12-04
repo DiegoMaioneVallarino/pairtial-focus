@@ -886,3 +886,7 @@ Two explicit deletion modes: remove Glass project data (preserve original code),
 - Added a single-fixture lifecycle regression over real Git, persisted external roots, native safe apply, dirty/cancelled deletion and simulated trash. 16 selected suites passed.
 - Full build unavailable in the test environment (missing installed Vite/Node types); offline audit cannot establish current advisories. No dependency upgrades or design changes.
 - Next planned build: v0.41.1 Shared Project Context, after human acceptance.
+
+
+### v0.40.28 — Dirty Git deletion hotfix
+Explicit native confirmation allows trashing a repository with pending Git changes. Cancellation, identity checks, Git status recheck and trash-only behavior remain. No automatic commit or push.
