@@ -972,3 +972,7 @@ Branch Explorer reuses the horizontal pointer drag hook with a branch-node selec
 
 ### v0.40.13 — Branch Screenshot Preview
 Node hover/focus displays the selected build cover (or latest readable screenshot), scoped to project and delivery. Lazy evidence reads verify integrity; object URLs are revoked on exit. Preview is hidden during drag; no Git mutations. Missing evidence is explicit. Electron rendering remains to be validated.
+
+
+## v0.40.14 — Verification Pipeline
+Superficie Pearl de verificación en importación individual y Tests. Muestra recuentos de cambios locales y progreso real de comparación; las fases semánticas DNA, verificación LLM y contrato están explícitamente pendientes. Sin cambios en ejecución, Git ni importación de cadenas.
