@@ -36,3 +36,13 @@ Estado: pendiente. La v0.29.3 cierra las 32 entregas del roadmap funcional, no c
 - [ ] Transferir un perfil de prueba real del navegador (snapshots, evidencias, historial); probar fallo/interrupción, rechazo de destino no vacío y permisos de carpetas externos.
 - [ ] Generar una plantilla oficial Vite con npm real, importar ZIP, aplicar, probar y recuperar después de reiniciar.
 - [ ] Verificar descargas, portapapeles, apertura loopback y cierre durante operaciones. No eliminar datos originales durante las pruebas.
+
+## v0.40.27 — Operational acceptance on Windows
+Use a disposable Git project, never an important working repository for the deletion test.
+- [ ] Run `npm run build` and `npm run desktop:open` with installed dependencies.
+- [ ] Adopt an existing folder, check the physical path, dependencies and HEAD are unchanged; restart Glass and reopen.
+- [ ] Check existing origin and branches; inspect staged/unstaged changes; no automatic push.
+- [ ] Start the application, check HTTP diagnostics and actual rendered viewer; reopen viewer without restarting server; stop runtime.
+- [ ] Import/apply a small ZIP and verify actual file changes; capture, annotate and record a manual result.
+- [ ] Delete from Glass only; verify original code remains. On a separate disposable project verify dirty deletion is blocked, cancellation is safe and confirmed full deletion uses Windows recycle bin.
+- [ ] Run `npm audit` and `npm --prefix desktop audit` online; inspect advisory paths before approving changes. Offline audit is not security clearance.

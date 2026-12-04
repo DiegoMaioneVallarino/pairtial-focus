@@ -17,3 +17,5 @@
 
 /* v0.40.1: project navigation only; Pearl material and existing surfaces retained. */
 .pf-ws-legacy{border-top:1px solid #e1d9eb;margin-top:8px;padding-top:8px}.pf-ws-legacy summary{cursor:pointer;font-size:12px;font-weight:650;color:#60586f;padding:8px 10px}.pf-ws-legacy nav{margin-top:4px}.pf-ws-nav button:disabled{opacity:.5;cursor:not-allowed}.pf-ws-preview{min-height:160px}.pf-ws-preview .pf-ws-row{width:fit-content}.pf-ws-preview header>span{font-size:11px}.pf-ws-nav{max-height:calc(100vh - 36px);overflow-y:auto}@media(max-width:950px){.pf-ws-nav{max-height:none;overflow:visible}}
+
+.pf-project-delete{display:grid;gap:12px;margin-block:12px}.pf-project-delete-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.pf-project-delete-options button{display:grid;gap:8px;text-align:left;padding:16px;border-radius:16px;border:1px solid currentColor;background:transparent;color:inherit}.pf-project-delete-options button[aria-pressed=true]{background:#ad94ce30;outline:2px solid #ad94ce}.pf-project-delete-options button:disabled{opacity:.45}.pf-project-delete-options small{font-weight:normal}

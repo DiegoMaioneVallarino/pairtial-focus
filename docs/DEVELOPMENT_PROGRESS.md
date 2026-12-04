@@ -876,3 +876,13 @@ Existing authorized folders are inspected using the read-only Git endpoint. Up t
 
 ### v0.40.25 — Minimal GitHub Connection
 Existing origin is displayed without requiring reconfiguration. New empty remote setup keeps preview and hold confirmation. Local path tools and remote operations are grouped in disclosures. No Git backend or authentication changes.
+
+
+### v0.40.26 — Safe Project Deletion
+Two explicit deletion modes: remove Glass project data (preserve original code), or move an authorized physical source folder to the OS trash after hold confirmation and a native dialog. A busy engine, pending Git changes, changed folder identity, overlapping roots, or an unauthorized physical source blocks destructive deletion. No GitHub removal or permanent filesystem deletion fallback. Project-scoped workspace, evidence, snapshots, restore records, annotation and idea-board data are cleaned independently; tasks remain detached, historical ledgers and safety backups remain. Local-folder authorization is retained for data-only removal to permit later adoption; full deletion removes its catalog entry after successful trash. Cleanup across browser databases is not atomic; retry data-only if source trash succeeded and later cleanup failed. Actual Electron trash integration and IndexedDB cleanup require Windows verification. Fixed remote symbolic ref naming to preserve origin/HEAD. No new dependencies.
+
+## v0.40.27 — Operational Integration & Regression Tests
+- Operational stabilization delivery 7/7; 27/107 roadmap deliveries. Windows acceptance remains open.
+- Added a single-fixture lifecycle regression over real Git, persisted external roots, native safe apply, dirty/cancelled deletion and simulated trash. 16 selected suites passed.
+- Full build unavailable in the test environment (missing installed Vite/Node types); offline audit cannot establish current advisories. No dependency upgrades or design changes.
+- Next planned build: v0.41.1 Shared Project Context, after human acceptance.

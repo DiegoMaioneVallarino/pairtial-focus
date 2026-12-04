@@ -367,3 +367,12 @@ Native desktop folder selection authorizes an external directory in place. The p
 
 ### v0.40.25 — Minimal GitHub Connection
 Existing origin is displayed without requiring reconfiguration. New empty remote setup keeps preview and hold confirmation. Local path tools and remote operations are grouped in disclosures. No Git backend or authentication changes.
+
+
+### v0.40.26 — Safe Project Deletion
+Two explicit deletion modes: remove Glass project data (preserve original code), or move an authorized physical source folder to the OS trash after hold confirmation and a native dialog. A busy engine, pending Git changes, changed folder identity, overlapping roots, or an unauthorized physical source blocks destructive deletion. No GitHub removal or permanent filesystem deletion fallback. Project-scoped workspace, evidence, snapshots, restore records, annotation and idea-board data are cleaned independently; tasks remain detached, historical ledgers and safety backups remain. Local-folder authorization is retained for data-only removal to permit later adoption; full deletion removes its catalog entry after successful trash. Cleanup across browser databases is not atomic; retry data-only if source trash succeeded and later cleanup failed. Actual Electron trash integration and IndexedDB cleanup require Windows verification. Fixed remote symbolic ref naming to preserve origin/HEAD. No new dependencies.
+
+### v0.40.27 — Operational Integration & Regression Tests
+- Adds `tests/operational-lifecycle.mjs`: one disposable external repository is adopted without copying, reopened after engine restart, updated using the native safe-apply route, protected from dirty deletion, and removed using a simulated trash adapter. No remote network operations are performed.
+- Corrects the unavailable-Git diagnostic. No interface redesign or dependency changes.
+- Acceptance remains conditional on Windows/Electron verification, full compilation and a live dependency audit. The selected 16 Node regression suites passed; the native viewer and actual Windows recycle bin were not exercised end-to-end.

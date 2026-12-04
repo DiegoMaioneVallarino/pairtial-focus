@@ -1,5 +1,6 @@
 // The same authorized engine as web mode, invoked in-process without a listening socket.
 import path from 'node:path';
+import {deletionTarget} from './project-deletion.mjs';
 import {localProjectRegistry} from './local-projects.mjs';
 import {inspectTools,inspectProjectEnvironment} from './environment.mjs';
 import {dispatchNative} from './native-transport.mjs';
@@ -49,24 +50,30 @@ export async function startEngine(root,{config={},tools}={}){
  const {nodeExecutable,gitExecutable,npmCli}=detected;
  // Never use Electron's executable as the Node interpreter for npm or tests.
  let commands;
- if(!gitExecutable)warnings.push('Git no está disponible. Puedes consultar repositorios existentes, pero no crear nuevos.');
+ if(!gitExecutable)warnings.push('Git no está disponible. No se puede consultar el historial ni operar sobre repositorios Git.');
  if(!nodeExecutable||!npmCli)warnings.push('Node/npm no está disponible. No se pueden generar plantillas nuevas.');
  if(config.commandConfig){try{if(!nodeExecutable)throw Error('Node no disponible');commands=await authorizeCommands(config.commandConfig,roots,nodeExecutable);}catch(e){warnings.push('Comandos no habilitados: '+e.message);}}
  const nativeDeveloper=await nativeTools(nodeExecutable,npmCli);
  const token=randomBytes(32).toString('hex');const server=createAgent({roots,token,port:0,backup,commands,managed,gitExecutable,gitWrite:!!gitExecutable&&config.gitWrite!==false,npmCli:nodeExecutable?npmCli:undefined,nodeExecutable,nativeDeveloper,origins:[]});
- let closing=false,inflight=0,environmentBusy=false;
+ let closing=false,inflight=0,environmentBusy=false,deleting=false;
  let toolCache,toolTime=0;
  return {
   status:()=>({ready:!closing,port:0,warnings:[...warnings],transport:'ipc'}),
   busy:()=>inflight>0||server.isBusy(),
   async adoptLocalProject(input){if(closing||inflight||server.isBusy())throw Error('Hay operaciones en curso.');inflight++;environmentBusy=true;try{return await local.add(input);}finally{environmentBusy=false;inflight--; }},
+  async deleteProjectSource(rootId,{confirm,trash}){if(closing||inflight||server.isBusy())throw Error('Detén la ejecución y espera a que terminen las operaciones.');inflight++;environmentBusy=true;deleting=true;try{
+   const args={rootId,roots,managed,local,base,authorizeRoots};const r=await deletionTarget(args);
+   let hasGit=false;try{await lstat(path.join(r.root,'.git'));hasGit=true;}catch(e){if(e.code!=='ENOENT')throw e;}
+   const checkGit=async()=>{if(!hasGit)return;if(!gitExecutable)throw Error('No se puede comprobar Git. Conserva la carpeta.');const result=await dispatchNative(server.handleRequest,{method:'GET',route:'/v1/git?root='+rootId},token,limit);if(result.status!==200)throw Error('No se puede comprobar el estado Git. Conserva la carpeta.');const info=JSON.parse(Buffer.from(result.bytes).toString());if(info.changes.length||info.hidden)throw Error('Hay cambios Git pendientes. Guarda tu trabajo antes de eliminar.');};
+   await checkGit();if(!await confirm(r.root,hasGit))return {deleted:false};await deletionTarget(args);await checkGit();await deletionTarget(args);await trash(r.root);roots.delete(rootId);let warning;try{if(local.has(rootId))await local.remove(rootId);}catch{warning='La carpeta fue enviada a la papelera, pero quedó una referencia local. Revisa el catálogo al reiniciar.';}return {deleted:true,warning};
+  }finally{deleting=false;environmentBusy=false;inflight--;}},
   async projectPath(rootId){if(closing||typeof rootId!=='string'||!roots.has(rootId))throw Error('Proyecto no autorizado.');const r=roots.get(rootId);if(!(await authorizeRoots([r.root])).has(rootId))throw Error('La raíz autorizada cambió.');return r.root;},
   async environment(rootId){if(closing||environmentBusy||inflight||server.isBusy())throw Error('Glass está realizando otra operación. Inténtalo de nuevo.');if(rootId!==undefined&&(typeof rootId!=='string'||!roots.has(rootId)))throw Error('Proyecto no autorizado.');environmentBusy=true;inflight++;try{
    if(!toolCache||Date.now()-toolTime>15000){toolCache=await inspectTools(detected,base);toolTime=Date.now();}
    const project=rootId===undefined?null:await inspectProjectEnvironment(roots.get(rootId),toolCache,[...(commands?.values()??[])].filter(c=>c.rootId===rootId));
    return {tools:toolCache,project,checkedAt:new Date().toISOString()};
   }finally{environmentBusy=false;inflight--;}},
-  async request(input){if(closing)throw Error('Glass se está cerrando.');const request=validateRequest(input);if(environmentBusy&&request.method==='POST')throw Error('Comprobando entorno. Reintenta la operación.');if(inflight>=4)throw Error('Demasiadas operaciones simultáneas.');inflight++;try{
+  async request(input){if(deleting)throw Error('Eliminación en curso.');if(closing)throw Error('Glass se está cerrando.');const request=validateRequest(input);if(environmentBusy&&request.method==='POST')throw Error('Comprobando entorno. Reintenta la operación.');if(inflight>=4)throw Error('Demasiadas operaciones simultáneas.');inflight++;try{
    return await dispatchNative(server.handleRequest,request,token,limit);
   }finally{inflight--;}},
   async close(){if(closing)return;if(inflight||server.isBusy())throw Error('Hay operaciones en curso.');closing=true;server.stopCommands();}

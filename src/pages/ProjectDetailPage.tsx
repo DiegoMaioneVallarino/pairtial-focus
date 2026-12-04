@@ -1,3 +1,6 @@
+import {HoldConfirm} from '../features/pearl/HoldConfirm';
+import {desktopBridge} from '../features/desktop/bridge';
+import {removeProjectData} from '../features/projects/project-deletion';
 import { BuildCalendar } from "../features/development/BuildCalendar";
 import { BranchExplorer } from "../features/development/BranchExplorer";
 import { SenseDevelopment } from "../features/development/SenseDevelopment";
@@ -76,6 +79,7 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
     (state) => state.setTaskProject
   );
 
+  const [deleting,setDeleting]=useState(false),[deleteMode,setDeleteMode]=useState<'data'|'all'>('data'),[deleteBusy,setDeleteBusy]=useState(false),[deleteError,setDeleteError]=useState('');
   const [editing, setEditing] = useState(false);
   const [logoError,setLogoError]=useState("");
   const tab=readWorkspaceTab(searchParams.get("tab"));
@@ -114,25 +118,14 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
   const summary=workspaceSummary(workspace);
   const [versionLabel,versionDetail]=[summary.latest?.version??"Sin entregas",summary.applied?.version??"Sin aplicación comprobada"];
 
-  function handleDelete() {
-    if (!project) return;
-
-    if (
-      !window.confirm(
-        `¿Eliminar el proyecto "${project.name}"? Las tareas se conservarán.`
-      )
-    ) {
-      return;
-    }
-
-    // Desvincular tareas antes de eliminar el proyecto.
-    tasks
-      .filter((task) => task.projectId === project.id)
-      .forEach((task) => setTaskProject(task.id, null));
-
-    deleteProject(project.id);
-    navigate("/projects");
-  }
+  const handleId=workspace.binding?.handleId;
+  const canDeleteSource=!!desktopBridge()&&!!handleId?.startsWith('agent:')&&!Object.entries(useDevelopmentStore.getState().projects).some(([id,w])=>id!==project.id&&w.binding?.handleId===handleId);
+  async function handleDelete(){if(!project||deleteBusy||importBusyRef.current)return;setDeleteBusy(true);setDeleteError('');try{
+    await desktopBridge()?.projectDeletionReady();
+    if(deleteMode==='all'){if(!canDeleteSource||!handleId)throw Error('Carpeta física no disponible.');const result=await desktopBridge()!.deleteProjectSource(handleId.slice(6));if(!result.deleted)return;setDeleteMode('data');if(result.warning)window.alert(result.warning);}
+    await removeProjectData(project.id);
+    tasks.filter(t=>t.projectId===project.id).forEach(t=>setTaskProject(t.id,null));deleteProject(project.id);navigate('/projects');
+  }catch(e){setDeleteError(e instanceof Error?e.message:String(e));}finally{setDeleteBusy(false);}}
 
   return (
     <div className="sf-projects-page pf-project-workspace pf-ws-shell" style={{"--ws-accent":project.color} as CSSProperties}>
@@ -158,13 +151,16 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
           </button>
 
           <button
-            onClick={handleDelete}
+            disabled={importBusy||deleteBusy}
+            onClick={()=>{setDeleteMode('data');setDeleteError('');setDeleting(true);}}
             title="Eliminar proyecto"
           >
             <Trash2 size={17} />
           </button>
         </div>
       </header>
+      {deleting&&<section className="sf-card pf-project-delete" aria-label="Eliminar proyecto"><h3>Eliminar {project.name}</h3><p>El remoto GitHub y las tareas se conservan. Los respaldos de seguridad y registros generales pueden permanecer.</p><div className="pf-project-delete-options"><button type="button" aria-pressed={deleteMode==='data'} disabled={deleteBusy} onClick={()=>setDeleteMode('data')}><FolderTree size={24}/><strong>Eliminar de Glass</strong><small>Conservar la carpeta original.</small></button><button type="button" aria-pressed={deleteMode==='all'} disabled={deleteBusy||!canDeleteSource} onClick={()=>setDeleteMode('all')}><Trash2 size={24}/><strong>Eliminar completamente</strong><small>Enviar también el código a la papelera. Requiere confirmación nativa.</small></button></div>{deleteError&&<p role="alert" className="pf-error">{deleteError}</p>}<HoldConfirm disabled={deleteBusy||importBusy} onConfirm={()=>void handleDelete()}>{deleteBusy?'Eliminando…':'Eliminar proyecto'}</HoldConfirm><button type="button" disabled={deleteBusy} onClick={()=>setDeleting(false)}>Cancelar</button></section>}
+
 
       {editing && (
         <section className="sf-card sf-project-form-panel">
@@ -180,7 +176,7 @@ function ProjectWorkspace({projectId}:{projectId?:string}) {
         </section>
       )}
 
-      <div className={`pf-ws-layout pf-creative-layout ${inspector||tab!=="playground"?"with-inspector":""}`}>
+      <div inert={deleteBusy} className={`pf-ws-layout pf-creative-layout ${inspector||tab!=="playground"?"with-inspector":""}`}>
       <aside className="pf-ws-nav pf-creative-inspector" hidden={!inspector&&tab==="playground"}>
         <nav aria-label="Secciones del proyecto">{([
           ["overview","Dashboard",LayoutDashboard],["specs","Specs",ClipboardList],["style","Style",Palette],["files","Files",FolderTree],["versions","Builds",Package],["branches","Branches",GitBranch],["tests","Tests",FlaskConical],["calendar","Calendar",CalendarDays],["playground","Aplicación",Monitor],["git","Git y evidencias",GitBranch]
