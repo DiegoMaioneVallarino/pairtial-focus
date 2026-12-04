@@ -8,6 +8,6 @@ d.testPlan.runs.push({caseId:'m',status:'passed',evidence:'Revisión registrada'
 assert.equal(humanReview(d)[0].status,'failed');assert.equal(humanReview(d)[0].evidence,'Regresión');
 assert.equal(humanReview({checks:[{name:'Histórica',status:'pending',evidence:''}]})[0].status,'pending');
 for(const f of ['HumanBuildVerifier.tsx','CreativeWorkspace.tsx','DevelopmentPanel.tsx','human-build-verifier.ts']){const p='src/features/development/'+f;assert.deepEqual(ts.transpileModule(fs.readFileSync(p,'utf8'),{fileName:p,reportDiagnostics:true,compilerOptions:{jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).diagnostics,[]);}
-assert(fs.readFileSync('src/features/development/CreativeWorkspace.tsx','utf8').includes('<HumanBuildVerifier delivery={selected}'));
+assert(fs.readFileSync('src/features/development/CreativeWorkspace.tsx','utf8').includes('<HumanBuildVerifier projectId={projectId} delivery={selected}'));
 assert(fs.readFileSync('src/features/development/DevelopmentPanel.tsx','utf8').includes('Abrir verificación humana'));
 console.log('PASS human verifier: recorded manual criteria, latest results, legacy compatibility, empty state and static integration');

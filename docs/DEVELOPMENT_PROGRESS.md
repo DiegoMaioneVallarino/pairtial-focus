@@ -846,3 +846,7 @@ Pearl split workspace in Application: existing runtime and capture controls alon
 
 ### v0.40.16 — Annotation Editor
 Visual Feedback now uses five primary tools (pencil, arrow, circle, rectangle, click-to-erase) and three colors; original captures and legacy marks remain intact. Right sidebar shows recorded manual criteria (read-only), build notes stored as evidence, screenshot selection/import/refresh and verified gallery cover assignment. Region notes remain attached to the original capture. Checklist editing is deferred to v0.40.17; semantic analysis is not connected. No automatic Git or DNA changes.
+
+
+## v0.40.17 — Checklist & Tests
+Manual review controls in the live verifier and annotation sidebar use the existing Test Center journal. Results require explicit evidence; no automatic approval, command execution or DNA inference. The live verifier only accepts current, open viewer context; historical screenshots may be manually reviewed with evidence. Existing validation is invalidated on new attempts.
