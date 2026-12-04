@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+const setup=fs.readFileSync('src/features/development/GitSetup.tsx','utf8'),remote=fs.readFileSync('src/features/development/GitRemote.tsx','utf8');
+assert(setup.includes('No necesitas volver a conectarlo'));
+assert(setup.includes('!data?.origin?'));
+assert(setup.includes('agentGitSetup(handle,normalized,setup)'));
+assert(setup.includes('<HoldConfirm'));
+assert(setup.indexOf('Configuración avanzada')<setup.indexOf('Abrir CMD'));
+assert(remote.includes('Operaciones remotas · Fetch, Pull y Push'));
+assert(remote.includes('agentRemoteGit(handle,p.operation,p)'));
+for(const source of [setup,remote])assert.equal(ts.transpileModule(source,{compilerOptions:{jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022},reportDiagnostics:true}).diagnostics.length,0);
+console.log('PASS minimal GitHub surface structure and TSX syntax');

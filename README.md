@@ -364,3 +364,6 @@ Clips native preview to visible viewport and scrolling ancestors, rejects sample
 
 ### v0.40.23 — Zero-Copy Local Project Import
 Native desktop folder selection authorizes an external directory in place. The private glass-local-projects.json catalog stores path and root identity; restart revalidates identities and does not silently adopt replacement folders. Existing inventory and project registration are reused; no source files, dependencies or Git metadata are copied, installed or initialized. Existing context review and inventory limits remain. Git recovery and deletion are subsequent iterations.
+
+### v0.40.25 — Minimal GitHub Connection
+Existing origin is displayed without requiring reconfiguration. New empty remote setup keeps preview and hold confirmation. Local path tools and remote operations are grouped in disclosures. No Git backend or authentication changes.
