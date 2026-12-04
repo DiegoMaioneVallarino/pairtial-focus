@@ -318,3 +318,8 @@ Dedicated gallery supports mouse drag after a 6 px threshold, bounded scroll, cl
 
 ## v0.40.10 — Build Import Surfaces
 Three Pearl import cards below the dedicated Build Gallery: individual and linear route to the existing guarded ZIP importer with an explicit one-shot mode request. Pending commits, active chains and existing import work remain protected. The branched option opens an explicitly non-executing preparation surface and links to Branches. Real branch ingestion remains deferred; no new Git writes or dependencies.
+
+
+## v0.40.11 — Branch Explorer
+
+Read-only horizontal delivery ancestry based on explicit parentDeliveryId links. Unknown ancestry, missing parents, cycles and restoration bases are not inferred. Select a node and open its delivery; Git branches and merges are not executed. Drag and screenshot previews remain pending.
