@@ -1,3 +1,4 @@
+import {HumanBuildVerifier} from './HumanBuildVerifier';
 import {useEffect,useState} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {Monitor,Play,Package,Plus,GitBranch,FlaskConical,Image,ArrowLeft,Save} from 'lucide-react';
@@ -43,7 +44,9 @@ export function CreativeWorkspace({projectId,workspace,deliveryId,onOpen,onImpor
  {workspace.experimentOrigin&&<button className="pf-ws-link" onClick={()=>onReturnOrigin(workspace.experimentOrigin!.projectId)}><ArrowLeft size={18}/> Proyecto de origen</button>}
  <section className="sf-card pf-creative-canvas">
  <header><div><Monitor size={18}/><strong>{selected?deliveryLabel(workspace.deliveries,selected):'Tu aplicación'}</strong></div><small>{selected?(current?'Referencia actual':'Registro histórico o pendiente'):'Sin entregas'}</small></header>
+ <HumanBuildVerifier delivery={selected} current={current} live={viewer&&canView} onTests={selected?()=>onOpen('tests',selected.id):undefined}>
  {viewer&&canView&&handle?<ApplicationViewer key={selected?.id??'initial'} projectId={projectId} deliveryId={selected?.id??null} handle={handle} onCapture={()=>setEvidenceRevision(x=>x+1)} onClose={()=>setViewer(false)} onAnnotate={selected?id=>{setViewer(false);setFeedback({deliveryId:selected.id,captureId:id});}:undefined}/>:<div className="pf-creative-surface">{capture?<><img src={capture} alt={`Captura guardada de ${selected?.version}`}/><span className="pf-creative-capture-label">Captura guardada · no es ejecución en vivo</span></>:<div className="pf-creative-empty"><Monitor size={54}/><h3>{selected?'Explora tu aplicación':'Tu próxima build empieza aquí'}</h3><p>{selected?(restored?'Se restauró una referencia; esta entrega no identifica el contenido actual.':current?'Abre la prueba de la aplicación cuando esté disponible.':'Puedes explorar esta entrega sin modificar la versión actual.'):'Incorpora una entrega o vincula el proyecto para comenzar.'}</p></div>}</div>}
+ </HumanBuildVerifier>
  <div className="pf-creative-actions">
  {canView&&!viewer&&<button className="pf-ws-primary" onClick={()=>setViewer(true)}><Play size={23}/> Abrir visualizador</button>}
  {selected&&(canTest?<button className="pf-ws-primary" onClick={()=>{setViewer(false);setTesting(true);}}><Play size={23}/> Evaluar aplicación</button>:<button className="pf-ws-primary" onClick={()=>onOpen(current?'tests':'versions',selected.id)}>{current?<FlaskConical size={23}/>:<Package size={23}/>} {current?'Preparar prueba':'Explorar entrega'}</button>)}
