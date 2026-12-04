@@ -6,15 +6,16 @@ const source=fs.readFileSync('src/features/development/DeliveryImporter.tsx','ut
 const chain=fs.readFileSync('src/features/development/BuildChainImport.tsx','utf8');
 const panel=fs.readFileSync('src/features/development/DevelopmentPanel.tsx','utf8');
 const jsx=(type,props,key)=>({type,props:props??{},key});
+let effects=[];
 let cursor=0,slots=[],confirmResult=true,confirmCount=0;
-const react={useRef(initial){const i=cursor++;return slots[i]??(slots[i]={current:initial});},useState(initial){const i=cursor++;if(!(i in slots))slots[i]=typeof initial==='function'?initial():initial;return [slots[i],value=>{slots[i]=typeof value==='function'?value(slots[i]):value;}];},useEffect(){cursor++;}};
+const react={useRef(initial){const i=cursor++;return slots[i]??(slots[i]={current:initial});},useState(initial){const i=cursor++;if(!(i in slots))slots[i]=typeof initial==='function'?initial():initial;return [slots[i],value=>{slots[i]=typeof value==='function'?value(slots[i]):value;}];},useEffect(fn){cursor++;effects.push(fn);}};
 const modules={react,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'./commit-workflow':{latestCommitDelivery:w=>w.deliveries[0]},'./zip-development':{},'../desktop/bridge':{},'./BuildChainImport':{BuildChainImport:'BuildChainImport'},'./DeliveryCommitWorkflow':{DeliveryCommitWorkflow:'DeliveryCommitWorkflow'}};
 const compiledExports={};
 const compiled=ts.transpileModule(source,{fileName:'DeliveryImporter.tsx',compilerOptions:{jsx:ts.JsxEmit.ReactJSX,module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022},reportDiagnostics:true});
 assert.deepEqual(compiled.diagnostics,[]);
 vm.runInNewContext(compiled.outputText,{exports:compiledExports,require:name=>modules[name]??new Proxy({},{get:(_,prop)=>String(prop)}),window:{confirm(){confirmCount++;return confirmResult;}}});
 const base={projectId:'p',workspace:{deliveries:[],baseline:[],binding:{rootName:'test',handleId:'agent:p'}},rules:[],blocked:'',writeBlocked:'',creative:true,runner:{},onHistory(){},onFiles(){},onGit(){},onTests(){}};
-function render(props=base){cursor=0;return compiledExports.DeliveryImporter(props);}
+function render(props=base){cursor=0;effects=[];const tree=compiledExports.DeliveryImporter(props);for(const fn of effects)fn();return tree;}
 function all(node,predicate){if(!node||typeof node!=='object')return [];if(Array.isArray(node))return node.flatMap(n=>all(n,predicate));return [...(predicate(node)?[node]:[]),...all(node.props?.children,predicate)];}
 const by=(tree,type)=>all(tree,n=>n.type===type);
 const button=(tree,label)=>by(tree,'button').find(n=>n.props.children===label);
@@ -29,4 +30,7 @@ test('archive or apply busy disables switching and history',()=>{let t=render();
 test('persisted run opens in chain mode and locks individual mode',()=>{const t=render({...base,workspace:{...base.workspace,chainRun:{rows:[]}}});assert(button(t,'Varias builds').props['aria-pressed']);assert(button(t,'Una build').props.disabled);assert.equal(pane(t).props.hidden,false);assert(panel.includes("if(!chain&&useDevelopmentStore.getState().projects[projectId]?.chainRun)throw"));});
 test('pending individual commit must be resolved before changing mode',()=>{const t=render({...base,workspace:{...base.workspace,deliveries:[{id:'v9',commitWorkflow:{state:'pending'}}]}});assert(button(t,'Varias builds').props.disabled);assert.equal(by(t,'DeliveryCommitWorkflow').length,1);});
 test('chain uses same drop styling without independent header or close navigation',()=>{assert(!chain.includes('className="pf-zip-heading"'));assert(!chain.includes('onClose'));assert(chain.includes('pf-zip-drop'));assert(chain.includes('multiple accept=".zip,application/zip"'));assert(chain.includes('SequentialBuildRunner'));assert(chain.includes('Ignorar y continuar'));assert(chain.includes('Tests por build'));assert(fs.readFileSync('src/features/development/zip-development.css','utf8').includes('.pf-zip-mode-pane[hidden]{display:none!important}'));});
+test('gallery requests switch modes without resetting archived selection',()=>{const chain={mode:'chain'},single={mode:'single'};render({...base,importRequest:chain});let t=render({...base,importRequest:chain});assert(button(t,'Varias builds').props['aria-pressed']);const files=by(t,'BuildChainImport')[0].props.initialFiles;render({...base,importRequest:single});t=render({...base,importRequest:single});assert(button(t,'Una build').props['aria-pressed']);assert.equal(by(t,'BuildChainImport')[0].props.initialFiles,files);});
+test('gallery request does not interrupt active chain',()=>{const props={...base,workspace:{...base.workspace,chainRun:{rows:[]}},importRequest:{mode:'single'}};render(props);const t=render(props);assert(button(t,'Varias builds').props['aria-pressed']);assert(button(t,'Una build').props.disabled);});
+test('gallery request does not bypass deferred commit consent',()=>{confirmResult=false;const props={...base,workspace:{...base.workspace,deliveries:[{id:'v9',commitWorkflow:{state:'deferred'}}]},importRequest:{mode:'chain'}};render(props);const t=render(props);assert(button(t,'Una build').props['aria-pressed']);assert.equal(confirmCount,1);});
 console.log(`${n} unified import tests passed (mock hook/render harness and static wiring, not Electron)`);

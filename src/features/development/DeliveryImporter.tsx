@@ -1,3 +1,4 @@
+import type {BuildImportRequest} from './BuildImportSurfaces';
 import {DeliveryCommitWorkflow} from './DeliveryCommitWorkflow';
 import {latestCommitDelivery,zipVersion} from './commit-workflow';
 import {desktopBridge,pickDesktopZip} from '../desktop/bridge';
@@ -24,7 +25,7 @@ const icons={added:FilePlus,modified:FileDiff,unchanged:FileCheck,missing:FileCh
 const size=(n:number)=>n<1024?`${n} B`:n<1048576?`${(n/1024).toFixed(1)} KiB`:`${(n/1048576).toFixed(1)} MiB`;
 type Incoming={source:DeliverySource;reference:Workspace;paths:string[];options:MappingSuggestion[];protocol?:ProtocolReceipt};
 type Prepared={mapping:PathMapping;data:DeliveryPreview;full:boolean};
-export function DeliveryImporter({projectId,workspace,rules,blocked,writeBlocked,onInspect,onRegister,onFiles,onHistory,onTests,creative=false,onBusy,onViewer,runner,onGit}:{projectId:string;workspace:Workspace;rules:readonly string[];blocked:string;writeBlocked:string;onInspect:(reference:Workspace)=>Promise<void>;onRegister:(r:ImportRegistration,stage:(s:string)=>void)=>Promise<string>;onFiles:()=>void;onHistory:()=>void;onTests:(id:string)=>void;creative?:boolean;onBusy?:(busy:boolean)=>void;onViewer?:(id:string)=>void;runner:RunAdapter;onGit:()=>void}){
+export function DeliveryImporter({projectId,workspace,rules,blocked,writeBlocked,onInspect,onRegister,onFiles,onHistory,onTests,creative=false,onBusy,onViewer,runner,onGit,importRequest}:{projectId:string;workspace:Workspace;rules:readonly string[];blocked:string;writeBlocked:string;onInspect:(reference:Workspace)=>Promise<void>;onRegister:(r:ImportRegistration,stage:(s:string)=>void)=>Promise<string>;onFiles:()=>void;onHistory:()=>void;onTests:(id:string)=>void;creative?:boolean;onBusy?:(busy:boolean)=>void;onViewer?:(id:string)=>void;runner:RunAdapter;onGit:()=>void;importRequest?:BuildImportRequest}){
  const input=useRef<HTMLInputElement>(null),running=useRef(false),analysis=useRef<AbortController|null>(null);
  const [afterCommit,setAfterCommit]=useState(false),[runTests,setRunTests]=useState(false);
  const [mode,setMode]=useState<'single'|'chain'>(()=>workspace.chainRun?'chain':'single');
@@ -53,6 +54,11 @@ export function DeliveryImporter({projectId,workspace,rules,blocked,writeBlocked
  async function apply(){if(workspace.chainRun||mode!=='single'||!incoming||!preview||!summary?.writes||!summary.withinLimit||blocked||writeBlocked||stale||running.current)return;running.current=true;setError('');setStage('Guardando entrega y comprobando referencia');try{const id=await onRegister({version:incoming.protocol?.manifest.version??zipVersion(incoming.source.name,nextZipLabel(workspace.deliveries)),intention:incoming.protocol?.manifest.intention??zipIntention(preview.data),source:incoming.source,prefix:preview.mapping.prefix,strip:preview.mapping.strip,full:preview.full,preview:preview.data,reference:incoming.reference,protocol:incoming.protocol},setStage);reset();setDone(id);}catch(e){setError(e instanceof Error?e.message:String(e));}finally{setStage('');running.current=false;}}
  const outstanding=latestCommitDelivery(workspace);const commitId=done||((outstanding?.commitWorkflow?.state==='pending'||outstanding?.commitWorkflow?.state==='committing')?outstanding.id:'');
  const switchingBlocked=busy||picking||testBusy||chainBusy||!!incoming||!!commitId||!!done;
+ const handledRequest=useRef<BuildImportRequest|undefined>(undefined);
+ useEffect(()=>{if(!importRequest||handledRequest.current===importRequest)return;handledRequest.current=importRequest;
+  if(switchingBlocked||running.current||workspace.chainRun){setError('Se conserva la operación de importación en curso. Finalízala antes de cambiar de modo.');return;}
+  if(importRequest.mode==='chain')openChain();else setMode('single');
+ },[importRequest,switchingBlocked,workspace.chainRun,openChain]);
  const changes=preview?.data.changes??[],filtered=changes.filter(c=>filter==='all'||c.kind===filter),selectedChange=changes.find(c=>c.path===selected);
  return <section className={`pf-zip-studio ${creative?'pf-build-playground':''}`} aria-label="ZIP Development"><header className="pf-zip-heading"><span className="pf-zip-icon"><Archive size={26}/></span><div><small>DEVELOPMENT / ZIP</small><h3>Incorporar implementación</h3><p>{workspace.binding?.rootName??'Carpeta no vinculada'} · {workspace.baseline.length} archivos de referencia</p></div><button type="button" onClick={onHistory} disabled={busy||picking||testBusy||chainBusy}>Historial <ArrowRight size={16}/></button></header>
  <div className="pf-zip-mode" role="group" aria-label="Modo de importación"><button type="button" aria-pressed={mode==='single'} disabled={switchingBlocked||!!workspace.chainRun} onClick={()=>setMode('single')}>Una build</button><button type="button" aria-pressed={mode==='chain'} disabled={switchingBlocked} onClick={()=>openChain()}>Varias builds</button></div>

@@ -621,3 +621,7 @@ Builds abre la galería de entregas reales como vista inicial, con tarjetas Pear
 
 ## v0.40.8 — Glass Build Stack
 Dedicated Build Gallery uses a horizontally scrollable, overlapping translucent card stack with backdrop blur, stable selection and keyboard focus. Existing screenshots, timeline, import and comparison remain unchanged. Enhanced drag and stack navigation belong to v0.40.9.
+
+
+## v0.40.10 — Build Import Surfaces
+Three Pearl import cards below the dedicated Build Gallery: individual and linear route to the existing guarded ZIP importer with an explicit one-shot mode request. Pending commits, active chains and existing import work remain protected. The branched option opens an explicitly non-executing preparation surface and links to Branches. Real branch ingestion remains deferred; no new Git writes or dependencies.

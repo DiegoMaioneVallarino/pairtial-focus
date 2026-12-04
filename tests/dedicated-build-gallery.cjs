@@ -6,7 +6,7 @@ assert(panel.includes('visible&&<BuildGallery'));
 assert(panel.includes('onSelection={chooseDelivery}'));
 assert(panel.includes("onExplore={id=>{chooseDelivery(id);setHistoryView('list');}}"));
 assert(panel.includes('<VersionHistory')&&panel.includes('<VersionGraph'));
-assert(panel.includes("onImport={onOpen?()=>onOpen('develop'):undefined}"));
+assert(panel.includes("onImport={onOpen?mode=>{setImportRequest({mode});setDevelopMode('zip');onOpen('develop');}:undefined}"));
 assert(gallery.includes('dedicated?initialId:id'));
 assert(gallery.includes('readEvidence(r)')&&gallery.includes('URL.revokeObjectURL'));
 assert(gallery.includes('galleryCaptures(projectId,deliveryId,records'));

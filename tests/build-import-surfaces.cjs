@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript'),vm=require('node:vm');
+const read=p=>fs.readFileSync(p,'utf8');
+const root='src/features/development/';
+let slot,called=[],branchCalls=0;const jsx=(type,props,key)=>({type,props:props??{},key});
+const exportsObj={};
+function compile(p){const result=ts.transpileModule(read(p),{fileName:p,reportDiagnostics:true,compilerOptions:{jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}});assert.deepEqual(result.diagnostics,[],p);return result.outputText;}
+vm.runInNewContext(compile(root+'BuildImportSurfaces.tsx'),{exports:exportsObj,require:n=>n==='react'?{useState(initial){return [slot??initial,v=>slot=typeof v==='function'?v(slot??initial):v];}}:n==='react/jsx-runtime'?{jsx,jsxs:jsx}:new Proxy({},{get:(_,k)=>String(k)})});
+function all(node,fn){if(!node||typeof node!=='object')return [];if(Array.isArray(node))return node.flatMap(x=>all(x,fn));return [...(fn(node)?[node]:[]),...all(node.props?.children,fn)];}
+const render=(disabled=false)=>exportsObj.BuildImportSurfaces({disabled,onImport:m=>called.push(m),onBranches:()=>branchCalls++});
+const buttons=t=>all(t,n=>n.type==='button');let t=render();assert.equal(buttons(t).length,3);buttons(t)[0].props.onClick();buttons(t)[1].props.onClick();assert.deepEqual(called,['single','chain']);buttons(t)[2].props.onClick();t=render();assert.equal(buttons(t).length,4);assert.equal(buttons(t)[2].props['aria-expanded'],true);buttons(t)[3].props.onClick();assert.equal(branchCalls,1);assert.deepEqual(called,['single','chain']);assert(buttons(render(true)).every(n=>n.props.disabled));buttons(t)[2].props.onClick();assert.equal(buttons(render()).length,3);
+for(const f of ['BuildGallery.tsx','DevelopmentPanel.tsx','DeliveryImporter.tsx'])compile(root+f);
+const gallery=read(root+'BuildGallery.tsx'),panel=read(root+'DevelopmentPanel.tsx'),importer=read(root+'DeliveryImporter.tsx');assert(gallery.includes('dedicated&&onImport&&<BuildImportSurfaces'));assert(panel.includes("importRequest={tab==='develop'?importRequest:undefined}"));assert(panel.includes("setDevelopMode('zip');onOpen('develop')"));assert(panel.includes("onOpen('branches')"));assert(importer.includes('handledRequest.current===importRequest'));assert(importer.includes('switchingBlocked||running.current||workspace.chainRun'));assert(importer.includes("if(importRequest.mode==='chain')openChain();else setMode('single')"));
+console.log('PASS three import card callbacks, branched preview only, disabled state, protected importer wiring, TSX syntax (mock render/static, not Electron)');
