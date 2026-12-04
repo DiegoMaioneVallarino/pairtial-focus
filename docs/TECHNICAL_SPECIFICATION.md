@@ -634,3 +634,6 @@ Read-only horizontal delivery ancestry based on explicit parentDeliveryId links.
 
 ## v0.40.12 — Branch Navigation & Drag
 Branch Explorer reuses the horizontal pointer drag hook with a branch-node selector, a 6 px threshold, click suppression and keyboard navigation. Center view clamps both axes to the selected node; reduced motion uses immediate scrolling. Selection stays independent of scrolling. No Git writes or new ancestry. Real Electron gesture validation pending.
+
+### v0.40.13 — Branch Screenshot Preview
+Node hover/focus displays the selected build cover (or latest readable screenshot), scoped to project and delivery. Lazy evidence reads verify integrity; object URLs are revoked on exit. Preview is hidden during drag; no Git mutations. Missing evidence is explicit. Electron rendering remains to be validated.
